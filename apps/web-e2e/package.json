@@ -6,6 +6,8 @@
   "type": "module",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "nyc": "^18.0.0"
+    "@types/ws": "^8.18.2",
+    "nyc": "^18.0.0",
+    "ws": "^8.23.4"
   }
 }

@@ -10,9 +10,10 @@ services:
 
   media:
     image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
-    command: chown 1000:1000 /sonarr /radarr /radarr-4k
+    command: chown 1000:1000 /sonarr /sonarr-v5 /radarr /radarr-4k
     volumes:
       - media-sonarr:/sonarr
+      - media-sonarr-v5:/sonarr-v5
       - media-radarr:/radarr
       - media-radarr-4k:/radarr-4k
 
@@ -25,6 +26,24 @@ services:
       SONARR__AUTH__METHOD: External
     volumes:
       - media-sonarr:/media
+    depends_on:
+      media:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:8989/ping']
+      interval: 5s
+      retries: 30
+
+  # Sonarr v5 is still a prerelease, published under the develop tag.
+  sonarr-v5:
+    image: lscr.io/linuxserver/sonarr:develop@sha256:32c580d56da3fd982399f559d265301c72829fabddddf43e9403ae13a72772c1
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      SONARR__AUTH__APIKEY: ${SEED_API_KEY:?run .devcontainer/init-env.sh}
+      SONARR__AUTH__METHOD: External
+    volumes:
+      - media-sonarr-v5:/media
     depends_on:
       media:
         condition: service_completed_successfully
@@ -89,6 +108,8 @@ services:
     depends_on:
       sonarr:
         condition: service_healthy
+      sonarr-v5:
+        condition: service_healthy
       radarr:
         condition: service_healthy
       radarr-4k:
@@ -98,5 +119,6 @@ services:
 
 volumes:
   media-sonarr:
+  media-sonarr-v5:
   media-radarr:
   media-radarr-4k:

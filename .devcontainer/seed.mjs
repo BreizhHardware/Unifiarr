@@ -15,6 +15,7 @@ async function api(base, path, body) {
 
 const libraries = [
   { app: 'Sonarr', url: 'http://sonarr:8989' },
+  { app: 'Sonarr', url: 'http://sonarr-v5:8989', name: 'Sonarr v5' },
   { app: 'Radarr', url: 'http://radarr:7878', name: 'Radarr' },
   { app: 'Radarr', url: 'http://radarr-4k:7878', name: 'Radarr 4K' },
 ];

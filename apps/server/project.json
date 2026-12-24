@@ -46,6 +46,14 @@
         "cwd": "apps/server"
       }
     },
+    "integration": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "go test -tags integration -run Disposable -count=1 -v ./internal/signalr/",
+        "cwd": "apps/server"
+      }
+    },
     "lint": {
       "executor": "nx:run-commands",
       "options": { "command": "golangci-lint run ./...", "cwd": "apps/server" }

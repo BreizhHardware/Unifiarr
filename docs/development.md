@@ -2,14 +2,33 @@
 
 ## Devcontainer
 
-Open the repository in a devcontainer. It provides Go, Node, pnpm and the git hooks, and starts disposable Sonarr, two Radarr and Prowlarr instances, seeded automatically with a random API key stored in `.devcontainer/.env` (ignored by git).
+Open the repository in a devcontainer. It provides Go, Node, pnpm and the git hooks, and starts disposable Sonarr v4 and v5, two Radarr and Prowlarr instances, seeded automatically with a random API key stored in `.devcontainer/.env` (ignored by git).
 
 | Instance  | Address inside the devcontainer |
 | --------- | ------------------------------- |
 | Sonarr    | `http://sonarr:8989`            |
+| Sonarr v5 | `http://sonarr-v5:8989`         |
 | Radarr    | `http://radarr:7878`            |
 | Radarr 4K | `http://radarr-4k:7878`         |
 | Prowlarr  | `http://prowlarr:9696`          |
+
+## Integration tests
+
+CI checks the real-time client against these instances. To run the same test locally, publish their ports, seed them, then run the test:
+
+```bash
+.devcontainer/init-env.sh
+```
+
+```bash
+docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml run --rm seed
+```
+
+```bash
+set -a && . .devcontainer/.env && set +a && pnpm exec nx run server:integration
+```
+
+The test writes to the instances: never point it at real ones.
 
 ## Commands
 

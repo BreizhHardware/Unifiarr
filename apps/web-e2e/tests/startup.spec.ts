@@ -3,17 +3,18 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { startFakeHub } from './fake-hub';
 import { expect, test } from './fixtures';
 
-// Runs the server binary until it exits, or stops it once it listens.
-async function boot(env: Record<string, string>) {
+// Runs the server binary until it exits, or stops it once it logs `until`.
+async function boot(env: Record<string, string>, until = '"listening"') {
   const server = spawn(resolve('../server/dist/unifiarr-e2e'), {
     env: { UNIFIARR_ADDR: '127.0.0.1:0', GOCOVERDIR: resolve('coverage/go'), ...env },
   });
   let logs = '';
   server.stderr.on('data', (chunk: Buffer) => {
     logs += chunk.toString();
-    if (logs.includes('"listening"')) server.kill('SIGTERM');
+    if (logs.includes(until)) server.kill('SIGTERM');
   });
   const code = await new Promise<number | null>((done) => server.on('close', done));
   return { code, logs };
@@ -84,4 +85,18 @@ test('refuses to start with a missing configuration or a bad setting', async () 
   ]) {
     expect((await boot(bad)).code).toBe(1);
   }
+});
+
+test('follows an instance in real time', async () => {
+  const hub = await startFakeHub('hub-key');
+  const env = await configuration(instance.replace('http://127.0.0.1:1', hub.url));
+  const { code, logs } = await boot(
+    { ...env, KEY: 'hub-key', UNIFIARR_LOG_LEVEL: 'debug' },
+    'real-time message',
+  );
+  await hub.stop();
+
+  expect(code).toBe(0);
+  expect(logs).toContain('real-time connection established');
+  expect(logs).toContain('real-time message');
 });

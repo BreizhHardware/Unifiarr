@@ -22,6 +22,7 @@ workflows:
         - 'crowdin/github-action@v3.6.1'
     '.github/workflows/devcontainer.yml':
         - 'actions/checkout@v7.0.1'
+        - 'actions/setup-go@v7.1.0'
     '.github/workflows/docs.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/deploy-pages@v5.0.1'

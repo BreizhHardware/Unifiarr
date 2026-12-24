@@ -1,0 +1,10 @@
+# Publishes the test instances on the host loopback, for integration tests.
+services:
+  sonarr:
+    ports: ['127.0.0.1:8989:8989']
+  sonarr-v5:
+    ports: ['127.0.0.1:8990:8989']
+  radarr:
+    ports: ['127.0.0.1:7878:7878']
+  prowlarr:
+    ports: ['127.0.0.1:9696:9696']
