@@ -113,6 +113,12 @@ func (s *Service) Register(mux *http.ServeMux) {
 
 type userKey struct{}
 
+// SignedIn reports whether the request still has a session.
+func (s *Service) SignedIn(r *http.Request) bool {
+	user, err := s.current(r)
+	return err == nil && user != nil
+}
+
 // Require only lets signed in users through.
 func (s *Service) Require(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

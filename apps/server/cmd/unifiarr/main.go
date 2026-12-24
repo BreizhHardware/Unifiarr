@@ -17,8 +17,8 @@ import (
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/auth"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/proxy"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/server"
-	"github.com/BreizhHardware/Unifiarr/apps/server/internal/signalr"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/store"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/web"
 )
@@ -78,6 +78,9 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 		return err
 	}
 
+	monitor := proxy.NewMonitor(cfg.Instances)
+	api := proxy.New(cfg.Instances, monitor, accounts.SignedIn)
+
 	listener, err := net.Listen("tcp", cmp.Or(getenv("UNIFIARR_ADDR"), ":8080"))
 	if err != nil {
 		return err
@@ -87,13 +90,13 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 	ctx, cancel := context.WithCancel(ctx)
 	var connections sync.WaitGroup
 	for _, instance := range cfg.Instances {
-		connections.Go(func() { follow(ctx, instance) })
+		connections.Go(func() { monitor.Follow(ctx, instance) })
 	}
 	defer func() {
 		cancel()
 		connections.Wait()
 	}()
-	return run(ctx, listener, server.New(web.FS(), accounts))
+	return run(ctx, listener, server.New(web.FS(), accounts, api))
 }
 
 func command(ctx context.Context, dataDir string, args []string) error {
@@ -110,15 +113,6 @@ func command(ctx context.Context, dataDir string, args []string) error {
 	}
 	slog.Info("accounts removed: restart Unifiarr to create a new one")
 	return nil
-}
-
-// follow keeps the real-time connection of one instance open.
-func follow(ctx context.Context, instance config.Instance) {
-	logger := slog.With("instance", instance.ID)
-	client := signalr.Client{URL: instance.URL, APIKey: instance.APIKey.Reveal()}
-	client.Follow(ctx, logger, func(message signalr.Message) {
-		logger.Debug("real-time message", "name", message.Name)
-	})
 }
 
 // run serves until the context is cancelled, then shuts down cleanly.

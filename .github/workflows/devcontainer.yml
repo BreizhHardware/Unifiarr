@@ -7,6 +7,7 @@ on:
       - .github/workflows/devcontainer.yml
       - apps/server/internal/signalr/**
       - apps/server/internal/auth/**
+      - apps/server/internal/proxy/**
 
 permissions:
   contents: read
@@ -32,6 +33,6 @@ jobs:
         run: |
           set -a && . .devcontainer/.env && set +a
           cd apps/server
-          go test -tags integration -run Disposable -count=1 -v ./internal/signalr/ ./internal/auth/
+          go test -tags integration -run Disposable -count=1 -v ./internal/signalr/ ./internal/auth/ ./internal/proxy/
       - if: failure()
         run: docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml logs --tail 50

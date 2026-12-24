@@ -13,14 +13,17 @@ const (
 
 // Follow listens to the hub until the context is cancelled, reconnecting with a
 // growing delay. An instance that is down never affects the others.
-func (c Client) Follow(ctx context.Context, logger *slog.Logger, handle func(Message)) {
+// state is told when the connection opens and when it closes.
+func (c Client) Follow(ctx context.Context, logger *slog.Logger, state func(up bool), handle func(Message)) {
 	delay := firstDelay
 	down := false
 	for ctx.Err() == nil {
 		err := c.Listen(ctx, func() {
 			logger.Info("real-time connection established")
 			delay, down = firstDelay, false
+			state(true)
 		}, handle)
+		state(false)
 		if ctx.Err() != nil {
 			return
 		}

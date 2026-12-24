@@ -85,6 +85,11 @@ func TestAccountLifecycle(t *testing.T) {
 		t.Errorf("cookie attributes: %+v", b.cookie)
 	}
 	b.expect("GET", "/private", "", 200, "hello admin")
+	signed := httptest.NewRequest("GET", "/", nil)
+	signed.AddCookie(b.cookie)
+	if !service.SignedIn(signed) || service.SignedIn(httptest.NewRequest("GET", "/", nil)) {
+		t.Error("SignedIn is wrong")
+	}
 	b.expect("GET", "/api/auth/session", "", 200, `"setupRequired":false`)
 	b.expect("POST", "/api/auth/setup", account(code, "other", password), 409, "already_set_up")
 

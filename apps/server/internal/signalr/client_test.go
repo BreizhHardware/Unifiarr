@@ -99,7 +99,7 @@ func TestFollowReconnectsUntilCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	var count atomic.Int32
 
-	client(t, hub.URL+"/base", signalrtest.Key).Follow(ctx, slog.New(slog.DiscardHandler), func(signalr.Message) {
+	client(t, hub.URL+"/base", signalrtest.Key).Follow(ctx, slog.New(slog.DiscardHandler), func(bool) {}, func(signalr.Message) {
 		if count.Add(1) == 2 {
 			cancel()
 		}
@@ -113,5 +113,5 @@ func TestFollowReconnectsUntilCancelled(t *testing.T) {
 func TestFollowStopsWhileWaiting(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 1500*1000*1000)
 	defer cancel()
-	client(t, "http://127.0.0.1:1", "k").Follow(ctx, slog.New(slog.DiscardHandler), nil)
+	client(t, "http://127.0.0.1:1", "k").Follow(ctx, slog.New(slog.DiscardHandler), func(bool) {}, nil)
 }

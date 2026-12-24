@@ -16,14 +16,14 @@ type Authenticator interface {
 
 // New returns the root handler. Every API route but the health check and the
 // sign-in ones needs a session. Unknown non-API paths serve the single page application.
-func New(assets fs.FS, auth Authenticator) http.Handler {
+func New(assets fs.FS, auth Authenticator, api http.Handler) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, `{"status":"ok"}`)
 	})
 	auth.Register(mux)
-	mux.Handle("/api/", auth.Require(http.NotFoundHandler()))
+	mux.Handle("/api/", auth.Require(api))
 	mux.Handle("/", spa(assets))
 	// Refuses state changing requests coming from another site.
 	return secureHeaders(http.NewCrossOriginProtection().Handler(mux))
