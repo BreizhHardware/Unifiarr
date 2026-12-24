@@ -32,7 +32,11 @@ jobs:
       - name: Check affected projects
         run: pnpm exec nx affected -t format-check lint typecheck check-i18n build
         env:
-          NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # A first push has no previous commit: GitHub sends only zeros.
+          NX_BASE: >-
+            ${{ github.event.pull_request.base.sha ||
+            (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) ||
+            'HEAD~1' }}
           NX_HEAD: ${{ github.sha }}
       - name: Check root files
         run: pnpm exec vp fmt --check .
