@@ -18,6 +18,8 @@ Every route but the health check and the sign-in ones needs a session cookie. Re
 | `GET /api/unified/library`         | Series and movies of every instance, merged (see below)           |
 | `GET /api/events`                  | WebSocket of real-time messages: `{instanceId, name, body}`       |
 
+Images are the only answers a browser may keep (privately, for a year when their address carries a version).
+
 ## Library
 
 `{titles, unavailable}`. A title is `{key, type, title, sortTitle, year, status, overview, genres, poster, copies}`, `type` being `series` or `movie`. The same series (TVDB identifier) or movie (TMDB identifier) on several instances is one title with several copies. A copy is `{instanceId, id, titleSlug, monitored, qualityProfileId, tags, added, sizeOnDisk, fileCount, expectedCount}`; `(instanceId, id)` identifies it. Instances that do not answer are listed in `unavailable` as `{instanceId, error}`, and the titles of the others are still returned.

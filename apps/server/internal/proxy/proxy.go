@@ -126,7 +126,13 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 			header.Set("X-Api-Key", instance.APIKey.Reveal())
 			p.Out.Header = header
 		},
-		ModifyResponse: a.sanitize,
+		ModifyResponse: func(response *http.Response) error {
+			if err := a.sanitize(response); err != nil {
+				return err
+			}
+			cacheArtwork(w, r, response)
+			return nil
+		},
 		ErrorHandler: func(w http.ResponseWriter, _ *http.Request, err error) {
 			var failure *url.Error
 			if errors.As(err, &failure) {
@@ -137,6 +143,22 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 		},
 	}
 	proxy.ServeHTTP(w, r)
+}
+
+// cacheArtwork lets the browser keep images, which are large and rarely change.
+// Their addresses change with them when they carry a version.
+func cacheArtwork(w http.ResponseWriter, r *http.Request, response *http.Response) {
+	kind, _, _ := mime.ParseMediaType(response.Header.Get("Content-Type"))
+	if r.Method != http.MethodGet || response.StatusCode != http.StatusOK || !strings.HasPrefix(kind, "image/") {
+		return
+	}
+	age := "max-age=3600"
+	if query := r.URL.Query(); query.Has("h") || query.Has("lastWrite") {
+		age = "max-age=31536000, immutable"
+	}
+	// Private: only the signed in browser may keep them.
+	w.Header().Del("Cache-Control")
+	response.Header.Set("Cache-Control", "private, "+age)
 }
 
 // sanitize removes from an answer what must not reach the browser.

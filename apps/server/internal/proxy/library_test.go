@@ -77,7 +77,7 @@ func TestLibrary(t *testing.T) {
 		!copied.Monitored || len(copied.Tags) != 1 {
 		t.Error("series:", show)
 	}
-	if show.Poster != "/api/instances/tv/api/v3/mediacover/1/poster.jpg?h=abc" {
+	if show.Poster != "/api/instances/tv/api/v3/mediacover/1/poster-500.jpg?h=abc" {
 		t.Error("poster:", show.Poster)
 	}
 }

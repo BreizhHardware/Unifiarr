@@ -50,7 +50,10 @@ test('the demonstration offers fictional instances and keeps writes in memory', 
   const library = await (await api.get(`${url}/api/unified/library`)).json();
   const shared = library.titles.find((t: { title: string }) => t.title === 'Paper Comet');
   expect(shared.copies).toHaveLength(2);
-  expect((await api.get(`${url}${shared.poster}`)).headers()['content-type']).toBe('image/svg+xml');
+  const image = await api.get(`${url}${shared.poster}`);
+  expect(image.headers()['content-type']).toBe('image/svg+xml');
+  // Kept by the browser, unlike the rest of the API.
+  expect(image.headers()['cache-control']).toBe('private, max-age=3600');
 
   const tags = `${url}/api/instances/radarr/api/v3/tag`;
   expect((await api.post(tags, { data: { label: 'demo' } })).status()).toBe(201);
