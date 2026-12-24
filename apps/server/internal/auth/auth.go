@@ -40,6 +40,8 @@ type Options struct {
 	SetupCode string
 	// Proxies are trusted to report the client address in X-Forwarded-For.
 	Proxies []netip.Prefix
+	// Demo creates the given account at start and tells the interface about it.
+	Demo *Account
 	// OIDC enables single sign-on when set.
 	OIDC *config.OIDC
 }
@@ -53,6 +55,12 @@ type Service struct {
 	// decoy is verified for unknown users, so that they cost as much as known ones.
 	decoy string
 	sso   *sso
+}
+
+// Account is a name and its password.
+type Account struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 // User is the signed in user.
@@ -77,6 +85,11 @@ func New(ctx context.Context, db *sql.DB, options Options) (*Service, error) {
 	// Single sign-on users sign in again, so that a changed allow-list applies.
 	if _, err := db.ExecContext(ctx, "DELETE FROM sessions WHERE method = 'oidc'"); err != nil {
 		return nil, err
+	}
+	if account := options.Demo; account != nil {
+		if _, err := db.ExecContext(ctx, "INSERT INTO users VALUES (?, ?)", account.Username, hashPassword(account.Password)); err != nil {
+			return nil, err
+		}
 	}
 	setup, err := s.setupRequired(ctx)
 	if err != nil {
@@ -197,7 +210,7 @@ func (s *Service) session(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": setup, "user": user, "oidc": s.sso != nil})
+	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": setup, "user": user, "oidc": s.sso != nil, "demo": s.options.Demo})
 }
 
 type credentials struct {
@@ -293,7 +306,7 @@ func (s *Service) signIn(w http.ResponseWriter, r *http.Request, user User) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": false, "user": user, "oidc": s.sso != nil})
+	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": false, "user": user, "oidc": s.sso != nil, "demo": s.options.Demo})
 }
 
 func (s *Service) logout(w http.ResponseWriter, r *http.Request) {

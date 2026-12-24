@@ -214,3 +214,24 @@ func TestClientAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestDemoAccount(t *testing.T) {
+	db, err := store.OpenMemory(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	options := Options{Demo: &Account{Username: "demo", Password: "demo-password"}}
+	service, err := New(context.Background(), db, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	service.Register(mux)
+	b := &browser{t: t, handler: mux}
+	b.expect("GET", "/api/auth/session", "", 200, `"demo":{"username":"demo","password":"demo-password"}`)
+	b.expect("POST", "/api/auth/login", account("", "demo", "demo-password"), 200, `"name":"demo"`)
+	if _, err := New(context.Background(), db, options); err == nil {
+		t.Error("the account cannot be created twice")
+	}
+}

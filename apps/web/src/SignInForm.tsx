@@ -24,10 +24,11 @@ function redirectError() {
 interface Props {
   // Creates the first account instead of signing in.
   setup: boolean;
+  demo?: Session['demo'];
   onSignedIn: (session: Session) => void;
 }
 
-export function SignInForm({ setup, onSignedIn }: Props) {
+export function SignInForm({ setup, demo, onSignedIn }: Props) {
   const [error, setError] = useState(redirectError);
   const [busy, setBusy] = useState(false);
 
@@ -47,6 +48,7 @@ export function SignInForm({ setup, onSignedIn }: Props) {
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)}>
       <h2>{translate(setup ? 'createAccount' : 'signIn')}</h2>
+      {demo && <p>{translate('demoAccount', demo)}</p>}
       {setup && (
         <label>
           {translate('setupCode')}
@@ -56,13 +58,20 @@ export function SignInForm({ setup, onSignedIn }: Props) {
       )}
       <label>
         {translate('username')}
-        <input name="username" required maxLength={64} autoComplete="username" />
+        <input
+          name="username"
+          required
+          maxLength={64}
+          autoComplete="username"
+          defaultValue={demo?.username}
+        />
       </label>
       <label>
         {translate('password')}
         <input
           name="password"
           type="password"
+          defaultValue={demo?.password}
           required
           minLength={setup ? 12 : undefined}
           autoComplete={setup ? 'new-password' : 'current-password'}

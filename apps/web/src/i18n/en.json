@@ -19,5 +19,6 @@
   "signInWithSSO": "Sign in with single sign-on",
   "errorSSODenied": "Your account is not allowed to use Unifiarr.",
   "errorSSOFailed": "Single sign-on failed. Check the server logs.",
+  "demoAccount": "Demonstration: sign in as {username} with the password {password}.",
   "errorUnexpected": "Something went wrong. Check the server logs."
 }

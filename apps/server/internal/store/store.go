@@ -40,6 +40,21 @@ func Open(ctx context.Context, dir string) (*sql.DB, error) {
 	return db, nil
 }
 
+// OpenMemory opens a database that disappears with the process.
+func OpenMemory(ctx context.Context) (*sql.DB, error) {
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		return nil, err
+	}
+	// Each connection to :memory: has its own database.
+	db.SetMaxOpenConns(1)
+	if err := migrate(ctx, db, migrations); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	return db, nil
+}
+
 // migrate applies the scripts that the database has not seen yet, in name order.
 // The number of applied scripts is kept in SQLite's user_version.
 func migrate(ctx context.Context, db *sql.DB, scripts fs.FS) error {

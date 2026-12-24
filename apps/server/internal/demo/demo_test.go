@@ -1,0 +1,53 @@
+package demo
+
+import (
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+)
+
+func TestUpstream(t *testing.T) {
+	client := &http.Client{Transport: New()}
+	do := func(method, address, body string, status int, contains string) {
+		t.Helper()
+		request, err := http.NewRequest(method, address, strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		response, err := client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = response.Body.Close() }()
+		data, _ := io.ReadAll(response.Body)
+		if response.StatusCode != status || !strings.Contains(string(data), contains) {
+			t.Errorf("%s %s = %d %s", method, address, response.StatusCode, data)
+		}
+	}
+	const sonarr = "http://sonarr.demo.invalid/api/v3/"
+
+	for _, instance := range Instances() {
+		do("GET", instance.URL.String()+"/api", "", 200, `"current"`)
+	}
+	do("GET", sonarr+"system/status", "", 200, "4.0.0-demo")
+	do("GET", sonarr+"health", "", 200, "[]")
+	do("GET", "http://prowlarr.demo.invalid/api/v1/health", "", 200, "DemoCheck")
+	do("GET", sonarr+"series", "", 200, "Orbit of Sparrows")
+	do("GET", sonarr+"series/2", "", 200, "Orbit of Sparrows")
+	do("GET", "http://sonarr.demo.invalid/MediaCover/1/poster.svg", "", 200, "<svg")
+
+	do("POST", sonarr+"tag", `{"label":"new"}`, 201, `"id":2`)
+	do("PUT", sonarr+"tag/2", `{"label":"renamed"}`, 202, "renamed")
+	do("GET", sonarr+"tag", "", 200, "renamed")
+	do("DELETE", sonarr+"tag/2", "", 200, "")
+	do("GET", sonarr+"tag/2", "", 404, "")
+
+	do("POST", sonarr+"tag", "nope", 400, "")
+	do("POST", sonarr+"tag", "null", 400, "")
+	do("PATCH", sonarr+"tag", "", 405, "")
+	do("GET", sonarr+"tag/x", "", 404, "")
+	do("GET", sonarr+"movie", "", 404, "")
+	do("GET", "http://sonarr.demo.invalid/api/v9/series", "", 404, "")
+	do("GET", "http://elsewhere.example/api", "", 404, "")
+}

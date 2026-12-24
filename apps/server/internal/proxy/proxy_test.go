@@ -48,7 +48,7 @@ func call(api http.Handler, method, target string, body string, header ...string
 }
 
 func newAPI(instances ...config.Instance) *API {
-	return New(instances, NewMonitor(instances), func(*http.Request) bool { return true })
+	return New(instances, NewMonitor(instances), func(*http.Request) bool { return true }, nil)
 }
 
 func TestRelayHidesKeysBothWays(t *testing.T) {
@@ -218,7 +218,7 @@ func TestEvents(t *testing.T) {
 	monitor := NewMonitor([]config.Instance{a})
 	var signedIn atomic.Bool
 	signedIn.Store(true)
-	api := New([]config.Instance{a}, monitor, func(*http.Request) bool { return signedIn.Load() })
+	api := New([]config.Instance{a}, monitor, func(*http.Request) bool { return signedIn.Load() }, nil)
 	server := serve(t, api.ServeHTTP)
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()

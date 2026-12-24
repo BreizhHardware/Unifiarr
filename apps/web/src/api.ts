@@ -3,6 +3,8 @@ export interface Session {
   user: { name: string; method: string } | null;
   // Whether single sign-on is configured.
   oidc?: boolean;
+  // The account of the demonstration mode.
+  demo?: { username: string; password: string } | null;
 }
 
 export class ApiError extends Error {

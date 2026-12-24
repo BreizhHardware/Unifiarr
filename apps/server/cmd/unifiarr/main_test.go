@@ -56,14 +56,16 @@ func TestStart(t *testing.T) {
 		env map[string]string
 		ok  bool
 	}{
-		"no instance":  {nil, true},
-		"one instance": {map[string]string{"UNIFIARR_CONFIG": instances, "KEY": "k", "UNIFIARR_LOG_LEVEL": "debug"}, true},
-		"bad level":    {map[string]string{"UNIFIARR_LOG_LEVEL": "loud"}, false},
-		"bad config":   {map[string]string{"UNIFIARR_CONFIG": instances}, false},
-		"bad data dir": {map[string]string{"UNIFIARR_DATA_DIR": instances}, false},
-		"bad proxies":  {map[string]string{"UNIFIARR_TRUSTED_PROXIES": "nope"}, false},
-		"bad code":     {map[string]string{"UNIFIARR_SETUP_CODE": "short"}, false},
-		"bad address":  {map[string]string{"UNIFIARR_ADDR": "not an address"}, false},
+		"no instance":   {nil, true},
+		"one instance":  {map[string]string{"UNIFIARR_CONFIG": instances, "KEY": "k", "UNIFIARR_LOG_LEVEL": "debug"}, true},
+		"bad level":     {map[string]string{"UNIFIARR_LOG_LEVEL": "loud"}, false},
+		"bad config":    {map[string]string{"UNIFIARR_CONFIG": instances}, false},
+		"bad data dir":  {map[string]string{"UNIFIARR_DATA_DIR": instances}, false},
+		"bad proxies":   {map[string]string{"UNIFIARR_TRUSTED_PROXIES": "nope"}, false},
+		"bad code":      {map[string]string{"UNIFIARR_SETUP_CODE": "short"}, false},
+		"demo":          {map[string]string{"UNIFIARR_DEMO": "true"}, true},
+		"demo + config": {map[string]string{"UNIFIARR_DEMO": "true", "UNIFIARR_CONFIG": instances}, false},
+		"bad address":   {map[string]string{"UNIFIARR_ADDR": "not an address"}, false},
 	} {
 		values := map[string]string{"UNIFIARR_ADDR": "127.0.0.1:0", "UNIFIARR_DATA_DIR": filepath.Join(dir, "data")}
 		for key, value := range tc.env {

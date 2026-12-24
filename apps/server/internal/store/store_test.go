@@ -84,3 +84,14 @@ func TestFailedMigrationLeavesNoTrace(t *testing.T) {
 		t.Errorf("version %d, tables %d", version, tables)
 	}
 }
+
+func TestOpenMemory(t *testing.T) {
+	db, err := OpenMemory(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	if _, err := db.ExecContext(context.Background(), "INSERT INTO settings VALUES ('k', 'v')"); err != nil {
+		t.Fatal(err)
+	}
+}
