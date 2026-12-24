@@ -85,6 +85,18 @@ test('the library merges the titles of every instance', async () => {
   }
 });
 
+test('the pages of a series open with both Sonarr APIs', async () => {
+  for (const name of ['Sonarr v4', 'Sonarr v5']) {
+    await page.goto('/library');
+    const show = page.getByRole('listitem', { name: 'The Twilight Zone' });
+    await show.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'The Twilight Zone' })).toBeVisible();
+    // Five seasons, and episodes that were never downloaded.
+    await expect(page.getByText(/Season 5 ·/)).toBeVisible();
+    await expect(page.getByRole('cell', { name: '✗ Missing' }).first()).toBeVisible();
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

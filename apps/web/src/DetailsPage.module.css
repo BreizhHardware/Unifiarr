@@ -1,0 +1,54 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.summary > div {
+  flex: 1 1 16rem;
+}
+
+.poster {
+  width: 10rem;
+  height: auto;
+  align-self: flex-start;
+  border-radius: 8px;
+}
+
+.path {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.section {
+  margin-bottom: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.section summary,
+.section h2 {
+  margin: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}

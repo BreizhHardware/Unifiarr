@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 )
@@ -94,12 +95,16 @@ func New() *Upstream {
 			collections: map[string][]item{"movie": titles(names...), "tag": tags()},
 		}
 	}
+	series := titles("The Lighthouse Ledger", "Orbit of Sparrows", "Copper Valley", "Night Shift at Pier Nine")
+	list, files := episodes(series, time.Now())
 	return &Upstream{servers: map[string]*server{
 		"sonarr.demo.invalid": {
 			kind: config.Sonarr, version: "4.0.0-demo",
 			collections: map[string][]item{
-				"series": titles("The Lighthouse Ledger", "Orbit of Sparrows", "Copper Valley", "Night Shift at Pier Nine"),
-				"tag":    tags(),
+				"series":      series,
+				"episode":     list,
+				"episodefile": files,
+				"tag":         tags(),
 			},
 		},
 		"radarr.demo.invalid":    movies("Paper Comet", "The Quiet Cartographer", "Seven Winters of Salt"),
@@ -185,7 +190,7 @@ func (app *server) collection(w http.ResponseWriter, r *http.Request, route stri
 	case r.Method == http.MethodGet && single:
 		answer(w, http.StatusOK, items[index])
 	case r.Method == http.MethodGet:
-		answer(w, http.StatusOK, items)
+		answer(w, http.StatusOK, matching(items, r.URL.Query()))
 	case r.Method == http.MethodPost && !single:
 		next := 1
 		for _, value := range items {
@@ -204,6 +209,43 @@ func (app *server) collection(w http.ResponseWriter, r *http.Request, route stri
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
+}
+
+// matching keeps the items of one series or movie when the request names one.
+func matching(items []item, query url.Values) []item {
+	for _, name := range []string{"seriesId", "movieId"} {
+		if id, err := strconv.Atoi(query.Get(name)); err == nil {
+			return slices.DeleteFunc(slices.Clone(items), func(value item) bool { return value[name] != id })
+		}
+	}
+	return items
+}
+
+// episodes are two seasons of five weekly episodes for each series, of which
+// the first ones have a file. Their dates surround today.
+func episodes(series []item, now time.Time) (list, files []item) {
+	for index, show := range series {
+		show["seasons"] = []item{{"seasonNumber": 1, "monitored": true}, {"seasonNumber": 2, "monitored": index%3 != 2}}
+		for n := range 10 {
+			id := (index+1)*100 + n
+			episode := item{
+				"id": id, "seriesId": show["id"], "seasonNumber": n/5 + 1, "episodeNumber": n%5 + 1,
+				"title": fmt.Sprintf("Chapter %d", n+1), "monitored": show["monitored"],
+				"airDateUtc": now.AddDate(0, 0, (n-8)*7+index).UTC().Format(time.RFC3339),
+				"hasFile":    n < index*3, "episodeFileId": 0,
+			}
+			if n < index*3 {
+				episode["episodeFileId"] = id
+				files = append(files, item{
+					"id": id, "seriesId": show["id"], "size": 900_000_000,
+					"relativePath": fmt.Sprintf("Season %d/Episode %d.mkv", n/5+1, n%5+1),
+					"quality":      item{"quality": item{"name": "WEBDL-1080p"}},
+				})
+			}
+			list = append(list, episode)
+		}
+	}
+	return list, files
 }
 
 func answer(w http.ResponseWriter, status int, value any) {

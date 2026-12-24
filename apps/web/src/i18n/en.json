@@ -76,5 +76,12 @@
   "columnFiles": "Files",
   "noTitle": "No title matches.",
   "unavailableTitles": "✗ Titles missing from: {names}",
-  "jumpBar": "Jump to a letter"
+  "jumpBar": "Jump to a letter",
+  "titleUnavailable": "✗ This instance cannot be reached.",
+  "backToLibrary": "Back to the library",
+  "season": "Season {number}",
+  "specials": "Specials",
+  "columnAirDate": "Air date",
+  "stateEpisodeMissing": "✗ Missing",
+  "stateNotAired": "◷ Not aired yet"
 }
