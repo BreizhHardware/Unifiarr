@@ -1,0 +1,102 @@
+# Disposable test instances. No real credentials or media.
+name: unifiarr-dev
+
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/go:1.27-bookworm@sha256:57d71ff964ee9ece1e8158b7379a5a0922f9a709a5aa2109115f7546be430bd7
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/unifiarr:cached
+
+  media:
+    image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    command: chown 1000:1000 /sonarr /radarr /radarr-4k
+    volumes:
+      - media-sonarr:/sonarr
+      - media-radarr:/radarr
+      - media-radarr-4k:/radarr-4k
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      SONARR__AUTH__APIKEY: ${SEED_API_KEY:?run .devcontainer/init-env.sh}
+      SONARR__AUTH__METHOD: External
+    volumes:
+      - media-sonarr:/media
+    depends_on:
+      media:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:8989/ping']
+      interval: 5s
+      retries: 30
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      RADARR__AUTH__APIKEY: ${SEED_API_KEY:?run .devcontainer/init-env.sh}
+      RADARR__AUTH__METHOD: External
+    volumes:
+      - media-radarr:/media
+    depends_on:
+      media:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:7878/ping']
+      interval: 5s
+      retries: 30
+
+  radarr-4k:
+    image: lscr.io/linuxserver/radarr:latest@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      RADARR__AUTH__APIKEY: ${SEED_API_KEY:?run .devcontainer/init-env.sh}
+      RADARR__AUTH__METHOD: External
+    volumes:
+      - media-radarr-4k:/media
+    depends_on:
+      media:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:7878/ping']
+      interval: 5s
+      retries: 30
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      PROWLARR__AUTH__APIKEY: ${SEED_API_KEY:?run .devcontainer/init-env.sh}
+      PROWLARR__AUTH__METHOD: External
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:9696/ping']
+      interval: 5s
+      retries: 30
+
+  seed:
+    image: node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+    command: node /seed.mjs
+    environment:
+      SEED_API_KEY: ${SEED_API_KEY}
+    volumes:
+      - ./seed.mjs:/seed.mjs:ro
+    depends_on:
+      sonarr:
+        condition: service_healthy
+      radarr:
+        condition: service_healthy
+      radarr-4k:
+        condition: service_healthy
+      prowlarr:
+        condition: service_healthy
+
+volumes:
+  media-sonarr:
+  media-radarr:
+  media-radarr-4k:

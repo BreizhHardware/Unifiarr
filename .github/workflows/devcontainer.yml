@@ -1,0 +1,23 @@
+name: Test instances
+
+on:
+  pull_request:
+    paths: [.devcontainer/**, .github/workflows/devcontainer.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    name: Start and seed
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: .devcontainer/init-env.sh
+      - run: docker compose -f .devcontainer/compose.yml run --rm seed
+      - name: Seeding twice changes nothing
+        run: docker compose -f .devcontainer/compose.yml run --rm seed
+      - if: failure()
+        run: docker compose -f .devcontainer/compose.yml logs --tail 50

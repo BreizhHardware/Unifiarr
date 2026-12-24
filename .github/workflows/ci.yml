@@ -30,7 +30,7 @@ jobs:
           version: v2.16.0
           install-only: true
       - name: Check affected projects
-        run: pnpm exec nx affected -t format-check lint typecheck build
+        run: pnpm exec nx affected -t format-check lint typecheck check-i18n build
         env:
           NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           NX_HEAD: ${{ github.sha }}

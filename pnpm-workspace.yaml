@@ -10,7 +10,10 @@ minimumReleaseAgeStrict: true
 # Install scripts stay disabled unless listed as true.
 allowBuilds:
   nx: false
+  esbuild: false
   lefthook: false
 
 overrides:
+  # VitePress 1 needs classic Vite; the rest of the workspace uses Vite+.
+  vitepress>vite: ^6.4.4
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
