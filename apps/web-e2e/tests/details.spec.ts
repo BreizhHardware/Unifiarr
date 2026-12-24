@@ -35,7 +35,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('a series shows its seasons, episodes and files', async ({ page }) => {
-  await page.getByRole('link', { name: 'Copper Valley' }).click();
+  // Anywhere on the card, here its artwork.
+  await page.getByRole('listitem', { name: 'Copper Valley' }).click({ position: { x: 20, y: 20 } });
   await expect(page.getByRole('heading', { name: 'Copper Valley' })).toBeVisible();
   await expect(page.getByText(/Season 2 · 1 of 5 episodes/)).toBeVisible();
   await page.getByText(/Season 1 · 5 of 5 episodes/).click();

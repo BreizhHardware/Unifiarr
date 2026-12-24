@@ -45,6 +45,45 @@
   contain-intrinsic-size: auto 12rem;
 }
 
+/* The link of the title covers the whole card. */
+.posters li[id],
+.overviews li[id] {
+  position: relative;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.posters li[id]:hover,
+.posters li[id]:focus-within,
+.overviews li[id]:hover,
+.overviews li[id]:focus-within {
+  outline: 2px solid var(--textColor);
+  outline-offset: 4px;
+}
+
+.posters h2 a::after,
+.overviews h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.posters a,
+.overviews a,
+.table a {
+  text-decoration: none;
+}
+
+/* The names of the instances stay above, to open their own page. */
+.copies a {
+  position: relative;
+  z-index: 1;
+}
+
+.copies a:hover {
+  color: var(--successColor);
+}
+
 .posters h2,
 .overviews h2 {
   margin: 8px 0 4px;
