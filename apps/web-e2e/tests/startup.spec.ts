@@ -7,8 +7,8 @@ import { startFakeHub } from './fake-hub';
 import { expect, test } from './fixtures';
 
 // Runs the server binary until it exits, or stops it once it logs `until`.
-async function boot(env: Record<string, string>, until = '"listening"') {
-  const server = spawn(resolve('../server/dist/unifiarr-e2e'), {
+async function boot(env: Record<string, string>, until = '"listening"', args: string[] = []) {
+  const server = spawn(resolve('../server/dist/unifiarr-e2e'), args, {
     env: { UNIFIARR_ADDR: '127.0.0.1:0', GOCOVERDIR: resolve('coverage/go'), ...env },
   });
   let logs = '';
@@ -99,4 +99,21 @@ test('follows an instance in real time', async () => {
   expect(code).toBe(0);
   expect(logs).toContain('real-time connection established');
   expect(logs).toContain('real-time message');
+});
+
+test('logs a setup code until an account exists, and can reset the accounts', async () => {
+  const env = await configuration('');
+  const first = await boot(env);
+  expect(first.logs).toMatch(/"code":"[A-Z2-7]{26}"/);
+
+  const reset = await boot(env, undefined, ['reset-users']);
+  expect(reset.code).toBe(0);
+  expect(reset.logs).toContain('accounts removed');
+  expect((await boot(env, undefined, ['nope'])).code).toBe(1);
+});
+
+test('refuses a short setup code or an invalid proxy', async () => {
+  const env = await configuration('');
+  expect((await boot({ ...env, UNIFIARR_SETUP_CODE: 'short' })).code).toBe(1);
+  expect((await boot({ ...env, UNIFIARR_TRUSTED_PROXIES: 'nope' })).code).toBe(1);
 });

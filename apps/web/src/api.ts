@@ -1,0 +1,27 @@
+export interface Session {
+  setupRequired: boolean;
+  user: { name: string; method: string } | null;
+}
+
+export class ApiError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
+// Calls the Unifiarr server. A body makes it a POST.
+export async function request<T>(path: string, body?: object): Promise<T> {
+  const response = await fetch(
+    `/api/${path}`,
+    body && {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+  );
+  if (!response.ok) {
+    const error = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(error.error ?? 'internal');
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}

@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/auth"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/server"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/signalr"
@@ -24,7 +25,7 @@ import (
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := start(ctx, os.Getenv)
+	err := start(ctx, os.Getenv, os.Args[1:]...)
 	stop()
 	if err != nil {
 		slog.Error("server failed", "error", err)
@@ -33,7 +34,8 @@ func main() {
 }
 
 // start loads the configuration and the database, then serves until the context is cancelled.
-func start(ctx context.Context, getenv func(string) string) error {
+// The reset-users command removes the accounts and returns.
+func start(ctx context.Context, getenv func(string) string, args ...string) error {
 	var level slog.Level
 	if value := getenv("UNIFIARR_LOG_LEVEL"); value != "" {
 		if err := level.UnmarshalText([]byte(value)); err != nil {
@@ -41,6 +43,15 @@ func start(ctx context.Context, getenv func(string) string) error {
 		}
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: level})))
+
+	dataDir := cmp.Or(getenv("UNIFIARR_DATA_DIR"), "data")
+	if len(args) > 0 {
+		return command(ctx, dataDir, args)
+	}
+	proxies, err := auth.ParseProxies(getenv("UNIFIARR_TRUSTED_PROXIES"))
+	if err != nil {
+		return fmt.Errorf("UNIFIARR_TRUSTED_PROXIES: %w", err)
+	}
 
 	cfg, err := config.Load(getenv("UNIFIARR_CONFIG"), getenv)
 	if err != nil {
@@ -54,11 +65,18 @@ func start(ctx context.Context, getenv func(string) string) error {
 	}
 
 	// A stop request must not interrupt a schema migration halfway.
-	db, err := store.Open(context.WithoutCancel(ctx), cmp.Or(getenv("UNIFIARR_DATA_DIR"), "data"))
+	db, err := store.Open(context.WithoutCancel(ctx), dataDir)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = db.Close() }()
+
+	accounts, err := auth.New(context.WithoutCancel(ctx), db, auth.Options{
+		SetupCode: getenv("UNIFIARR_SETUP_CODE"), Proxies: proxies,
+	})
+	if err != nil {
+		return err
+	}
 
 	listener, err := net.Listen("tcp", cmp.Or(getenv("UNIFIARR_ADDR"), ":8080"))
 	if err != nil {
@@ -75,7 +93,23 @@ func start(ctx context.Context, getenv func(string) string) error {
 		cancel()
 		connections.Wait()
 	}()
-	return run(ctx, listener)
+	return run(ctx, listener, server.New(web.FS(), accounts))
+}
+
+func command(ctx context.Context, dataDir string, args []string) error {
+	if len(args) != 1 || args[0] != "reset-users" {
+		return errors.New("usage: unifiarr [reset-users]")
+	}
+	db, err := store.Open(context.WithoutCancel(ctx), dataDir)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = db.Close() }()
+	if err := auth.Reset(context.WithoutCancel(ctx), db); err != nil {
+		return err
+	}
+	slog.Info("accounts removed: restart Unifiarr to create a new one")
+	return nil
 }
 
 // follow keeps the real-time connection of one instance open.
@@ -88,8 +122,8 @@ func follow(ctx context.Context, instance config.Instance) {
 }
 
 // run serves until the context is cancelled, then shuts down cleanly.
-func run(ctx context.Context, listener net.Listener) error {
-	srv := &http.Server{Handler: server.New(web.FS()), ReadHeaderTimeout: 10 * time.Second}
+func run(ctx context.Context, listener net.Listener, handler http.Handler) error {
+	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 
 	failed := make(chan error, 1)
 	go func() { failed <- srv.Serve(listener) }()

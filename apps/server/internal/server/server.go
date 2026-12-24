@@ -8,16 +8,25 @@ import (
 	"strings"
 )
 
-// New returns the root handler. Unknown non-API paths serve the single page application.
-func New(assets fs.FS) http.Handler {
+// Authenticator serves the sign-in routes and protects the others.
+type Authenticator interface {
+	Register(mux *http.ServeMux)
+	Require(next http.Handler) http.Handler
+}
+
+// New returns the root handler. Every API route but the health check and the
+// sign-in ones needs a session. Unknown non-API paths serve the single page application.
+func New(assets fs.FS, auth Authenticator) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, `{"status":"ok"}`)
 	})
-	mux.Handle("/api/", http.NotFoundHandler())
+	auth.Register(mux)
+	mux.Handle("/api/", auth.Require(http.NotFoundHandler()))
 	mux.Handle("/", spa(assets))
-	return secureHeaders(mux)
+	// Refuses state changing requests coming from another site.
+	return secureHeaders(http.NewCrossOriginProtection().Handler(mux))
 }
 
 func spa(assets fs.FS) http.Handler {
@@ -37,6 +46,9 @@ func secureHeaders(next http.Handler) http.Handler {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			w.Header().Set("Cache-Control", "no-store")
+		}
 		next.ServeHTTP(w, r)
 	})
 }
