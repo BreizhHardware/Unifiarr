@@ -88,7 +88,9 @@ func (r resource) poster(instanceID string) string {
 		// The address of the instance may hold a base path before this.
 		index := strings.Index(strings.ToLower(image.URL), "/mediacover/")
 		if image.CoverType == "poster" && index >= 0 {
-			return "/api/instances/" + instanceID + "/api/v3/mediacover/" + image.URL[index+len("/mediacover/"):]
+			// The applications keep smaller copies of their posters.
+			file := strings.Replace(image.URL[index+len("/mediacover/"):], "/poster.", "/poster-500.", 1)
+			return "/api/instances/" + instanceID + "/api/v3/mediacover/" + file
 		}
 	}
 	return ""

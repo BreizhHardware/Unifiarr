@@ -281,3 +281,25 @@ func TestSlowSubscribersAreDropped(t *testing.T) {
 		t.Errorf("got %d", count)
 	}
 }
+
+func TestArtworkIsCachedByTheBrowser(t *testing.T) {
+	upstream := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "missing") {
+			w.WriteHeader(http.StatusNotFound)
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		_, _ = w.Write([]byte("image"))
+	})
+	api := newAPI(instance(t, "tv", config.Sonarr, upstream.URL))
+	for target, want := range map[string]string{
+		"poster.jpg?h=abc":       "private, max-age=31536000, immutable",
+		"poster.jpg?lastWrite=1": "private, max-age=31536000, immutable",
+		"poster.jpg":             "private, max-age=3600",
+		"missing.jpg?h=abc":      "",
+	} {
+		response, _ := call(api, http.MethodGet, "/api/instances/tv/api/v3/mediacover/1/"+target, "")
+		if got := response.Header.Get("Cache-Control"); got != want {
+			t.Errorf("%s: %q, want %q", target, got, want)
+		}
+	}
+}
