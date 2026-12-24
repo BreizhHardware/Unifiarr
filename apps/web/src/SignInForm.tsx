@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 
 import { ApiError, request, type Session } from './api';
-import styles from './App.module.css';
+import styles from './SignInPage.module.css';
 import { translate, type TranslationKey } from './i18n';
 
 const errors: Record<string, TranslationKey> = {
