@@ -33,6 +33,20 @@ pnpm exec nx run server:build
 
 Then open <http://localhost:8080>.
 
+## Verifying images
+
+Release images are signed with cosign (keyless) and carry provenance and an SBOM.
+
+```bash
+gh attestation verify oci://ghcr.io/breizhhardware/unifiarr:latest --repo BreizhHardware/Unifiarr
+```
+
+```bash
+cosign verify ghcr.io/breizhhardware/unifiarr:latest --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/BreizhHardware/Unifiarr/.github/workflows/release.yml@refs/heads/main
+```
+
+Then pin the image by digest (`image: ghcr.io/breizhhardware/unifiarr@sha256:…`).
+
 ## AI usage notice
 
 Unifiarr is developed with AI assistance, notably Claude Code. AI-assisted contributions are welcome when disclosed and reviewed by their human author, see [CONTRIBUTING.md](CONTRIBUTING.md#ai-policy).

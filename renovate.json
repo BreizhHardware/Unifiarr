@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "baseBranchPatterns": ["develop"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "postUpdateOptions": ["gomodTidy"],
+  "vulnerabilityAlerts": { "minimumReleaseAge": null },
+  "packageRules": [
+    {
+      "description": "Group minor and patch updates",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch"
+    },
+    {
+      "description": "Nx is upgraded together, with `nx migrate`",
+      "matchPackageNames": ["nx", "@nx/**", "@nx-go/**"],
+      "groupName": "nx",
+      "prBodyNotes": [
+        "Upgrade with `pnpm exec nx migrate latest`, then `nx migrate --run-migrations`."
+      ]
+    }
+  ]
+}

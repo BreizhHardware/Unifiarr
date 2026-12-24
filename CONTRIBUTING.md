@@ -43,6 +43,16 @@ pnpm exec nx run-many -t format-check lint typecheck test build e2e
 
 `main` and `develop` require a pull request, green CI and a code owner review. Resolve every conversation before merging.
 
+## Changing GitHub Actions
+
+`.github/workflows/actions.lock` pins every action, including transitive ones, to a commit. After adding or updating an action (Renovate pull requests included, since Renovate does not update the lockfile), run:
+
+```bash
+gh actions-lock
+```
+
+The command needs the `github/gh-actions-lock` extension. CI fails when the lockfile is out of date.
+
 ## AI policy
 
 - The project is developed with AI assistance, notably Claude Code.
