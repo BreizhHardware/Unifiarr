@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 
 import { useActions } from './actions';
 import { request } from './api';
@@ -53,6 +54,12 @@ function InstanceFolders({ instance }: { instance: Health }) {
             {folder.accessible === false
               ? `✗ ${translate('notAccessible')}`
               : translate('freeSpace', { size: formatSize(folder.freeSpace ?? 0) })}{' '}
+            <Link
+              to={`/import/${instance.id}/${folder.id}`}
+              aria-label={translate('importFolder', { path: folder.path })}
+            >
+              {translate('importLibrary')}
+            </Link>{' '}
             <button
               type="button"
               aria-label={translate('removeFolder', { path: folder.path })}

@@ -109,7 +109,7 @@ func New() *Upstream {
 				"tag":         tags(),
 
 				"qualityprofile": profiles(),
-				"rootfolder":     rootFolders("/demo/tv"),
+				"rootfolder":     rootFolders("/demo/tv", "The Glass Orchard", "Home videos"),
 			},
 		},
 		"radarr.demo.invalid":    movies("Paper Comet", "The Quiet Cartographer", "Seven Winters of Salt"),
@@ -165,6 +165,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, item{"version": app.version})
 	case route == "series/lookup", route == "movie/lookup":
 		answer(w, http.StatusOK, app.lookup(r.URL.Query().Get("term")))
+	case (route == "series/import" || route == "movie/import") && r.Method == http.MethodPost:
+		app.importFolders(w, r, strings.TrimSuffix(route, "/import"))
 	case route == "filesystem":
 		answer(w, http.StatusOK, folders(r.URL.Query().Get("path")))
 	case route == "calendar":
@@ -314,7 +316,7 @@ func episodes(series []item, now time.Time) (list, files []item) {
 func films(movies, tags []item) map[string][]item {
 	collections := map[string][]item{
 		"movie": movies, "tag": tags, "command": {},
-		"qualityprofile": profiles(), "rootfolder": rootFolders("/demo/movies"), "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
+		"qualityprofile": profiles(), "rootfolder": rootFolders("/demo/movies", "Orchard in Winter", "Home videos"), "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
 		"collection": {{
 			"id": 1, "title": "Demo Collection", "monitored": true, "overview": "Fictional films that belong together.",
 			"movies": []item{

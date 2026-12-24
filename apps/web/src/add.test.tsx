@@ -108,7 +108,6 @@ describe('adding', () => {
         rootFolderPath: '/media',
         tags: [],
         seasonTypes,
-        seasonType: 'official',
         monitored: true,
         seriesType: 'standard',
         seasonFolder: true,
