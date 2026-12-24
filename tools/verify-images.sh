@@ -24,6 +24,8 @@ while read -r digest tags; do
   [[ -z "$digest" ]] && continue
   # Signature and attestation artifacts are tagged after the digest they describe.
   [[ "$tags" == sha256-* ]] && continue
+  # Development builds are unsigned: only the release job may sign and attest.
+  [[ "$tags" == develop ]] && continue
   release=''
   for tag in $tags; do
     if [[ "$tag" == v* ]]; then
