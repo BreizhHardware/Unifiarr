@@ -4,10 +4,16 @@
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
+  "scripts": {
+    "prepare": "lefthook install"
+  },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@nx-go/nx-go": "^24.0.0",
     "@nx/devkit": "^24.1.1",
     "@types/node": "^24.19.5",
+    "lefthook": "^2.3.3",
     "nx": "^24.1.1",
     "typescript": "^6.0.3",
     "vite-plus": "^1.11.1"
