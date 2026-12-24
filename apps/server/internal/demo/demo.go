@@ -1,0 +1,209 @@
+// Package demo stands for Sonarr, Radarr and Prowlarr with built-in fictional data.
+// Nothing leaves the process: requests are answered in memory.
+package demo
+
+import (
+	"encoding/json"
+	"fmt"
+	"hash/fnv"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
+)
+
+// The account of the demonstration.
+const (
+	Username = "demo"
+	Password = "demo-password"
+)
+
+// maxBody bounds what a write may keep in memory.
+const maxBody = 64 << 10
+
+type item = map[string]any
+
+// server is one fake application.
+type server struct {
+	kind    config.Type
+	version string
+	health  []item
+	// collections holds what can be listed and changed, by route name.
+	collections map[string][]item
+}
+
+// Upstream answers the requests of every demo instance.
+type Upstream struct {
+	mu      sync.Mutex
+	servers map[string]*server
+}
+
+// Instances are the declarations of the demo instances. Their host names do not exist.
+func Instances() []config.Instance {
+	declare := func(id, name string, kind config.Type) config.Instance {
+		return config.Instance{
+			ID: id, Name: name, Type: kind, APIKey: "demo-key-not-a-secret",
+			URL: &url.URL{Scheme: "http", Host: id + ".demo.invalid"},
+		}
+	}
+	return []config.Instance{
+		declare("sonarr", "Sonarr", config.Sonarr),
+		declare("radarr", "Radarr", config.Radarr),
+		declare("radarr-4k", "Radarr 4K", config.Radarr),
+		declare("prowlarr", "Prowlarr", config.Prowlarr),
+	}
+}
+
+func titles(names ...string) []item {
+	list := []item{}
+	for index, name := range names {
+		id := index + 1
+		list = append(list, item{
+			"id": id, "title": name, "year": 2018 + index, "monitored": index%3 != 2,
+			"overview": "A fictional title for the Unifiarr demonstration.",
+			"images":   []item{{"coverType": "poster", "url": fmt.Sprintf("/MediaCover/%d/poster.svg", id)}},
+		})
+	}
+	return list
+}
+
+// New returns the fake applications with their initial data.
+func New() *Upstream {
+	tags := func() []item { return []item{{"id": 1, "label": "favourite"}} }
+	movies := func(names ...string) *server {
+		return &server{
+			kind: config.Radarr, version: "7.0.0-demo",
+			collections: map[string][]item{"movie": titles(names...), "tag": tags()},
+		}
+	}
+	return &Upstream{servers: map[string]*server{
+		"sonarr.demo.invalid": {
+			kind: config.Sonarr, version: "4.0.0-demo",
+			collections: map[string][]item{
+				"series": titles("The Lighthouse Ledger", "Orbit of Sparrows", "Copper Valley", "Night Shift at Pier Nine"),
+				"tag":    tags(),
+			},
+		},
+		"radarr.demo.invalid":    movies("Paper Comet", "The Quiet Cartographer", "Seven Winters of Salt"),
+		"radarr-4k.demo.invalid": movies("Paper Comet", "Glass Harbour"),
+		"prowlarr.demo.invalid": {
+			kind: config.Prowlarr, version: "2.0.0-demo",
+			health: []item{{
+				"source": "DemoCheck", "type": "warning", "wikiUrl": "",
+				"message": "This warning is part of the demonstration.",
+			}},
+			collections: map[string][]item{
+				"indexer": {{"id": 1, "name": "Demo Indexer", "enable": true}},
+				"tag":     tags(),
+			},
+		},
+	}}
+}
+
+// RoundTrip implements http.RoundTripper.
+func (u *Upstream) RoundTrip(request *http.Request) (*http.Response, error) {
+	recorder := httptest.NewRecorder()
+	u.serve(recorder, request)
+	response := recorder.Result()
+	response.Request = request
+	return response, nil
+}
+
+func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	app, found := u.servers[r.URL.Host]
+	if !found {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/MediaCover/") {
+		poster(w, r.URL.Host+r.URL.Path)
+		return
+	}
+	version := "v3"
+	if app.kind == config.Prowlarr {
+		version = "v1"
+	}
+	route, found := strings.CutPrefix(r.URL.Path, "/api/"+version+"/")
+	switch {
+	case r.URL.Path == "/api":
+		answer(w, http.StatusOK, item{"current": version})
+	case !found:
+		w.WriteHeader(http.StatusNotFound)
+	case route == "system/status":
+		answer(w, http.StatusOK, item{"version": app.version})
+	case route == "health":
+		answer(w, http.StatusOK, append([]item{}, app.health...))
+	default:
+		app.collection(w, r, route)
+	}
+}
+
+// collection lists and changes the items of one route, as the applications do.
+func (app *server) collection(w http.ResponseWriter, r *http.Request, route string) {
+	name, rest, single := strings.Cut(route, "/")
+	items, found := app.collections[name]
+	index := -1
+	if single {
+		id, err := strconv.Atoi(rest)
+		index = slices.IndexFunc(items, func(value item) bool { return err == nil && value["id"] == id })
+		found = found && index >= 0
+	}
+	if !found {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	var input item
+	if r.Method == http.MethodPost || r.Method == http.MethodPut {
+		if json.NewDecoder(io.LimitReader(r.Body, maxBody)).Decode(&input) != nil || input == nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+	}
+	switch {
+	case r.Method == http.MethodGet && single:
+		answer(w, http.StatusOK, items[index])
+	case r.Method == http.MethodGet:
+		answer(w, http.StatusOK, items)
+	case r.Method == http.MethodPost && !single:
+		next := 1
+		for _, value := range items {
+			next = max(next, value["id"].(int)+1)
+		}
+		input["id"] = next
+		app.collections[name] = append(items, input)
+		answer(w, http.StatusCreated, input)
+	case r.Method == http.MethodPut && single:
+		input["id"] = items[index]["id"]
+		items[index] = input
+		answer(w, http.StatusAccepted, input)
+	case r.Method == http.MethodDelete && single:
+		app.collections[name] = slices.Delete(items, index, index+1)
+		answer(w, http.StatusOK, item{})
+	default:
+		w.WriteHeader(http.StatusMethodNotAllowed)
+	}
+}
+
+func answer(w http.ResponseWriter, status int, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(value)
+}
+
+// poster draws a placeholder whose colour depends on the title.
+func poster(w http.ResponseWriter, seed string) {
+	sum := fnv.New32a()
+	_, _ = sum.Write([]byte(seed))
+	w.Header().Set("Content-Type", "image/svg+xml")
+	_, _ = fmt.Fprintf(w, `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="375">`+
+		`<rect width="250" height="375" fill="hsl(%d 40%% 35%%)"/><circle cx="125" cy="150" r="60" fill="#fff3"/></svg>`,
+		sum.Sum32()%360)
+}

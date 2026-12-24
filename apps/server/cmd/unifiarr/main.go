@@ -4,6 +4,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/auth"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/demo"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/proxy"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/server"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/store"
@@ -53,7 +55,7 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 		return fmt.Errorf("UNIFIARR_TRUSTED_PROXIES: %w", err)
 	}
 
-	cfg, err := config.Load(getenv("UNIFIARR_CONFIG"), getenv)
+	cfg, transport, account, err := load(getenv)
 	if err != nil {
 		return err
 	}
@@ -65,21 +67,21 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 	}
 
 	// A stop request must not interrupt a schema migration halfway.
-	db, err := store.Open(context.WithoutCancel(ctx), dataDir)
+	db, err := open(context.WithoutCancel(ctx), dataDir, account != nil)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = db.Close() }()
 
 	accounts, err := auth.New(context.WithoutCancel(ctx), db, auth.Options{
-		SetupCode: getenv("UNIFIARR_SETUP_CODE"), Proxies: proxies, OIDC: cfg.OIDC,
+		SetupCode: getenv("UNIFIARR_SETUP_CODE"), Proxies: proxies, OIDC: cfg.OIDC, Demo: account,
 	})
 	if err != nil {
 		return err
 	}
 
 	monitor := proxy.NewMonitor(cfg.Instances)
-	api := proxy.New(cfg.Instances, monitor, accounts.SignedIn)
+	api := proxy.New(cfg.Instances, monitor, accounts.SignedIn, transport)
 
 	listener, err := net.Listen("tcp", cmp.Or(getenv("UNIFIARR_ADDR"), ":8080"))
 	if err != nil {
@@ -90,6 +92,10 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 	ctx, cancel := context.WithCancel(ctx)
 	var connections sync.WaitGroup
 	for _, instance := range cfg.Instances {
+		if account != nil {
+			monitor.Simulate(instance.ID)
+			continue
+		}
 		connections.Go(func() { monitor.Follow(ctx, instance) })
 	}
 	defer func() {
@@ -97,6 +103,28 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 		connections.Wait()
 	}()
 	return run(ctx, listener, server.New(web.FS(), accounts, api))
+}
+
+// load returns the configuration and how to reach the instances. The demo has its
+// own instances and account, and never mixes with a real configuration.
+func load(getenv func(string) string) (*config.Config, http.RoundTripper, *auth.Account, error) {
+	if getenv("UNIFIARR_DEMO") != "true" {
+		cfg, err := config.Load(getenv("UNIFIARR_CONFIG"), getenv)
+		return cfg, nil, nil, err
+	}
+	if getenv("UNIFIARR_CONFIG") != "" {
+		return nil, nil, nil, errors.New("UNIFIARR_DEMO and UNIFIARR_CONFIG cannot be used together")
+	}
+	slog.Warn("demonstration mode: fictional data, nothing is saved", "username", demo.Username)
+	return &config.Config{Instances: demo.Instances()}, demo.New(),
+		&auth.Account{Username: demo.Username, Password: demo.Password}, nil
+}
+
+func open(ctx context.Context, dataDir string, inMemory bool) (*sql.DB, error) {
+	if inMemory {
+		return store.OpenMemory(ctx)
+	}
+	return store.Open(ctx, dataDir)
 }
 
 func command(ctx context.Context, dataDir string, args []string) error {

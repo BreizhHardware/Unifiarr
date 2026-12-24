@@ -35,11 +35,13 @@ type API struct {
 }
 
 // New returns the API. signedIn tells whether a long lived request may go on.
-func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Request) bool) *API {
+// transport reaches the instances; nil means the network.
+func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Request) bool, transport http.RoundTripper) *API {
 	a := &API{
 		instances: instances,
 		monitor:   monitor,
 		client: &http.Client{
+			Transport:     transport,
 			Timeout:       healthTimeout,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
@@ -102,6 +104,7 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 	// What an instance answers must never run in our origin.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	proxy := &httputil.ReverseProxy{
+		Transport: a.client.Transport,
 		Rewrite: func(p *httputil.ProxyRequest) {
 			address := *instance.URL
 			address.Path += "/" + target

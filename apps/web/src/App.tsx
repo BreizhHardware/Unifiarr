@@ -28,7 +28,7 @@ export function App() {
       )}
       {session && !session.user && (
         <>
-          <SignInForm setup={session.setupRequired} onSignedIn={setSession} />
+          <SignInForm setup={session.setupRequired} demo={session.demo} onSignedIn={setSession} />
           {session.oidc && (
             <p>
               <a href="/api/auth/oidc/login">{translate('signInWithSSO')}</a>

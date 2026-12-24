@@ -64,6 +64,9 @@ func (m *Monitor) Follow(ctx context.Context, instance config.Instance) {
 	})
 }
 
+// Simulate marks an instance connected without a connection, for the demo.
+func (m *Monitor) Simulate(id string) { m.setUp(id, true) }
+
 func (m *Monitor) setUp(id string, up bool) {
 	m.mu.Lock()
 	changed := m.up[id] != up

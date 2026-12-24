@@ -85,6 +85,13 @@ describe('App', () => {
     window.history.replaceState(null, '', '/');
   });
 
+  it('fills in the demonstration account', async () => {
+    serve(() => answer({ ...signedOut, demo: { username: 'demo', password: 'demo-password' } }));
+    render(<App />);
+    await screen.findByText(/sign in as demo with the password demo-password/);
+    expect(screen.getByLabelText<HTMLInputElement>('Username').value).toBe('demo');
+  });
+
   it('signs out', async () => {
     serve(
       () => answer(signedIn),
