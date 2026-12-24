@@ -47,3 +47,7 @@ Root folders are listed, added and removed under **Settings**. Removing one dele
 ## Importing a library
 
 Under **Settings**, **Import library** on a root folder lists the folders that no title uses, with what each one seems to be. Tick the folders, pick the right match and the options, then import them. Files stay where they are.
+
+## Discover
+
+The movies each Radarr recommends, those trending or popular, and those of its lists. Select some to add them, or to exclude them so that lists never add them. Their posters are loaded from TMDB, as Radarr does.

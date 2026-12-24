@@ -5,6 +5,7 @@ import { AddPage } from './AddPage';
 import { CalendarPage } from './CalendarPage';
 import { CollectionsPage } from './CollectionsPage';
 import { DetailsRoute } from './DetailsPage';
+import { DiscoverPage } from './DiscoverPage';
 import { ImportPage } from './ImportPage';
 import { translate, type TranslationKey } from './i18n';
 import { LibraryPage } from './LibraryPage';
@@ -84,6 +85,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
         <nav className={styles.sidebar} data-open={menuOpen} onClick={() => setMenuOpen(false)}>
           <NavLink to="/library">{translate('navLibrary')}</NavLink>
           <NavLink to="/add">{translate('navAdd')}</NavLink>
+          <NavLink to="/discover">{translate('navDiscover')}</NavLink>
           <NavLink to="/collections">{translate('navCollections')}</NavLink>
           <NavLink to="/calendar">{translate('navCalendar')}</NavLink>
           {upcoming.map(([path, label]) => (
@@ -109,6 +111,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               path="/import/:instanceId/:folderId"
               element={<ImportPage instances={instances} />}
             />
+            <Route path="/discover" element={<DiscoverPage instances={instances} />} />
             <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />

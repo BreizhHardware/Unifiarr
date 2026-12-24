@@ -216,6 +216,22 @@ test('a folder of a root folder is imported', async () => {
   }
 });
 
+test('a suggested movie is excluded, another added', async () => {
+  await page.goto('/discover');
+  const first = page.getByRole('main').getByRole('listitem').first();
+  await expect(first).toBeVisible({ timeout: 30_000 });
+  for (const action of [/^Add selected/, /^Exclude selected/]) {
+    const title = (await first.getAttribute('aria-label'))!;
+    await first.getByRole('checkbox').check();
+    // Only excluding asks to confirm.
+    if (String(action).includes('Exclude')) page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: action }).click();
+    await expect(page.getByRole('listitem', { name: title, exact: true })).toHaveCount(0, {
+      timeout: 30_000,
+    });
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);
