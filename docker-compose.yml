@@ -4,6 +4,13 @@ services:
     restart: unless-stopped
     ports:
       - '8080:8080'
+    env_file: .env # the API keys named in config.yaml
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - data:/data
     read_only: true
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
+
+volumes:
+  data:

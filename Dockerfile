@@ -15,11 +15,15 @@ WORKDIR /src
 COPY apps/server .
 COPY --from=web /src/apps/web/dist/ internal/web/dist/
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH GOWORK=off \
-  go build -trimpath -ldflags='-s -w' -o /unifiarr ./cmd/unifiarr
+  go build -trimpath -ldflags='-s -w' -o /unifiarr ./cmd/unifiarr \
+  && mkdir /data
 
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 LABEL org.opencontainers.image.source="https://github.com/BreizhHardware/Unifiarr" \
       org.opencontainers.image.licenses="GPL-3.0-only"
 COPY --from=server /unifiarr /unifiarr
+# Writable by the unprivileged user, and copied into a new volume.
+COPY --from=server --chown=nonroot:nonroot /data /data
+ENV UNIFIARR_DATA_DIR=/data
 EXPOSE 8080
 ENTRYPOINT ["/unifiarr"]

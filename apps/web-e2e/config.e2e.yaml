@@ -1,0 +1,12 @@
+# Nothing listens on these addresses: the server does not contact instances yet.
+instances:
+  - id: sonarr
+    name: Sonarr
+    type: sonarr
+    url: http://127.0.0.1:1
+    apiKeyEnv: E2E_API_KEY
+  - id: radarr-4k
+    name: Radarr 4K
+    type: radarr
+    url: http://127.0.0.1:1/radarr
+    apiKeyFile: api-key.e2e.txt
