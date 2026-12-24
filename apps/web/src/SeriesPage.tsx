@@ -1,0 +1,126 @@
+import { DetailsPage } from './DetailsPage';
+import styles from './DetailsPage.module.css';
+import type { Image } from './details';
+import { translate } from './i18n';
+import { formatSize, monitoring } from './library';
+import { useApi } from './useApi';
+import type { Health } from './useHealth';
+
+interface Series {
+  title: string;
+  year: number;
+  overview?: string;
+  path?: string;
+  network?: string;
+  status: string;
+  monitored: boolean;
+  images?: Image[];
+  seasons?: { seasonNumber: number; monitored: boolean }[];
+}
+
+interface Episode {
+  id: number;
+  seasonNumber: number;
+  episodeNumber: number;
+  title: string;
+  airDateUtc?: string;
+  monitored: boolean;
+  hasFile: boolean;
+  episodeFileId: number;
+}
+
+interface EpisodeFile {
+  id: number;
+  size: number;
+  relativePath: string;
+  quality?: { quality?: { name?: string } };
+}
+
+function state(episode: Episode, file: EpisodeFile | undefined): string {
+  if (episode.hasFile) {
+    const quality = file?.quality?.quality?.name;
+    return [translate('stateComplete'), quality, file && formatSize(file.size)]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  const aired = episode.airDateUtc !== undefined && Date.parse(episode.airDateUtc) <= Date.now();
+  return translate(aired ? 'stateEpisodeMissing' : 'stateNotAired');
+}
+
+interface Props {
+  base: string;
+  instance: Health;
+  id: string;
+}
+
+export function SeriesPage({ base, instance, id }: Props) {
+  const series = useApi<Series>(`${base}/series/${id}`, ['series']);
+  const episodes = useApi<Episode[]>(`${base}/episode?seriesId=${id}`, ['episode', 'episodefile']);
+  const files = useApi<EpisodeFile[]>(`${base}/episodefile?seriesId=${id}`, ['episodefile']);
+  const byId = new Map(files.data?.map((file) => [file.id, file]));
+  // The latest season first, as the applications show them.
+  const seasons = [...new Set(episodes.data?.map((episode) => episode.seasonNumber))].sort(
+    (a, b) => b - a,
+  );
+  const summary = series.data;
+
+  return (
+    <DetailsPage
+      instance={instance}
+      summary={summary}
+      failed={series.failed || episodes.failed || files.failed}
+      facts={[summary?.network, summary && monitoring(summary.monitored)]}
+    >
+      {seasons.map((number, index) => {
+        const list = episodes
+          .data!.filter((episode) => episode.seasonNumber === number)
+          .sort((a, b) => b.episodeNumber - a.episodeNumber);
+        const monitored = summary?.seasons?.find(
+          (season) => season.seasonNumber === number,
+        )?.monitored;
+        const name = number
+          ? translate('season', { number: String(number) })
+          : translate('specials');
+        const count = translate('episodeCount', {
+          count: String(list.filter((episode) => episode.hasFile).length),
+          total: String(list.length),
+        });
+        return (
+          <details key={number} className={styles.section} open={index === 0}>
+            <summary>
+              {[name, count, monitored !== undefined && monitoring(monitored)]
+                .filter(Boolean)
+                .join(' · ')}
+            </summary>
+            <div className={styles.scroll}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{translate('columnTitle')}</th>
+                    <th>{translate('columnAirDate')}</th>
+                    <th>{translate('columnMonitoring')}</th>
+                    <th>{translate('filterState')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((episode) => (
+                    <tr key={episode.id}>
+                      <td>{episode.episodeNumber}</td>
+                      <td title={byId.get(episode.episodeFileId)?.relativePath}>{episode.title}</td>
+                      <td>
+                        {episode.airDateUtc && new Date(episode.airDateUtc).toLocaleDateString()}
+                      </td>
+                      <td>{monitoring(episode.monitored)}</td>
+                      <td>{state(episode, byId.get(episode.episodeFileId))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        );
+      })}
+    </DetailsPage>
+  );
+}

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 
+import { DetailsRoute } from './DetailsPage';
 import { translate, type TranslationKey } from './i18n';
 import { LibraryPage } from './LibraryPage';
 import styles from './Layout.module.css';
 import { PageContent } from './PageContent';
+import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
 import { applyTheme, savedTheme, themes, type Theme } from './theme';
 import { SignedOut } from './useApi';
@@ -94,6 +96,14 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           )}
           <Routes>
             <Route path="/library" element={<LibraryPage instances={instances ?? []} />} />
+            <Route
+              path="/series/:instanceId/:id"
+              element={
+                <DetailsRoute instances={instances}>
+                  {(base, instance, id) => <SeriesPage base={base} instance={instance} id={id} />}
+                </DetailsRoute>
+              }
+            />
             <Route
               path="/system/status"
               element={

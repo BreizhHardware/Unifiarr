@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import { translate, type TranslationKey } from './i18n';
 import {
@@ -7,6 +8,7 @@ import {
   formatSize,
   letter,
   monitoring,
+  type Copy,
   type Filters,
   type Library,
   type Title,
@@ -87,9 +89,12 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
     }
   }
 
+  const link = (title: Title, copy: Copy, text: string): ReactNode => (
+    <Link to={`/${title.type}/${copy.instanceId}/${copy.id}`}>{text}</Link>
+  );
   const heading = (title: Title) => (
     <>
-      <h2>{title.title}</h2>
+      <h2>{link(title, title.copies[0]!, title.title)}</h2>
       <p>
         <span className={styles.badge}>
           {translate(title.type === 'series' ? 'typeSeries' : 'typeMovie')}
@@ -102,7 +107,7 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
     <ul className={styles.copies}>
       {title.copies.map((copy) => (
         <li key={copy.instanceId}>
-          {holders.length > 1 && <strong>{name(copy.instanceId)}: </strong>}
+          {holders.length > 1 && <strong>{link(title, copy, name(copy.instanceId))}: </strong>}
           {monitoring(copy.monitored)}, {files(title.type, copy)}
         </li>
       ))}
@@ -211,7 +216,7 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
               {titles.flatMap((title) =>
                 title.copies.map((copy, index) => (
                   <tr key={title.key + copy.instanceId} id={index === 0 ? title.key : undefined}>
-                    <td>{title.title}</td>
+                    <td>{link(title, copy, title.title)}</td>
                     <td>{translate(title.type === 'series' ? 'typeSeries' : 'typeMovie')}</td>
                     <td>{title.year}</td>
                     <td>{name(copy.instanceId)}</td>

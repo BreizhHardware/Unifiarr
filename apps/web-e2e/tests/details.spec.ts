@@ -1,0 +1,61 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { resolve } from 'node:path';
+
+import { expect, test } from './fixtures';
+
+const url = 'http://127.0.0.1:8772';
+
+let server: ChildProcess;
+
+test.beforeAll(async () => {
+  server = spawn(resolve('../server/dist/unifiarr-e2e'), {
+    env: {
+      UNIFIARR_ADDR: '127.0.0.1:8772',
+      UNIFIARR_DEMO: 'true',
+      GOCOVERDIR: resolve('coverage/go'),
+    },
+  });
+  await new Promise<void>((done) => {
+    server.stderr!.on('data', (chunk: Buffer) => {
+      if (chunk.toString().includes('"listening"')) done();
+    });
+  });
+});
+
+test.afterAll(async () => {
+  const stopped = new Promise((done) => server.on('close', done));
+  server.kill('SIGTERM');
+  await stopped;
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('listitem', { name: 'Paper Comet' })).toBeVisible();
+});
+
+test('a series shows its seasons, episodes and files', async ({ page }) => {
+  await page.getByRole('link', { name: 'Copper Valley' }).click();
+  await expect(page.getByRole('heading', { name: 'Copper Valley' })).toBeVisible();
+  await expect(page.getByText(/Season 2 · 1 of 5 episodes/)).toBeVisible();
+  await page.getByText(/Season 1 · 5 of 5 episodes/).click();
+  await expect(
+    page.getByRole('cell', { name: /✓ Downloaded · WEBDL-1080p/ }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole('cell', { name: '✗ Missing' }).first()).toBeVisible();
+  await expect(page.getByRole('cell', { name: '◷ Not aired yet' }).first()).toBeVisible();
+  await page.getByRole('link', { name: 'Back to the library' }).click();
+  await expect(page.getByRole('listitem', { name: 'Copper Valley' })).toBeVisible();
+});
+
+test('a title that cannot be read says so', async ({ page }) => {
+  await page.route('**/series/1', (route) =>
+    route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),
+  );
+  await page.getByRole('link', { name: 'The Lighthouse Ledger' }).click();
+  await expect(page.getByRole('alert')).toContainText('Something went wrong');
+
+  await page.route('**/api/unified/health', (route) => route.fulfill({ json: { instances: [] } }));
+  await page.reload();
+  await expect(page.getByText('✗ This instance cannot be reached.')).toBeVisible();
+});

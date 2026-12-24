@@ -17,3 +17,7 @@ The theme follows your system, or can be set to light or dark in the header. The
 The home page lists the series and movies of every Sonarr and Radarr instance. A title held by several instances appears once, with one line per instance giving its state.
 
 Search by title; sort by title, year, date added or size; filter by type, instance or state. Choose posters, overview or table. The view and filters are remembered in the browser. Sorted by title, the letters above the list jump to their first title.
+
+## Series
+
+Selecting a series opens its page on that instance: summary, path, and its seasons, latest first, with the air date, monitoring and file of every episode.

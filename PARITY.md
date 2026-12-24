@@ -41,7 +41,7 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                                            | Endpoint                                                                  |
 | ---- | ---- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [ ]  | S    | Series details, seasons, episodes, episode files                            | GET /series, GET /episode, GET /episodeFile                               |
+| [x]  | S    | Series details, seasons, episodes, episode files                            | GET /series, GET /episode, GET /episodeFile                               |
 | [ ]  | S    | Toggle series, season or episode monitoring                                 | PUT /series/{id}, PUT /episode/monitor                                    |
 | [ ]  | S    | Refresh and scan                                                            | POST /command `RefreshSeries`                                             |
 | [ ]  | S    | Automatic search: series, season, episodes                                  | POST /command `SeriesSearch`, `SeasonSearch`, `EpisodeSearch`             |
