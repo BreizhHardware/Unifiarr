@@ -1,6 +1,8 @@
 export interface Session {
   setupRequired: boolean;
   user: { name: string; method: string } | null;
+  // Whether single sign-on is configured.
+  oidc?: boolean;
 }
 
 export class ApiError extends Error {

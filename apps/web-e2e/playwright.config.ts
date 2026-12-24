@@ -16,6 +16,7 @@ export default defineConfig({
       UNIFIARR_CONFIG: 'config.e2e.yaml',
       UNIFIARR_DATA_DIR: 'coverage/data',
       E2E_API_KEY: 'not-a-real-key',
+      E2E_OIDC_SECRET: 'not-a-real-secret',
       UNIFIARR_SETUP_CODE: 'e2e-setup-code-0123',
       GOCOVERDIR: 'coverage/go',
     },

@@ -17,7 +17,7 @@ export function App() {
 
   async function signOut() {
     await request('auth/logout', {});
-    setSession({ setupRequired: false, user: null });
+    setSession(await request<Session>('auth/session'));
   }
 
   return (
@@ -27,7 +27,14 @@ export function App() {
         <p role="status">{translate(session === null ? 'serverOffline' : 'serverChecking')}</p>
       )}
       {session && !session.user && (
-        <SignInForm setup={session.setupRequired} onSignedIn={setSession} />
+        <>
+          <SignInForm setup={session.setupRequired} onSignedIn={setSession} />
+          {session.oidc && (
+            <p>
+              <a href="/api/auth/oidc/login">{translate('signInWithSSO')}</a>
+            </p>
+          )}
+        </>
       )}
       {session?.user && (
         <>

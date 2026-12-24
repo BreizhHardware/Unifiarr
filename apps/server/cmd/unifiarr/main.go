@@ -72,7 +72,7 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 	defer func() { _ = db.Close() }()
 
 	accounts, err := auth.New(context.WithoutCancel(ctx), db, auth.Options{
-		SetupCode: getenv("UNIFIARR_SETUP_CODE"), Proxies: proxies,
+		SetupCode: getenv("UNIFIARR_SETUP_CODE"), Proxies: proxies, OIDC: cfg.OIDC,
 	})
 	if err != nil {
 		return err

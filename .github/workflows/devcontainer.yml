@@ -6,6 +6,7 @@ on:
       - .devcontainer/**
       - .github/workflows/devcontainer.yml
       - apps/server/internal/signalr/**
+      - apps/server/internal/auth/**
 
 permissions:
   contents: read
@@ -26,10 +27,11 @@ jobs:
         with:
           go-version-file: apps/server/go.mod
           cache: false
-      - name: Real-time client against the instances
+      - run: docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml up -d dex
+      - name: Real-time client and single sign-on against the disposable services
         run: |
           set -a && . .devcontainer/.env && set +a
           cd apps/server
-          go test -tags integration -run Disposable -count=1 -v ./internal/signalr/
+          go test -tags integration -run Disposable -count=1 -v ./internal/signalr/ ./internal/auth/
       - if: failure()
         run: docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml logs --tail 50

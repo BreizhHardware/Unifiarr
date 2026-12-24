@@ -10,3 +10,11 @@ instances:
     type: radarr
     url: http://127.0.0.1:1/radarr
     apiKeyFile: api-key.e2e.txt
+
+# Served by tests/fake-oidc.ts.
+oidc:
+  issuer: http://127.0.0.1:8766
+  clientId: unifiarr
+  clientSecretEnv: E2E_OIDC_SECRET
+  redirectUrl: http://127.0.0.1:8765/api/auth/oidc/callback
+  allowedGroups: [media]

@@ -50,7 +50,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "go test -tags integration -run Disposable -count=1 -v ./internal/signalr/",
+        "command": "go test -tags integration -run Disposable -count=1 -v ./internal/signalr/ ./internal/auth/",
         "cwd": "apps/server"
       }
     },

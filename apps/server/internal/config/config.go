@@ -38,9 +38,23 @@ type Instance struct {
 	APIKey Secret
 }
 
+// OIDC is the optional single sign-on provider.
+type OIDC struct {
+	Issuer       string
+	ClientID     string
+	ClientSecret Secret
+	RedirectURL  string
+	// A user needs to match one of these lists.
+	AllowedUsers  []string
+	AllowedGroups []string
+	GroupsClaim   string
+}
+
 // Config is the content of the configuration file.
 type Config struct {
 	Instances []Instance
+	// OIDC is nil when single sign-on is not configured.
+	OIDC *OIDC
 }
 
 type file struct {
@@ -52,6 +66,18 @@ type file struct {
 		APIKeyEnv  string `yaml:"apiKeyEnv"`
 		APIKeyFile string `yaml:"apiKeyFile"`
 	} `yaml:"instances"`
+	OIDC *oidcFile `yaml:"oidc"`
+}
+
+type oidcFile struct {
+	Issuer           string   `yaml:"issuer"`
+	ClientID         string   `yaml:"clientId"`
+	ClientSecretEnv  string   `yaml:"clientSecretEnv"`
+	ClientSecretFile string   `yaml:"clientSecretFile"`
+	RedirectURL      string   `yaml:"redirectUrl"`
+	AllowedUsers     []string `yaml:"allowedUsers"`
+	AllowedGroups    []string `yaml:"allowedGroups"`
+	GroupsClaim      string   `yaml:"groupsClaim"`
 }
 
 var idPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)
@@ -114,7 +140,7 @@ func parse(content []byte, getenv func(string) string) (*Config, error) {
 		if err != nil {
 			fail("%w", err)
 		}
-		key, err := readSecret(entry.APIKeyEnv, entry.APIKeyFile, getenv)
+		key, err := readSecret("apiKey", entry.APIKeyEnv, entry.APIKeyFile, getenv)
 		if err != nil {
 			fail("API key: %w", err)
 		}
@@ -123,10 +149,45 @@ func parse(content []byte, getenv func(string) string) (*Config, error) {
 			ID: entry.ID, Name: name, Type: entry.Type, URL: address, APIKey: key,
 		})
 	}
+	if raw.OIDC != nil {
+		oidc, err := parseOIDC(*raw.OIDC, getenv)
+		if err != nil {
+			problems = append(problems, fmt.Errorf("oidc: %w", err))
+		}
+		cfg.OIDC = oidc
+	}
 	if len(problems) > 0 {
 		return nil, errors.Join(problems...)
 	}
 	return cfg, nil
+}
+
+func parseOIDC(raw oidcFile, getenv func(string) string) (*OIDC, error) {
+	var problems []error
+	for field, value := range map[string]string{"issuer": raw.Issuer, "redirectUrl": raw.RedirectURL} {
+		address, err := url.Parse(value)
+		if err != nil || (address.Scheme != "http" && address.Scheme != "https") || address.Host == "" {
+			problems = append(problems, fmt.Errorf("%s must be an http or https address", field))
+		}
+	}
+	if raw.ClientID == "" {
+		problems = append(problems, errors.New("clientId is required"))
+	}
+	secret, err := readSecret("clientSecret", raw.ClientSecretEnv, raw.ClientSecretFile, getenv)
+	if err != nil {
+		problems = append(problems, fmt.Errorf("client secret: %w", err))
+	}
+	if len(raw.AllowedUsers) == 0 && len(raw.AllowedGroups) == 0 {
+		problems = append(problems, errors.New("set allowedUsers or allowedGroups"))
+	}
+	groupsClaim := raw.GroupsClaim
+	if groupsClaim == "" {
+		groupsClaim = "groups"
+	}
+	return &OIDC{
+		Issuer: raw.Issuer, ClientID: raw.ClientID, ClientSecret: secret, RedirectURL: raw.RedirectURL,
+		AllowedUsers: raw.AllowedUsers, AllowedGroups: raw.AllowedGroups, GroupsClaim: groupsClaim,
+	}, errors.Join(problems...)
 }
 
 // parseURL accepts a base URL, with an optional URL base path.
@@ -144,14 +205,15 @@ func parseURL(value string) (*url.URL, error) {
 	return address, nil
 }
 
-func readSecret(env, path string, getenv func(string) string) (Secret, error) {
-	// Errors never quote env or path: a key pasted there by mistake would be logged.
+// readSecret reads the secret named by the fields <name>Env or <name>File.
+func readSecret(name, env, path string, getenv func(string) string) (Secret, error) {
+	// Errors never quote env or path: a secret pasted there by mistake would be logged.
 	var value, source string
 	switch {
 	case env != "" && path != "":
-		return "", errors.New("set apiKeyEnv or apiKeyFile, not both")
+		return "", fmt.Errorf("set %sEnv or %sFile, not both", name, name)
 	case env != "":
-		value, source = getenv(env), "the variable named by apiKeyEnv"
+		value, source = getenv(env), "the variable named by "+name+"Env"
 	case path != "":
 		content, err := os.ReadFile(path)
 		if err != nil {
@@ -159,11 +221,11 @@ func readSecret(env, path string, getenv func(string) string) (Secret, error) {
 			if errors.As(err, &pathError) {
 				err = pathError.Err
 			}
-			return "", fmt.Errorf("cannot read the file named by apiKeyFile: %w", err)
+			return "", fmt.Errorf("cannot read the file named by %sFile: %w", name, err)
 		}
-		value, source = string(content), "the file named by apiKeyFile"
+		value, source = string(content), "the file named by "+name+"File"
 	default:
-		return "", errors.New("set apiKeyEnv or apiKeyFile")
+		return "", fmt.Errorf("set %sEnv or %sFile", name, name)
 	}
 	if value = strings.TrimSpace(value); value == "" {
 		return "", fmt.Errorf("%s is empty", source)
