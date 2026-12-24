@@ -1,5 +1,28 @@
 # BFF API
 
-| Method | Path          | Response          |
-| ------ | ------------- | ----------------- |
-| `GET`  | `/api/health` | `{"status":"ok"}` |
+Every route but the health check and the sign-in ones needs a session cookie. Requests that change something are refused when they come from another site. Errors are `{"error":"code"}`.
+
+| Route                              | Description                                                       |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `GET /api/health`                  | The server is up                                                  |
+| `GET /api/auth/session`            | `{setupRequired, user, oidc}`                                     |
+| `POST /api/auth/setup`             | Creates the first account: `{code, username, password}`           |
+| `POST /api/auth/login`             | `{username, password}`                                            |
+| `POST /api/auth/logout`            | Closes the session                                                |
+| `GET /api/auth/oidc/login`         | Redirects to the single sign-on provider                          |
+| `GET /api/auth/oidc/callback`      | Return from the provider                                          |
+| `GET /api/instances`               | `{instances: [{id, name, type}]}`                                 |
+| `/api/instances/{id}/api/…`        | Relays to the API of the instance, any method                     |
+| `/api/instances/{id}/MediaCover/…` | Relays artwork                                                    |
+| `GET /api/unified/health`          | State, version, API version and health warnings of every instance |
+| `GET /api/events`                  | WebSocket of real-time messages: `{instanceId, name, body}`       |
+
+## Secrets
+
+Unifiarr adds the API key of the instance itself and never forwards cookies or credentials of the browser. In answers and real-time messages, API keys of the instances, passwords, passkeys and secret provider settings are replaced by `********`, the value the applications already use: writing it back keeps the stored secret.
+
+The other pages of an instance, such as `initialize.json` or backup downloads, are not relayed.
+
+## Real-time messages
+
+Messages are those of the instance, plus `unifiarr/connection` with `{connected}` when the live connection to an instance opens or closes. A browser that cannot keep up is disconnected and should reconnect and reload.

@@ -1,5 +1,5 @@
 // Fails when coverage is under the threshold or under the recorded baseline.
-// Coverage exclusions: test files only (plus generated code, none so far).
+// Coverage exclusions: test files and generated code (*.gen.go).
 import { readFileSync } from 'node:fs';
 
 const THRESHOLD = 80;
@@ -12,7 +12,7 @@ function goProfile(path) {
   const blocks = new Map();
   for (const line of readFileSync(path, 'utf8').split('\n').slice(1)) {
     const [block, statements, count] = line.split(' ');
-    if (!count) continue;
+    if (!count || block.includes('.gen.go:')) continue;
     const covered = blocks.get(block)?.covered || Number(count) > 0;
     blocks.set(block, { statements: Number(statements), covered });
   }
