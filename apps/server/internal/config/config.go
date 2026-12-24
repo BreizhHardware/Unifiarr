@@ -145,18 +145,23 @@ func parseURL(value string) (*url.URL, error) {
 }
 
 func readSecret(env, path string, getenv func(string) string) (Secret, error) {
+	// Errors never quote env or path: a key pasted there by mistake would be logged.
 	var value, source string
 	switch {
 	case env != "" && path != "":
 		return "", errors.New("set apiKeyEnv or apiKeyFile, not both")
 	case env != "":
-		value, source = getenv(env), "variable "+env
+		value, source = getenv(env), "the variable named by apiKeyEnv"
 	case path != "":
 		content, err := os.ReadFile(path)
 		if err != nil {
-			return "", err
+			var pathError *fs.PathError
+			if errors.As(err, &pathError) {
+				err = pathError.Err
+			}
+			return "", fmt.Errorf("cannot read the file named by apiKeyFile: %w", err)
 		}
-		value, source = string(content), "file "+path
+		value, source = string(content), "the file named by apiKeyFile"
 	default:
 		return "", errors.New("set apiKeyEnv or apiKeyFile")
 	}
