@@ -1,0 +1,9 @@
+services:
+  unifiarr:
+    image: ghcr.io/breizhhardware/unifiarr:latest
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']

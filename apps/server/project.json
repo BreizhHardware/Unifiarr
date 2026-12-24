@@ -13,6 +13,10 @@
         "cwd": "apps/server"
       }
     },
+    "image": {
+      "executor": "nx:run-commands",
+      "options": { "command": "docker build -t unifiarr:local ." }
+    },
     "serve": {
       "executor": "nx:run-commands",
       "continuous": true,
