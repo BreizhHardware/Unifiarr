@@ -1,0 +1,190 @@
+package proxy
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"net/http"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
+)
+
+// libraryTimeout is longer than the health one: large libraries take a while.
+const libraryTimeout = time.Minute
+
+// Copy is one title as an instance holds it. (InstanceID, ID) identifies it.
+type Copy struct {
+	InstanceID       string    `json:"instanceId"`
+	ID               int       `json:"id"`
+	TitleSlug        string    `json:"titleSlug"`
+	Monitored        bool      `json:"monitored"`
+	QualityProfileID int       `json:"qualityProfileId"`
+	Tags             []int     `json:"tags"`
+	Added            time.Time `json:"added"`
+	SizeOnDisk       int64     `json:"sizeOnDisk"`
+	// FileCount of the ExpectedCount files are there: episodes, or the movie.
+	FileCount     int `json:"fileCount"`
+	ExpectedCount int `json:"expectedCount"`
+}
+
+// Title is a series or a movie, with every instance that holds it.
+type Title struct {
+	// Key is stable and unique in the library.
+	Key       string   `json:"key"`
+	Type      string   `json:"type"`
+	Title     string   `json:"title"`
+	SortTitle string   `json:"sortTitle"`
+	Year      int      `json:"year"`
+	Status    string   `json:"status"`
+	Overview  string   `json:"overview"`
+	Genres    []string `json:"genres"`
+	Poster    string   `json:"poster,omitempty"`
+	Copies    []Copy   `json:"copies"`
+}
+
+// Unavailable is an instance whose titles are missing from an answer.
+type Unavailable struct {
+	InstanceID string `json:"instanceId"`
+	Error      string `json:"error"`
+}
+
+// resource holds what is read from a series of Sonarr or a movie of Radarr.
+type resource struct {
+	ID               int       `json:"id"`
+	TvdbID           int       `json:"tvdbId"`
+	TmdbID           int       `json:"tmdbId"`
+	Title            string    `json:"title"`
+	SortTitle        string    `json:"sortTitle"`
+	TitleSlug        string    `json:"titleSlug"`
+	Year             int       `json:"year"`
+	Status           string    `json:"status"`
+	Overview         string    `json:"overview"`
+	Genres           []string  `json:"genres"`
+	Monitored        bool      `json:"monitored"`
+	QualityProfileID int       `json:"qualityProfileId"`
+	Tags             []int     `json:"tags"`
+	Added            time.Time `json:"added"`
+	HasFile          bool      `json:"hasFile"`
+	SizeOnDisk       int64     `json:"sizeOnDisk"`
+	Statistics       struct {
+		EpisodeCount     int   `json:"episodeCount"`
+		EpisodeFileCount int   `json:"episodeFileCount"`
+		SizeOnDisk       int64 `json:"sizeOnDisk"`
+	} `json:"statistics"`
+	Images []struct {
+		CoverType string `json:"coverType"`
+		URL       string `json:"url"`
+	} `json:"images"`
+}
+
+// poster is the address of the artwork through this server. It goes through the
+// API of the instance, which accepts its key.
+func (r resource) poster(instanceID string) string {
+	for _, image := range r.Images {
+		// The address of the instance may hold a base path before this.
+		index := strings.Index(strings.ToLower(image.URL), "/mediacover/")
+		if image.CoverType == "poster" && index >= 0 {
+			return "/api/instances/" + instanceID + "/api/v3/mediacover/" + image.URL[index+len("/mediacover/"):]
+		}
+	}
+	return ""
+}
+
+// title is the entry of a resource in the library, without its copy.
+func (r resource) title(instance config.Instance) Title {
+	kind, external, source := "movie", r.TmdbID, "tmdb"
+	if instance.Type == config.Sonarr {
+		kind, external, source = "series", r.TvdbID, "tvdb"
+	}
+	key := fmt.Sprintf("%s:%s:%d", kind, source, external)
+	if external == 0 {
+		// Without a shared identifier, nothing is grouped.
+		key = fmt.Sprintf("%s:%s:%d", kind, instance.ID, r.ID)
+	}
+	return Title{
+		Key: key, Type: kind, Title: r.Title, SortTitle: r.SortTitle, Year: r.Year,
+		Status: r.Status, Overview: r.Overview, Genres: append([]string{}, r.Genres...),
+		Poster: r.poster(instance.ID), Copies: []Copy{},
+	}
+}
+
+func (r resource) copy(instance config.Instance) Copy {
+	result := Copy{
+		InstanceID: instance.ID, ID: r.ID, TitleSlug: r.TitleSlug, Monitored: r.Monitored,
+		QualityProfileID: r.QualityProfileID, Tags: append([]int{}, r.Tags...), Added: r.Added,
+		SizeOnDisk: r.SizeOnDisk, ExpectedCount: 1,
+	}
+	switch {
+	case instance.Type == config.Sonarr:
+		result.SizeOnDisk = r.Statistics.SizeOnDisk
+		result.FileCount, result.ExpectedCount = r.Statistics.EpisodeFileCount, r.Statistics.EpisodeCount
+	case r.HasFile:
+		result.FileCount = 1
+	}
+	return result
+}
+
+func (a *API) resources(ctx context.Context, instance config.Instance) ([]resource, error) {
+	ctx, cancel := context.WithTimeout(ctx, libraryTimeout)
+	defer cancel()
+	var info struct {
+		Current string `json:"current"`
+	}
+	if err := a.get(ctx, instance, &info, "api"); err != nil {
+		return nil, err
+	}
+	route := "movie"
+	if instance.Type == config.Sonarr {
+		route = "series"
+	}
+	var result []resource
+	err := a.get(ctx, instance, &result, "api", apiVersion(instance.Type, info.Current), route)
+	return result, err
+}
+
+// library merges the series and movies of every instance. An instance that does
+// not answer is named, and does not hide the others.
+func (a *API) library(w http.ResponseWriter, r *http.Request) {
+	found := make([][]resource, len(a.instances))
+	failures := make([]error, len(a.instances))
+	var requests sync.WaitGroup
+	for index, instance := range a.instances {
+		if instance.Type != config.Prowlarr {
+			requests.Go(func() { found[index], failures[index] = a.resources(r.Context(), instance) })
+		}
+	}
+	requests.Wait()
+
+	titles := []*Title{}
+	byKey := map[string]*Title{}
+	unavailable := []Unavailable{}
+	// In the order of the configuration: the first holder describes the title.
+	for index, instance := range a.instances {
+		if err := failures[index]; err != nil {
+			unavailable = append(unavailable, Unavailable{InstanceID: instance.ID, Error: err.Error()})
+			continue
+		}
+		for _, value := range found[index] {
+			title := value.title(instance)
+			existing := byKey[title.Key]
+			if existing == nil {
+				existing = &title
+				byKey[title.Key] = existing
+				titles = append(titles, existing)
+			}
+			existing.Copies = append(existing.Copies, value.copy(instance))
+		}
+	}
+	slices.SortFunc(titles, func(a, b *Title) int {
+		return cmp.Or(
+			cmp.Compare(strings.ToLower(a.SortTitle), strings.ToLower(b.SortTitle)),
+			cmp.Compare(a.Year, b.Year),
+			cmp.Compare(a.Key, b.Key),
+		)
+	})
+	writeJSON(w, http.StatusOK, map[string]any{"titles": titles, "unavailable": unavailable})
+}

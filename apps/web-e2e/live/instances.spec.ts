@@ -67,6 +67,23 @@ for (const instance of instances) {
   });
 }
 
+test('the library merges the titles of every instance', async () => {
+  const { titles, unavailable } = await (await page.request.get('/api/unified/library')).json();
+  expect(unavailable).toEqual([]);
+  const holders = (key: string) =>
+    titles
+      .find((title: { key: string }) => title.key === key)
+      .copies.map((copy: { instanceId: string }) => copy.instanceId);
+  // The same series on Sonarr v4 and v5, the same movie on both Radarr.
+  expect(holders('series:tvdb:73587')).toEqual(['sonarr-v4', 'sonarr-v5']);
+  expect(holders('movie:tmdb:10331')).toEqual(['radarr', 'radarr-4k']);
+
+  for (const title of titles) {
+    // The artwork is downloaded shortly after a title is added.
+    await expect.poll(async () => (await page.request.get(title.poster)).status()).toBe(200);
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

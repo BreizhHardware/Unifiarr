@@ -47,6 +47,11 @@ test('the demonstration offers fictional instances and keeps writes in memory', 
   const poster = await api.get(`${url}/api/instances/sonarr${series[0].images[0].url}`);
   expect(poster.headers()['content-type']).toBe('image/svg+xml');
 
+  const library = await (await api.get(`${url}/api/unified/library`)).json();
+  const shared = library.titles.find((t: { title: string }) => t.title === 'Paper Comet');
+  expect(shared.copies).toHaveLength(2);
+  expect((await api.get(`${url}${shared.poster}`)).headers()['content-type']).toBe('image/svg+xml');
+
   const tags = `${url}/api/instances/radarr/api/v3/tag`;
   expect((await api.post(tags, { data: { label: 'demo' } })).status()).toBe(201);
   expect(await (await api.get(tags)).json()).toHaveLength(2);

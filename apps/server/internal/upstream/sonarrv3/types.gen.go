@@ -124,6 +124,39 @@ func (e ImportListType) Valid() bool {
 	}
 }
 
+// Defines values for MediaCoverTypes.
+const (
+	MediaCoverTypesBanner     MediaCoverTypes = "banner"
+	MediaCoverTypesClearlogo  MediaCoverTypes = "clearlogo"
+	MediaCoverTypesFanart     MediaCoverTypes = "fanart"
+	MediaCoverTypesHeadshot   MediaCoverTypes = "headshot"
+	MediaCoverTypesPoster     MediaCoverTypes = "poster"
+	MediaCoverTypesScreenshot MediaCoverTypes = "screenshot"
+	MediaCoverTypesUnknown    MediaCoverTypes = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the MediaCoverTypes enum.
+func (e MediaCoverTypes) Valid() bool {
+	switch e {
+	case MediaCoverTypesBanner:
+		return true
+	case MediaCoverTypesClearlogo:
+		return true
+	case MediaCoverTypesFanart:
+		return true
+	case MediaCoverTypesHeadshot:
+		return true
+	case MediaCoverTypesPoster:
+		return true
+	case MediaCoverTypesScreenshot:
+		return true
+	case MediaCoverTypesUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MonitorTypes.
 const (
 	MonitorTypesAll               MonitorTypes = "all"
@@ -298,6 +331,30 @@ func (e RuntimeMode) Valid() bool {
 	}
 }
 
+// Defines values for SeriesStatusType.
+const (
+	Continuing SeriesStatusType = "continuing"
+	Deleted    SeriesStatusType = "deleted"
+	Ended      SeriesStatusType = "ended"
+	Upcoming   SeriesStatusType = "upcoming"
+)
+
+// Valid indicates whether the value is a known member of the SeriesStatusType enum.
+func (e SeriesStatusType) Valid() bool {
+	switch e {
+	case Continuing:
+		return true
+	case Deleted:
+		return true
+	case Ended:
+		return true
+	case Upcoming:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SeriesTypes.
 const (
 	Anime    SeriesTypes = "anime"
@@ -344,6 +401,24 @@ func (e UpdateMechanism) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AddSeriesOptions defines model for AddSeriesOptions.
+type AddSeriesOptions struct {
+	IgnoreEpisodesWithFiles      *bool         `json:"ignoreEpisodesWithFiles,omitempty"`
+	IgnoreEpisodesWithoutFiles   *bool         `json:"ignoreEpisodesWithoutFiles,omitempty"`
+	Monitor                      *MonitorTypes `json:"monitor,omitempty"`
+	SearchForCutoffUnmetEpisodes *bool         `json:"searchForCutoffUnmetEpisodes,omitempty"`
+	SearchForMissingEpisodes     *bool         `json:"searchForMissingEpisodes,omitempty"`
+}
+
+// AlternateTitleResource defines model for AlternateTitleResource.
+type AlternateTitleResource struct {
+	Comment           *string `json:"comment"`
+	SceneOrigin       *string `json:"sceneOrigin"`
+	SceneSeasonNumber *int32  `json:"sceneSeasonNumber"`
+	SeasonNumber      *int32  `json:"seasonNumber"`
+	Title             *string `json:"title"`
 }
 
 // AuthenticationType defines model for AuthenticationType.
@@ -482,6 +557,22 @@ type IndexerResource struct {
 	Tags                                *[]int32           `json:"tags"`
 }
 
+// Language defines model for Language.
+type Language struct {
+	Id   *int32  `json:"id,omitempty"`
+	Name *string `json:"name"`
+}
+
+// MediaCover defines model for MediaCover.
+type MediaCover struct {
+	CoverType *MediaCoverTypes `json:"coverType,omitempty"`
+	RemoteUrl *string          `json:"remoteUrl"`
+	Url       *string          `json:"url"`
+}
+
+// MediaCoverTypes defines model for MediaCoverTypes.
+type MediaCoverTypes string
+
 // MetadataResource defines model for MetadataResource.
 type MetadataResource struct {
 	ConfigContract     *string             `json:"configContract"`
@@ -578,8 +669,34 @@ type QualityProfileQualityItemResource struct {
 // QualitySource defines model for QualitySource.
 type QualitySource string
 
+// Ratings defines model for Ratings.
+type Ratings struct {
+	Value *float64 `json:"value,omitempty"`
+	Votes *int32   `json:"votes,omitempty"`
+}
+
 // RuntimeMode defines model for RuntimeMode.
 type RuntimeMode string
+
+// SeasonResource defines model for SeasonResource.
+type SeasonResource struct {
+	Images       *[]MediaCover             `json:"images"`
+	Monitored    *bool                     `json:"monitored,omitempty"`
+	SeasonNumber *int32                    `json:"seasonNumber,omitempty"`
+	Statistics   *SeasonStatisticsResource `json:"statistics,omitempty"`
+}
+
+// SeasonStatisticsResource defines model for SeasonStatisticsResource.
+type SeasonStatisticsResource struct {
+	EpisodeCount      *int32     `json:"episodeCount,omitempty"`
+	EpisodeFileCount  *int32     `json:"episodeFileCount,omitempty"`
+	NextAiring        *time.Time `json:"nextAiring"`
+	PercentOfEpisodes *float64   `json:"percentOfEpisodes,omitempty"`
+	PreviousAiring    *time.Time `json:"previousAiring"`
+	ReleaseGroups     *[]string  `json:"releaseGroups"`
+	SizeOnDisk        *int64     `json:"sizeOnDisk,omitempty"`
+	TotalEpisodeCount *int32     `json:"totalEpisodeCount,omitempty"`
+}
 
 // SelectOption defines model for SelectOption.
 type SelectOption struct {
@@ -588,6 +705,70 @@ type SelectOption struct {
 	Order *int32  `json:"order,omitempty"`
 	Value *int32  `json:"value,omitempty"`
 }
+
+// SeriesResource defines model for SeriesResource.
+type SeriesResource struct {
+	AddOptions      *AddSeriesOptions         `json:"addOptions,omitempty"`
+	Added           *time.Time                `json:"added,omitempty"`
+	AirTime         *string                   `json:"airTime"`
+	AlternateTitles *[]AlternateTitleResource `json:"alternateTitles"`
+	Certification   *string                   `json:"certification"`
+	CleanTitle      *string                   `json:"cleanTitle"`
+	Ended           *bool                     `json:"ended,omitempty"`
+	EpisodesChanged *bool                     `json:"episodesChanged"`
+	FirstAired      *time.Time                `json:"firstAired"`
+	Folder          *string                   `json:"folder"`
+	Genres          *[]string                 `json:"genres"`
+	Id              *int32                    `json:"id,omitempty"`
+	Images          *[]MediaCover             `json:"images"`
+	ImdbId          *string                   `json:"imdbId"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	LanguageProfileId *int32                    `json:"languageProfileId,omitempty"`
+	LastAired         *time.Time                `json:"lastAired"`
+	MonitorNewItems   *NewItemMonitorTypes      `json:"monitorNewItems,omitempty"`
+	Monitored         *bool                     `json:"monitored,omitempty"`
+	Network           *string                   `json:"network"`
+	NextAiring        *time.Time                `json:"nextAiring"`
+	OriginalLanguage  *Language                 `json:"originalLanguage,omitempty"`
+	Overview          *string                   `json:"overview"`
+	Path              *string                   `json:"path"`
+	PreviousAiring    *time.Time                `json:"previousAiring"`
+	ProfileName       *string                   `json:"profileName"`
+	QualityProfileId  *int32                    `json:"qualityProfileId,omitempty"`
+	Ratings           *Ratings                  `json:"ratings,omitempty"`
+	RemotePoster      *string                   `json:"remotePoster"`
+	RootFolderPath    *string                   `json:"rootFolderPath"`
+	Runtime           *int32                    `json:"runtime,omitempty"`
+	SeasonFolder      *bool                     `json:"seasonFolder,omitempty"`
+	Seasons           *[]SeasonResource         `json:"seasons"`
+	SeriesType        *SeriesTypes              `json:"seriesType,omitempty"`
+	SortTitle         *string                   `json:"sortTitle"`
+	Statistics        *SeriesStatisticsResource `json:"statistics,omitempty"`
+	Status            *SeriesStatusType         `json:"status,omitempty"`
+	Tags              *[]int32                  `json:"tags"`
+	Title             *string                   `json:"title"`
+	TitleSlug         *string                   `json:"titleSlug"`
+	TmdbId            *int32                    `json:"tmdbId,omitempty"`
+	TvMazeId          *int32                    `json:"tvMazeId,omitempty"`
+	TvRageId          *int32                    `json:"tvRageId,omitempty"`
+	TvdbId            *int32                    `json:"tvdbId,omitempty"`
+	UseSceneNumbering *bool                     `json:"useSceneNumbering,omitempty"`
+	Year              *int32                    `json:"year,omitempty"`
+}
+
+// SeriesStatisticsResource defines model for SeriesStatisticsResource.
+type SeriesStatisticsResource struct {
+	EpisodeCount      *int32    `json:"episodeCount,omitempty"`
+	EpisodeFileCount  *int32    `json:"episodeFileCount,omitempty"`
+	PercentOfEpisodes *float64  `json:"percentOfEpisodes,omitempty"`
+	ReleaseGroups     *[]string `json:"releaseGroups"`
+	SeasonCount       *int32    `json:"seasonCount,omitempty"`
+	SizeOnDisk        *int64    `json:"sizeOnDisk,omitempty"`
+	TotalEpisodeCount *int32    `json:"totalEpisodeCount,omitempty"`
+}
+
+// SeriesStatusType defines model for SeriesStatusType.
+type SeriesStatusType string
 
 // SeriesTypes defines model for SeriesTypes.
 type SeriesTypes string
@@ -630,3 +811,31 @@ type SystemResource struct {
 
 // UpdateMechanism defines model for UpdateMechanism.
 type UpdateMechanism string
+
+// GetApiV3SeriesParams defines parameters for GetApiV3Series.
+type GetApiV3SeriesParams struct {
+	TvdbId              *int32 `form:"tvdbId,omitempty" json:"tvdbId,omitempty"`
+	IncludeSeasonImages *bool  `form:"includeSeasonImages,omitempty" json:"includeSeasonImages,omitempty"`
+}
+
+// DeleteApiV3SeriesIdParams defines parameters for DeleteApiV3SeriesId.
+type DeleteApiV3SeriesIdParams struct {
+	DeleteFiles            *bool `form:"deleteFiles,omitempty" json:"deleteFiles,omitempty"`
+	AddImportListExclusion *bool `form:"addImportListExclusion,omitempty" json:"addImportListExclusion,omitempty"`
+}
+
+// GetApiV3SeriesIdParams defines parameters for GetApiV3SeriesId.
+type GetApiV3SeriesIdParams struct {
+	IncludeSeasonImages *bool `form:"includeSeasonImages,omitempty" json:"includeSeasonImages,omitempty"`
+}
+
+// PutApiV3SeriesIdParams defines parameters for PutApiV3SeriesId.
+type PutApiV3SeriesIdParams struct {
+	MoveFiles *bool `form:"moveFiles,omitempty" json:"moveFiles,omitempty"`
+}
+
+// PostApiV3SeriesJSONRequestBody defines body for PostApiV3Series for application/json ContentType.
+type PostApiV3SeriesJSONRequestBody = SeriesResource
+
+// PutApiV3SeriesIdJSONRequestBody defines body for PutApiV3SeriesId for application/json ContentType.
+type PutApiV3SeriesIdJSONRequestBody = SeriesResource

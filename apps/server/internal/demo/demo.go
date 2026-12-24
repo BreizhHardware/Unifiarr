@@ -60,14 +60,26 @@ func Instances() []config.Instance {
 	}
 }
 
+// external stands for the identifier of a title in the public databases, the
+// same on every instance that holds it.
+func external(name string) int {
+	sum := fnv.New32a()
+	_, _ = sum.Write([]byte(name))
+	return int(sum.Sum32() % 1_000_000)
+}
+
 func titles(names ...string) []item {
 	list := []item{}
 	for index, name := range names {
 		id := index + 1
 		list = append(list, item{
-			"id": id, "title": name, "year": 2018 + index, "monitored": index%3 != 2,
-			"overview": "A fictional title for the Unifiarr demonstration.",
-			"images":   []item{{"coverType": "poster", "url": fmt.Sprintf("/MediaCover/%d/poster.svg", id)}},
+			"id": id, "title": name, "sortTitle": strings.ToLower(strings.TrimPrefix(name, "The ")),
+			"year": 2018 + index, "monitored": index%3 != 2, "status": "released",
+			"tvdbId": external(name), "tmdbId": external(name), "added": "2026-01-01T00:00:00Z",
+			"hasFile": index%2 == 0, "sizeOnDisk": (index%2 ^ 1) * 2_000_000_000,
+			"statistics": item{"episodeCount": 10, "episodeFileCount": index * 3, "sizeOnDisk": index * 900_000_000},
+			"overview":   "A fictional title for the Unifiarr demonstration.",
+			"images":     []item{{"coverType": "poster", "url": fmt.Sprintf("/MediaCover/%d/poster.svg", id)}},
 		})
 	}
 	return list
@@ -133,6 +145,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	route, found := strings.CutPrefix(r.URL.Path, "/api/"+version+"/")
 	switch {
+	case found && strings.HasPrefix(route, "mediacover/"):
+		poster(w, r.URL.Host+route)
 	case r.URL.Path == "/api":
 		answer(w, http.StatusOK, item{"current": version})
 	case !found:

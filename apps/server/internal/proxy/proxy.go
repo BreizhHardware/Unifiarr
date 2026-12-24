@@ -42,7 +42,6 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 		monitor:   monitor,
 		client: &http.Client{
 			Transport:     transport,
-			Timeout:       healthTimeout,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
 	}
@@ -53,6 +52,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	mux.HandleFunc("GET /api/instances", a.list)
 	mux.HandleFunc("/api/instances/{id}/{path...}", a.relay)
 	mux.HandleFunc("GET /api/unified/health", a.health)
+	mux.HandleFunc("GET /api/unified/library", a.library)
 	mux.HandleFunc("GET /api/events", a.events(signedIn))
 	a.handler = mux
 	return a

@@ -7,6 +7,27 @@ import (
 	"time"
 )
 
+// Defines values for AddMovieMethod.
+const (
+	Collection AddMovieMethod = "collection"
+	List       AddMovieMethod = "list"
+	Manual     AddMovieMethod = "manual"
+)
+
+// Valid indicates whether the value is a known member of the AddMovieMethod enum.
+func (e AddMovieMethod) Valid() bool {
+	switch e {
+	case Collection:
+		return true
+	case List:
+		return true
+	case Manual:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AuthenticationType.
 const (
 	AuthenticationTypeBasic    AuthenticationType = "basic"
@@ -99,31 +120,64 @@ func (e HealthCheckResult) Valid() bool {
 
 // Defines values for ImportListType.
 const (
-	Advanced ImportListType = "advanced"
-	Other    ImportListType = "other"
-	Plex     ImportListType = "plex"
-	Program  ImportListType = "program"
-	Simkl    ImportListType = "simkl"
-	Tmdb     ImportListType = "tmdb"
-	Trakt    ImportListType = "trakt"
+	ImportListTypeAdvanced ImportListType = "advanced"
+	ImportListTypeOther    ImportListType = "other"
+	ImportListTypePlex     ImportListType = "plex"
+	ImportListTypeProgram  ImportListType = "program"
+	ImportListTypeSimkl    ImportListType = "simkl"
+	ImportListTypeTmdb     ImportListType = "tmdb"
+	ImportListTypeTrakt    ImportListType = "trakt"
 )
 
 // Valid indicates whether the value is a known member of the ImportListType enum.
 func (e ImportListType) Valid() bool {
 	switch e {
-	case Advanced:
+	case ImportListTypeAdvanced:
 		return true
-	case Other:
+	case ImportListTypeOther:
 		return true
-	case Plex:
+	case ImportListTypePlex:
 		return true
-	case Program:
+	case ImportListTypeProgram:
 		return true
-	case Simkl:
+	case ImportListTypeSimkl:
 		return true
-	case Tmdb:
+	case ImportListTypeTmdb:
 		return true
-	case Trakt:
+	case ImportListTypeTrakt:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MediaCoverTypes.
+const (
+	MediaCoverTypesBanner     MediaCoverTypes = "banner"
+	MediaCoverTypesClearlogo  MediaCoverTypes = "clearlogo"
+	MediaCoverTypesFanart     MediaCoverTypes = "fanart"
+	MediaCoverTypesHeadshot   MediaCoverTypes = "headshot"
+	MediaCoverTypesPoster     MediaCoverTypes = "poster"
+	MediaCoverTypesScreenshot MediaCoverTypes = "screenshot"
+	MediaCoverTypesUnknown    MediaCoverTypes = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the MediaCoverTypes enum.
+func (e MediaCoverTypes) Valid() bool {
+	switch e {
+	case MediaCoverTypesBanner:
+		return true
+	case MediaCoverTypesClearlogo:
+		return true
+	case MediaCoverTypesFanart:
+		return true
+	case MediaCoverTypesHeadshot:
+		return true
+	case MediaCoverTypesPoster:
+		return true
+	case MediaCoverTypesScreenshot:
+		return true
+	case MediaCoverTypesUnknown:
 		return true
 	default:
 		return false
@@ -295,6 +349,24 @@ func (e QualitySource) Valid() bool {
 	}
 }
 
+// Defines values for RatingType.
+const (
+	RatingTypeCritic RatingType = "critic"
+	RatingTypeUser   RatingType = "user"
+)
+
+// Valid indicates whether the value is a known member of the RatingType enum.
+func (e RatingType) Valid() bool {
+	switch e {
+	case RatingTypeCritic:
+		return true
+	case RatingTypeUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RuntimeMode.
 const (
 	Console RuntimeMode = "console"
@@ -310,6 +382,30 @@ func (e RuntimeMode) Valid() bool {
 	case Service:
 		return true
 	case Tray:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SourceType.
+const (
+	SourceTypeIndexer  SourceType = "indexer"
+	SourceTypeMappings SourceType = "mappings"
+	SourceTypeTmdb     SourceType = "tmdb"
+	SourceTypeUser     SourceType = "user"
+)
+
+// Valid indicates whether the value is a known member of the SourceType enum.
+func (e SourceType) Valid() bool {
+	switch e {
+	case SourceTypeIndexer:
+		return true
+	case SourceTypeMappings:
+		return true
+	case SourceTypeTmdb:
+		return true
+	case SourceTypeUser:
 		return true
 	default:
 		return false
@@ -343,8 +439,37 @@ func (e UpdateMechanism) Valid() bool {
 	}
 }
 
+// AddMovieMethod defines model for AddMovieMethod.
+type AddMovieMethod string
+
+// AddMovieOptions defines model for AddMovieOptions.
+type AddMovieOptions struct {
+	AddMethod                  *AddMovieMethod `json:"addMethod,omitempty"`
+	IgnoreEpisodesWithFiles    *bool           `json:"ignoreEpisodesWithFiles,omitempty"`
+	IgnoreEpisodesWithoutFiles *bool           `json:"ignoreEpisodesWithoutFiles,omitempty"`
+	Monitor                    *MonitorTypes   `json:"monitor,omitempty"`
+	SearchForMovie             *bool           `json:"searchForMovie,omitempty"`
+}
+
+// AlternativeTitleResource defines model for AlternativeTitleResource.
+type AlternativeTitleResource struct {
+	CleanTitle      *string     `json:"cleanTitle"`
+	Id              *int32      `json:"id,omitempty"`
+	MovieMetadataId *int32      `json:"movieMetadataId,omitempty"`
+	SourceType      *SourceType `json:"sourceType,omitempty"`
+	Title           *string     `json:"title"`
+}
+
 // AuthenticationType defines model for AuthenticationType.
 type AuthenticationType string
+
+// CustomFormatResource defines model for CustomFormatResource.
+type CustomFormatResource struct {
+	Id                              *int32                             `json:"id,omitempty"`
+	IncludeCustomFormatWhenRenaming *bool                              `json:"includeCustomFormatWhenRenaming"`
+	Name                            *string                            `json:"name"`
+	Specifications                  *[]CustomFormatSpecificationSchema `json:"specifications"`
+}
 
 // CustomFormatSpecificationSchema defines model for CustomFormatSpecificationSchema.
 type CustomFormatSpecificationSchema struct {
@@ -483,6 +608,70 @@ type IndexerResource struct {
 	Tags                    *[]int32           `json:"tags"`
 }
 
+// Language defines model for Language.
+type Language struct {
+	Id   *int32  `json:"id,omitempty"`
+	Name *string `json:"name"`
+}
+
+// MediaCover defines model for MediaCover.
+type MediaCover struct {
+	CoverType *MediaCoverTypes `json:"coverType,omitempty"`
+	RemoteUrl *string          `json:"remoteUrl"`
+	Url       *string          `json:"url"`
+}
+
+// MediaCoverTypes defines model for MediaCoverTypes.
+type MediaCoverTypes string
+
+// MediaInfoAudioStreamResource defines model for MediaInfoAudioStreamResource.
+type MediaInfoAudioStreamResource struct {
+	Bitrate          *int64   `json:"bitrate,omitempty"`
+	ChannelPositions *string  `json:"channelPositions"`
+	Channels         *float64 `json:"channels,omitempty"`
+	Codec            *string  `json:"codec"`
+	Language         *string  `json:"language"`
+	Profile          *string  `json:"profile"`
+	Title            *string  `json:"title"`
+}
+
+// MediaInfoResource defines model for MediaInfoResource.
+type MediaInfoResource struct {
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioBitrate *int64 `json:"audioBitrate,omitempty"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioChannels *float64 `json:"audioChannels,omitempty"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioCodec *string `json:"audioCodec"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioLanguages *string `json:"audioLanguages"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioStreamCount *int32                             `json:"audioStreamCount,omitempty"`
+	AudioStreams     *[]MediaInfoAudioStreamResource    `json:"audioStreams"`
+	Id               *int32                             `json:"id,omitempty"`
+	Resolution       *string                            `json:"resolution"`
+	RunTime          *string                            `json:"runTime"`
+	ScanType         *string                            `json:"scanType"`
+	SubtitleStreams  *[]MediaInfoSubtitleStreamResource `json:"subtitleStreams"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	Subtitles             *string  `json:"subtitles"`
+	VideoBitDepth         *int32   `json:"videoBitDepth,omitempty"`
+	VideoBitrate          *int64   `json:"videoBitrate,omitempty"`
+	VideoCodec            *string  `json:"videoCodec"`
+	VideoDynamicRange     *string  `json:"videoDynamicRange"`
+	VideoDynamicRangeType *string  `json:"videoDynamicRangeType"`
+	VideoFps              *float64 `json:"videoFps,omitempty"`
+}
+
+// MediaInfoSubtitleStreamResource defines model for MediaInfoSubtitleStreamResource.
+type MediaInfoSubtitleStreamResource struct {
+	Forced          *bool   `json:"forced"`
+	Format          *string `json:"format"`
+	HearingImpaired *bool   `json:"hearingImpaired"`
+	Language        *string `json:"language"`
+	Title           *string `json:"title"`
+}
+
 // MetadataResource defines model for MetadataResource.
 type MetadataResource struct {
 	ConfigContract     *string             `json:"configContract"`
@@ -503,6 +692,94 @@ type Modifier string
 
 // MonitorTypes defines model for MonitorTypes.
 type MonitorTypes string
+
+// MovieCollectionResource defines model for MovieCollectionResource.
+type MovieCollectionResource struct {
+	Title  *string `json:"title"`
+	TmdbId *int32  `json:"tmdbId,omitempty"`
+}
+
+// MovieFileResource defines model for MovieFileResource.
+type MovieFileResource struct {
+	CustomFormatScore   *int32                  `json:"customFormatScore"`
+	CustomFormats       *[]CustomFormatResource `json:"customFormats"`
+	DateAdded           *time.Time              `json:"dateAdded,omitempty"`
+	Edition             *string                 `json:"edition"`
+	Id                  *int32                  `json:"id,omitempty"`
+	IndexerFlags        *int32                  `json:"indexerFlags"`
+	Languages           *[]Language             `json:"languages"`
+	MediaInfo           *MediaInfoResource      `json:"mediaInfo,omitempty"`
+	MovieId             *int32                  `json:"movieId,omitempty"`
+	OriginalFilePath    *string                 `json:"originalFilePath"`
+	Path                *string                 `json:"path"`
+	Quality             *QualityModel           `json:"quality,omitempty"`
+	QualityCutoffNotMet *bool                   `json:"qualityCutoffNotMet,omitempty"`
+	RelativePath        *string                 `json:"relativePath"`
+	ReleaseGroup        *string                 `json:"releaseGroup"`
+	SceneName           *string                 `json:"sceneName"`
+	Size                *int64                  `json:"size,omitempty"`
+}
+
+// MovieResource defines model for MovieResource.
+type MovieResource struct {
+	AddOptions            *AddMovieOptions            `json:"addOptions,omitempty"`
+	Added                 *time.Time                  `json:"added,omitempty"`
+	AlternateTitles       *[]AlternativeTitleResource `json:"alternateTitles"`
+	Certification         *string                     `json:"certification"`
+	CleanTitle            *string                     `json:"cleanTitle"`
+	Collection            *MovieCollectionResource    `json:"collection,omitempty"`
+	DigitalRelease        *time.Time                  `json:"digitalRelease"`
+	Folder                *string                     `json:"folder"`
+	FolderName            *string                     `json:"folderName"`
+	Genres                *[]string                   `json:"genres"`
+	HasFile               *bool                       `json:"hasFile"`
+	Id                    *int32                      `json:"id,omitempty"`
+	Images                *[]MediaCover               `json:"images"`
+	ImdbId                *string                     `json:"imdbId"`
+	InCinemas             *time.Time                  `json:"inCinemas"`
+	IsAvailable           *bool                       `json:"isAvailable,omitempty"`
+	Keywords              *[]string                   `json:"keywords"`
+	LastSearchTime        *time.Time                  `json:"lastSearchTime"`
+	MinimumAvailability   *MovieStatusType            `json:"minimumAvailability,omitempty"`
+	Monitored             *bool                       `json:"monitored,omitempty"`
+	MovieFile             *MovieFileResource          `json:"movieFile,omitempty"`
+	MovieFileId           *int32                      `json:"movieFileId,omitempty"`
+	OriginalLanguage      *Language                   `json:"originalLanguage,omitempty"`
+	OriginalTitle         *string                     `json:"originalTitle"`
+	Overview              *string                     `json:"overview"`
+	Path                  *string                     `json:"path"`
+	PhysicalRelease       *time.Time                  `json:"physicalRelease"`
+	PhysicalReleaseNote   *string                     `json:"physicalReleaseNote"`
+	Popularity            *float32                    `json:"popularity,omitempty"`
+	QualityProfileId      *int32                      `json:"qualityProfileId,omitempty"`
+	Ratings               *Ratings                    `json:"ratings,omitempty"`
+	ReleaseDate           *time.Time                  `json:"releaseDate"`
+	RemotePoster          *string                     `json:"remotePoster"`
+	RootFolderPath        *string                     `json:"rootFolderPath"`
+	Runtime               *int32                      `json:"runtime,omitempty"`
+	SecondaryYear         *int32                      `json:"secondaryYear"`
+	SecondaryYearSourceId *int32                      `json:"secondaryYearSourceId,omitempty"`
+	SizeOnDisk            *int64                      `json:"sizeOnDisk"`
+	SortTitle             *string                     `json:"sortTitle"`
+	Statistics            *MovieStatisticsResource    `json:"statistics,omitempty"`
+	Status                *MovieStatusType            `json:"status,omitempty"`
+	Studio                *string                     `json:"studio"`
+	Tags                  *[]int32                    `json:"tags"`
+	Title                 *string                     `json:"title"`
+	TitleSlug             *string                     `json:"titleSlug"`
+	TmdbId                *int32                      `json:"tmdbId,omitempty"`
+	Website               *string                     `json:"website"`
+	Year                  *int32                      `json:"year,omitempty"`
+	YouTubeTrailerId      *string                     `json:"youTubeTrailerId"`
+}
+
+// MovieStatisticsResource defines model for MovieStatisticsResource.
+type MovieStatisticsResource struct {
+	MovieFileCount     *int32     `json:"movieFileCount,omitempty"`
+	MovieFileQualities *[]Quality `json:"movieFileQualities"`
+	ReleaseGroups      *[]string  `json:"releaseGroups"`
+	SizeOnDisk         *int64     `json:"sizeOnDisk,omitempty"`
+}
 
 // MovieStatusType defines model for MovieStatusType.
 type MovieStatusType string
@@ -569,6 +846,12 @@ type Quality struct {
 	Source     *QualitySource `json:"source,omitempty"`
 }
 
+// QualityModel defines model for QualityModel.
+type QualityModel struct {
+	Quality  *Quality  `json:"quality,omitempty"`
+	Revision *Revision `json:"revision,omitempty"`
+}
+
 // QualityProfileQualityItemResource defines model for QualityProfileQualityItemResource.
 type QualityProfileQualityItemResource struct {
 	Allowed *bool                                `json:"allowed,omitempty"`
@@ -581,6 +864,32 @@ type QualityProfileQualityItemResource struct {
 // QualitySource defines model for QualitySource.
 type QualitySource string
 
+// RatingChild defines model for RatingChild.
+type RatingChild struct {
+	Type  *RatingType `json:"type,omitempty"`
+	Value *float64    `json:"value,omitempty"`
+	Votes *int32      `json:"votes,omitempty"`
+}
+
+// RatingType defines model for RatingType.
+type RatingType string
+
+// Ratings defines model for Ratings.
+type Ratings struct {
+	Imdb           *RatingChild `json:"imdb,omitempty"`
+	Metacritic     *RatingChild `json:"metacritic,omitempty"`
+	RottenTomatoes *RatingChild `json:"rottenTomatoes,omitempty"`
+	Tmdb           *RatingChild `json:"tmdb,omitempty"`
+	Trakt          *RatingChild `json:"trakt,omitempty"`
+}
+
+// Revision defines model for Revision.
+type Revision struct {
+	IsRepack *bool  `json:"isRepack,omitempty"`
+	Real     *int32 `json:"real,omitempty"`
+	Version  *int32 `json:"version,omitempty"`
+}
+
 // RuntimeMode defines model for RuntimeMode.
 type RuntimeMode string
 
@@ -592,6 +901,9 @@ type SelectOption struct {
 	Order        *int32  `json:"order,omitempty"`
 	Value        *int32  `json:"value,omitempty"`
 }
+
+// SourceType defines model for SourceType.
+type SourceType string
 
 // SystemResource defines model for SystemResource.
 type SystemResource struct {
@@ -641,3 +953,27 @@ type SystemShutdownResource struct {
 
 // UpdateMechanism defines model for UpdateMechanism.
 type UpdateMechanism string
+
+// GetApiV3MovieParams defines parameters for GetApiV3Movie.
+type GetApiV3MovieParams struct {
+	TmdbId             *int32 `form:"tmdbId,omitempty" json:"tmdbId,omitempty"`
+	ExcludeLocalCovers *bool  `form:"excludeLocalCovers,omitempty" json:"excludeLocalCovers,omitempty"`
+	LanguageId         *int32 `form:"languageId,omitempty" json:"languageId,omitempty"`
+}
+
+// DeleteApiV3MovieIdParams defines parameters for DeleteApiV3MovieId.
+type DeleteApiV3MovieIdParams struct {
+	DeleteFiles        *bool `form:"deleteFiles,omitempty" json:"deleteFiles,omitempty"`
+	AddImportExclusion *bool `form:"addImportExclusion,omitempty" json:"addImportExclusion,omitempty"`
+}
+
+// PutApiV3MovieIdParams defines parameters for PutApiV3MovieId.
+type PutApiV3MovieIdParams struct {
+	MoveFiles *bool `form:"moveFiles,omitempty" json:"moveFiles,omitempty"`
+}
+
+// PostApiV3MovieJSONRequestBody defines body for PostApiV3Movie for application/json ContentType.
+type PostApiV3MovieJSONRequestBody = MovieResource
+
+// PutApiV3MovieIdJSONRequestBody defines body for PutApiV3MovieId for application/json ContentType.
+type PutApiV3MovieIdJSONRequestBody = MovieResource

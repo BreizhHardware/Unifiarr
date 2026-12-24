@@ -79,6 +79,8 @@ func (a *API) get(ctx context.Context, instance config.Instance, result any, seg
 }
 
 func (a *API) check(ctx context.Context, instance config.Instance) Health {
+	ctx, cancel := context.WithTimeout(ctx, healthTimeout)
+	defer cancel()
 	health := Health{
 		ID: instance.ID, Name: instance.Name, Type: instance.Type,
 		Realtime: a.monitor.connected(instance.ID), Issues: []Issue{},
