@@ -284,6 +284,15 @@ func episodes(series []item, now time.Time) (list, files []item) {
 func films(movies, tags []item) map[string][]item {
 	collections := map[string][]item{
 		"movie": movies, "tag": tags, "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
+		"collection": {{
+			"id": 1, "title": "Demo Collection", "monitored": true, "overview": "Fictional films that belong together.",
+			"movies": []item{
+				{"tmdbId": movies[0]["tmdbId"], "title": movies[0]["title"], "year": movies[0]["year"], "isExisting": true},
+				{"tmdbId": 1, "title": "The Missing Reel", "year": 2031, "isExisting": false},
+			},
+		}, {
+			"id": 2, "title": "Another Collection", "monitored": false, "overview": "", "movies": []item{},
+		}},
 	}
 	add := func(name string, id int, value item) {
 		value["id"], value["movieId"] = id, movies[id/100-1]["id"]

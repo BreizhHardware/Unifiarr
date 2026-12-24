@@ -109,5 +109,10 @@
   "releaseAir": "Airing",
   "releaseCinema": "In cinemas",
   "releaseDigital": "Digital release",
-  "releasePhysical": "Physical release"
+  "releasePhysical": "Physical release",
+  "navCollections": "Collections",
+  "noCollection": "No collection.",
+  "collectionCount": "{count} of {total} in the library",
+  "inLibrary": "✓ In the library",
+  "notInLibrary": "✗ Not in the library"
 }

@@ -122,6 +122,16 @@ test('the calendar merges both Sonarr and both Radarr', async () => {
   expect(film?.holders.map((holder) => holder.instanceId)).toEqual(['radarr', 'radarr-4k']);
 });
 
+test('the collections of both Radarr are listed', async () => {
+  await page.goto('/collections');
+  for (const name of ['Radarr', 'Radarr 4K']) {
+    const section = page.getByRole('region', { name, exact: true });
+    // Night of the Living Dead belongs to a collection.
+    await expect(section.getByText(/in the library ·/).first()).toBeVisible();
+    await expect(section.getByRole('alert')).toHaveCount(0);
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

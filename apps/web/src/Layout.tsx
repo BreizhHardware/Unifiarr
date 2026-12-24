@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 
 import { CalendarPage } from './CalendarPage';
+import { CollectionsPage } from './CollectionsPage';
 import { DetailsRoute } from './DetailsPage';
 import { translate, type TranslationKey } from './i18n';
 import { LibraryPage } from './LibraryPage';
@@ -80,6 +81,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
       <div className={styles.body}>
         <nav className={styles.sidebar} data-open={menuOpen} onClick={() => setMenuOpen(false)}>
           <NavLink to="/library">{translate('navLibrary')}</NavLink>
+          <NavLink to="/collections">{translate('navCollections')}</NavLink>
           <NavLink to="/calendar">{translate('navCalendar')}</NavLink>
           {upcoming.map(([path, label]) => (
             <NavLink key={path} to={`/${path}`}>
@@ -98,6 +100,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           )}
           <Routes>
             <Route path="/library" element={<LibraryPage instances={instances ?? []} />} />
+            <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />
             <Route
               path="/series/:instanceId/:id"
