@@ -1,6 +1,20 @@
 {
   "appName": "Unifiarr",
   "serverChecking": "Checking the server…",
-  "serverOnline": "✓ Server online",
-  "serverOffline": "✗ Server unreachable"
+  "serverOffline": "✗ Server unreachable",
+  "createAccount": "Create the account",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signedInAs": "✓ Signed in as {name}",
+  "setupCode": "Setup code",
+  "setupCodeHelp": "Shown in the server logs.",
+  "username": "Username",
+  "password": "Password",
+  "errorInvalidCredentials": "Wrong username or password.",
+  "errorInvalidSetupCode": "Wrong setup code.",
+  "errorInvalidUsername": "Enter a username of at most 64 characters.",
+  "errorInvalidPassword": "The password needs at least 12 characters.",
+  "errorTooManyAttempts": "Too many attempts. Try again in 15 minutes.",
+  "errorAlreadySetUp": "An account already exists. Reload the page to sign in.",
+  "errorUnexpected": "Something went wrong. Check the server logs."
 }

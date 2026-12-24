@@ -16,7 +16,7 @@ func TestRunServesAndStops(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	go func() { done <- run(ctx, listener) }()
+	go func() { done <- run(ctx, listener, http.NotFoundHandler()) }()
 
 	response, err := http.Get("http://" + listener.Addr().String() + "/api/health")
 	if err != nil {
@@ -37,7 +37,7 @@ func TestRunReportsServeErrors(t *testing.T) {
 	}
 	_ = listener.Close()
 
-	if err := run(context.Background(), listener); err == nil {
+	if err := run(context.Background(), listener, http.NotFoundHandler()); err == nil {
 		t.Fatal("expected an error on a closed listener")
 	}
 }
@@ -61,6 +61,8 @@ func TestStart(t *testing.T) {
 		"bad level":    {map[string]string{"UNIFIARR_LOG_LEVEL": "loud"}, false},
 		"bad config":   {map[string]string{"UNIFIARR_CONFIG": instances}, false},
 		"bad data dir": {map[string]string{"UNIFIARR_DATA_DIR": instances}, false},
+		"bad proxies":  {map[string]string{"UNIFIARR_TRUSTED_PROXIES": "nope"}, false},
+		"bad code":     {map[string]string{"UNIFIARR_SETUP_CODE": "short"}, false},
 		"bad address":  {map[string]string{"UNIFIARR_ADDR": "not an address"}, false},
 	} {
 		values := map[string]string{"UNIFIARR_ADDR": "127.0.0.1:0", "UNIFIARR_DATA_DIR": filepath.Join(dir, "data")}
@@ -71,5 +73,16 @@ func TestStart(t *testing.T) {
 		if (err == nil) != tc.ok {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+func TestCommand(t *testing.T) {
+	dir := t.TempDir()
+	getenv := func(key string) string { return map[string]string{"UNIFIARR_DATA_DIR": dir}[key] }
+	if err := start(context.Background(), getenv, "reset-users"); err != nil {
+		t.Fatal(err)
+	}
+	if err := start(context.Background(), getenv, "nope"); err == nil {
+		t.Error("expected a usage error")
 	}
 }
