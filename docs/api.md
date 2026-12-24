@@ -15,7 +15,12 @@ Every route but the health check and the sign-in ones needs a session cookie. Re
 | `/api/instances/{id}/api/…`        | Relays to the API of the instance, any method                     |
 | `/api/instances/{id}/MediaCover/…` | Relays artwork                                                    |
 | `GET /api/unified/health`          | State, version, API version and health warnings of every instance |
+| `GET /api/unified/library`         | Series and movies of every instance, merged (see below)           |
 | `GET /api/events`                  | WebSocket of real-time messages: `{instanceId, name, body}`       |
+
+## Library
+
+`{titles, unavailable}`. A title is `{key, type, title, sortTitle, year, status, overview, genres, poster, copies}`, `type` being `series` or `movie`. The same series (TVDB identifier) or movie (TMDB identifier) on several instances is one title with several copies. A copy is `{instanceId, id, titleSlug, monitored, qualityProfileId, tags, added, sizeOnDisk, fileCount, expectedCount}`; `(instanceId, id)` identifies it. Instances that do not answer are listed in `unavailable` as `{instanceId, error}`, and the titles of the others are still returned.
 
 ## Secrets
 

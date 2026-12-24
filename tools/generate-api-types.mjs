@@ -37,7 +37,7 @@ for (const [name, repository, tag, folder] of specs) {
   writeFileSync(
     settings,
     `package: ${packageName}\noutput: ${output}/types.gen.go\ngenerate:\n  models: true\n` +
-      'output-options:\n  include-tags: [Health, System]\n',
+      'output-options:\n  include-tags: [Health, System, Series, Movie]\n',
   );
   execFileSync('go', ['run', oapiCodegen, '-config', settings, spec], {
     cwd: 'apps/server',

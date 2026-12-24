@@ -26,6 +26,33 @@ for (const { url } of libraries) {
   console.log(`✓ root folder on ${url}`);
 }
 
+// A few titles so that there is something to read. Looking them up asks the
+// online metadata services. The same ones on two instances are grouped.
+const titles = {
+  Sonarr: { resource: 'series', id: 'tvdbId', terms: ['tvdb:73587'] },
+  Radarr: { resource: 'movie', id: 'tmdbId', terms: ['tmdb:10331', 'tmdb:653'] },
+};
+
+for (const { app, url } of libraries) {
+  const { resource, id, terms } = titles[app];
+  const present = await api(url, `/api/v3/${resource}`);
+  const [profile] = await api(url, '/api/v3/qualityprofile');
+  for (const term of terms) {
+    const [found] = await api(url, `/api/v3/${resource}/lookup?term=${encodeURIComponent(term)}`);
+    if (!found) throw new Error(`${url}: nothing found for ${term}`);
+    if (present.some((existing) => existing[id] === found[id])) continue;
+    // Unmonitored and not searched: the instances have nothing to download.
+    await api(url, `/api/v3/${resource}`, {
+      ...found,
+      qualityProfileId: profile.id,
+      rootFolderPath: '/media',
+      monitored: false,
+      addOptions: { searchForMissingEpisodes: false, searchForMovie: false },
+    });
+    console.log(`✓ ${found.title} added to ${url}`);
+  }
+}
+
 const prowlarr = 'http://prowlarr:9696';
 const existing = await api(prowlarr, '/api/v1/applications');
 const schemas = await api(prowlarr, '/api/v1/applications/schema');

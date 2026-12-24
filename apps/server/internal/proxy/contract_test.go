@@ -31,3 +31,22 @@ func TestIssuesMatchTheUpstreamContracts(t *testing.T) {
 		}
 	}
 }
+
+func TestLibraryMatchesTheUpstreamContracts(t *testing.T) {
+	number, text := int32(5), "text"
+	for name, value := range map[string]any{
+		"sonarr v5": sonarrv5.SeriesResource{Id: &number, TvdbId: &number, Title: &text, SortTitle: &text},
+		"sonarr v4": sonarrv3.SeriesResource{Id: &number, TvdbId: &number, Title: &text, SortTitle: &text},
+		"radarr":    radarrv3.MovieResource{Id: &number, TmdbId: &number, Title: &text, SortTitle: &text},
+	} {
+		data, err := json.Marshal(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var read resource
+		if err := json.Unmarshal(data, &read); err != nil || read.ID != 5 || read.TvdbID+read.TmdbID != 5 ||
+			read.Title != text || read.SortTitle != text {
+			t.Errorf("%s: %+v %v", name, read, err)
+		}
+	}
+}
