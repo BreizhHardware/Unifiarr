@@ -51,7 +51,8 @@ api -X PUT "repos/$repo/environments/release" --input - <<JSON
   "prevent_self_review": false, "can_admins_bypass": false,
   "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
 JSON
-if ! gh api "repos/$repo/environments/release/deployment-branch-policies" -q '.branch_policies[].name' | grep -qx main; then
+branches=$(gh api "repos/$repo/environments/release/deployment-branch-policies" -q '.branch_policies[].name')
+if ! grep -qx main <<<"$branches"; then
   api -X POST "repos/$repo/environments/release/deployment-branch-policies" -f name=main -f type=branch
 fi
 gh api "repos/$repo/pages" >/dev/null 2>&1 || api -X POST "repos/$repo/pages" -f build_type=workflow
