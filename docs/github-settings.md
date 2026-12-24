@@ -24,4 +24,5 @@ Agents never get admin rights, release approval or package write access. Give th
 ## Deliberate differences
 
 - The `v*` tag ruleset does not require signatures: the release workflow creates lightweight tags.
+- `packages: write` is held by the release publishing job and by the `develop` image job. The latter runs without approval, only after a merge into `develop`, and cannot sign or attest.
 - `id-token: write` is held by the release publishing job and by the GitHub Pages deployment, which needs it.
