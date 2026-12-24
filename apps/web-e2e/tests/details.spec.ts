@@ -49,6 +49,19 @@ test('a series shows its seasons, episodes and files', async ({ page }) => {
   await expect(page.getByRole('listitem', { name: 'Copper Valley' })).toBeVisible();
 });
 
+test('a movie shows its files, people and other titles', async ({ page }) => {
+  await page.getByRole('link', { name: 'Seven Winters of Salt' }).click();
+  await expect(page.getByRole('heading', { name: 'Seven Winters of Salt' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Seven Winters of Salt.mkv' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Ada Fictional' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Director' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /working title/ })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Back to the library' }).click();
+  await page.getByRole('link', { name: 'The Quiet Cartographer' }).click();
+  await expect(page.getByText(/ min · .*✗ Missing files/)).toBeVisible();
+});
+
 test('a title that cannot be read says so', async ({ page }) => {
   await page.route('**/series/1', (route) =>
     route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),

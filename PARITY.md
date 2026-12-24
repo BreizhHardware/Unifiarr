@@ -57,8 +57,8 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                                             | Endpoint                                                            |
 | ---- | ---- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| [ ]  | R    | Movie details, files, extra files                                            | GET /movie, GET /movieFile, GET /extraFile                          |
-| [ ]  | R    | Cast and crew, alternative titles                                            | GET /credit, GET /alttitle                                          |
+| [x]  | R    | Movie details, files, extra files                                            | GET /movie, GET /movieFile, GET /extraFile                          |
+| [x]  | R    | Cast and crew, alternative titles                                            | GET /credit, GET /alttitle                                          |
 | [ ]  | R    | Toggle monitoring                                                            | PUT /movie/{id}                                                     |
 | [ ]  | R    | Refresh and scan                                                             | POST /command `RefreshMovie`                                        |
 | [ ]  | R    | Automatic search                                                             | POST /command `MoviesSearch`                                        |

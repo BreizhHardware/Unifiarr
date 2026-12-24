@@ -5,6 +5,7 @@ import { DetailsRoute } from './DetailsPage';
 import { translate, type TranslationKey } from './i18n';
 import { LibraryPage } from './LibraryPage';
 import styles from './Layout.module.css';
+import { MoviePage } from './MoviePage';
 import { PageContent } from './PageContent';
 import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
@@ -101,6 +102,14 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               element={
                 <DetailsRoute instances={instances}>
                   {(base, instance, id) => <SeriesPage base={base} instance={instance} id={id} />}
+                </DetailsRoute>
+              }
+            />
+            <Route
+              path="/movie/:instanceId/:id"
+              element={
+                <DetailsRoute instances={instances}>
+                  {(base, instance, id) => <MoviePage base={base} instance={instance} id={id} />}
                 </DetailsRoute>
               }
             />

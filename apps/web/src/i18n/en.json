@@ -83,5 +83,17 @@
   "specials": "Specials",
   "columnAirDate": "Air date",
   "stateEpisodeMissing": "✗ Missing",
-  "stateNotAired": "◷ Not aired yet"
+  "stateNotAired": "◷ Not aired yet",
+  "minutes": "{count} min",
+  "columnPath": "Path",
+  "columnQuality": "Quality",
+  "columnLanguages": "Languages",
+  "columnReleaseGroup": "Release group",
+  "columnEdition": "Edition",
+  "extraFiles": "Extra files",
+  "cast": "Cast",
+  "crew": "Crew",
+  "columnName": "Name",
+  "columnRole": "Role",
+  "alternativeTitles": "Alternative titles"
 }
