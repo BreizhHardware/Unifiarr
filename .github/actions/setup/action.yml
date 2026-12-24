@@ -1,0 +1,24 @@
+name: Set up the toolchain
+description: Install Go, Node, pnpm and the workspace dependencies.
+inputs:
+  cache:
+    description: Restore and save dependency caches.
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: apps/server/go.mod
+        cache: ${{ inputs.cache }}
+        cache-dependency-path: apps/server/go.mod
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
+        package-manager-cache: ${{ inputs.cache }}
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+      env:
+        LEFTHOOK: '0'

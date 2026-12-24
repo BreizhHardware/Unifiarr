@@ -1,0 +1,12 @@
+{
+  "name": "coverage",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["web", "server", "web-e2e"],
+  "targets": {
+    "gate": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["web:test", "server:test", "web-e2e:e2e"],
+      "options": { "command": "node tools/coverage-gate.mjs" }
+    }
+  }
+}
