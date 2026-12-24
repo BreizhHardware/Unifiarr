@@ -8,3 +8,8 @@ services:
     ports: ['127.0.0.1:7878:7878']
   prowlarr:
     ports: ['127.0.0.1:9696:9696']
+  dex:
+    image: ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab
+    command: [dex, serve, /etc/dex/dex.yaml]
+    volumes: ['./dex.yaml:/etc/dex/dex.yaml:ro']
+    ports: ['127.0.0.1:5556:5556']

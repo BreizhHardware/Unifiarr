@@ -65,3 +65,31 @@ docker compose restart unifiarr
 ### Behind a reverse proxy
 
 Serve Unifiarr over HTTPS and have the proxy send `X-Forwarded-Proto`, so that the session cookie is marked `Secure`. Keep the original `Host` header. Set `UNIFIARR_TRUSTED_PROXIES` to the proxy address: otherwise every visitor seems to come from it, and shares its attempt limit.
+
+## Single sign-on (OIDC)
+
+Unifiarr can also sign users in with an OpenID Connect provider such as Authentik, Authelia or Keycloak, using the authorization code flow with PKCE. Create a confidential client at the provider with the redirect URI `https://<your Unifiarr>/api/auth/oidc/callback`, then add to the configuration file:
+
+```yaml
+oidc:
+  issuer: https://auth.example.com/application/o/unifiarr/
+  clientId: unifiarr
+  clientSecretEnv: OIDC_CLIENT_SECRET # or clientSecretFile
+  redirectUrl: https://unifiarr.example.com/api/auth/oidc/callback
+  allowedUsers: [alice@example.com]
+  allowedGroups: [media]
+```
+
+| Field           | Description                                                      |
+| --------------- | ---------------------------------------------------------------- |
+| `issuer`        | Exactly as the provider announces it, trailing slash included    |
+| `redirectUrl`   | Public address of Unifiarr followed by `/api/auth/oidc/callback` |
+| `allowedUsers`  | Subjects, user names or **verified** email addresses             |
+| `allowedGroups` | Groups allowed to sign in                                        |
+| `groupsClaim`   | Claim listing the groups, `groups` by default                    |
+
+At least one of `allowedUsers` and `allowedGroups` is required. Do not list user names if your provider lets users choose theirs: use the subject or the email.
+
+- The local account stays available, and must still be created.
+- A restart closes single sign-on sessions, so that a changed allow-list applies.
+- Signing out of Unifiarr does not sign you out of the provider.

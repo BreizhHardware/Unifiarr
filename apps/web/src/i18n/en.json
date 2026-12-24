@@ -16,5 +16,8 @@
   "errorInvalidPassword": "The password needs at least 12 characters.",
   "errorTooManyAttempts": "Too many attempts. Try again in 15 minutes.",
   "errorAlreadySetUp": "An account already exists. Reload the page to sign in.",
+  "signInWithSSO": "Sign in with single sign-on",
+  "errorSSODenied": "Your account is not allowed to use Unifiarr.",
+  "errorSSOFailed": "Single sign-on failed. Check the server logs.",
   "errorUnexpected": "Something went wrong. Check the server logs."
 }

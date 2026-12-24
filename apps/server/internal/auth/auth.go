@@ -1,4 +1,4 @@
-// Package auth protects the API: the local account and the sessions.
+// Package auth protects the API: the local account, single sign-on and the sessions.
 package auth
 
 import (
@@ -19,6 +19,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 )
 
 const (
@@ -38,6 +40,8 @@ type Options struct {
 	SetupCode string
 	// Proxies are trusted to report the client address in X-Forwarded-For.
 	Proxies []netip.Prefix
+	// OIDC enables single sign-on when set.
+	OIDC *config.OIDC
 }
 
 // Service authenticates the users of Unifiarr.
@@ -48,6 +52,7 @@ type Service struct {
 	hashing chan struct{}
 	// decoy is verified for unknown users, so that they cost as much as known ones.
 	decoy string
+	sso   *sso
 }
 
 // User is the signed in user.
@@ -65,6 +70,13 @@ func New(ctx context.Context, db *sql.DB, options Options) (*Service, error) {
 	s := &Service{
 		db: db, limiter: newLimiter(), hashing: make(chan struct{}, concurrentHashes),
 		decoy: hashPassword(rand.Text()),
+	}
+	if options.OIDC != nil {
+		s.sso = newSSO(*options.OIDC)
+	}
+	// Single sign-on users sign in again, so that a changed allow-list applies.
+	if _, err := db.ExecContext(ctx, "DELETE FROM sessions WHERE method = 'oidc'"); err != nil {
+		return nil, err
 	}
 	setup, err := s.setupRequired(ctx)
 	if err != nil {
@@ -93,6 +105,10 @@ func (s *Service) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/auth/setup", s.setup)
 	mux.HandleFunc("POST /api/auth/login", s.login)
 	mux.HandleFunc("POST /api/auth/logout", s.logout)
+	if s.sso != nil {
+		mux.HandleFunc("GET /api/auth/oidc/login", s.oidcLogin)
+		mux.HandleFunc("GET /api/auth/oidc/callback", s.oidcCallback)
+	}
 }
 
 type userKey struct{}
@@ -175,7 +191,7 @@ func (s *Service) session(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": setup, "user": user})
+	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": setup, "user": user, "oidc": s.sso != nil})
 }
 
 type credentials struct {
@@ -271,7 +287,7 @@ func (s *Service) signIn(w http.ResponseWriter, r *http.Request, user User) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": false, "user": user})
+	writeJSON(w, http.StatusOK, map[string]any{"setupRequired": false, "user": user, "oidc": s.sso != nil})
 }
 
 func (s *Service) logout(w http.ResponseWriter, r *http.Request) {

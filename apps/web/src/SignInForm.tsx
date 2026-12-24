@@ -11,7 +11,15 @@ const errors: Record<string, TranslationKey> = {
   invalid_password: 'errorInvalidPassword',
   too_many_attempts: 'errorTooManyAttempts',
   already_set_up: 'errorAlreadySetUp',
+  oidc_denied: 'errorSSODenied',
+  oidc_failed: 'errorSSOFailed',
 };
+
+// Single sign-on reports its failure in the address.
+function redirectError() {
+  const code = new URLSearchParams(window.location.search).get('error');
+  return code ? errors[code] : undefined;
+}
 
 interface Props {
   // Creates the first account instead of signing in.
@@ -20,7 +28,7 @@ interface Props {
 }
 
 export function SignInForm({ setup, onSignedIn }: Props) {
-  const [error, setError] = useState<TranslationKey>();
+  const [error, setError] = useState(redirectError);
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {

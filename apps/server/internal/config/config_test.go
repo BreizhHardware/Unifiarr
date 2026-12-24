@@ -103,3 +103,32 @@ func TestLoadMissingAndEmptyFiles(t *testing.T) {
 		t.Errorf("empty file: %v %v", cfg, err)
 	}
 }
+
+func TestLoadOIDC(t *testing.T) {
+	const valid = `
+oidc:
+  issuer: https://auth.test
+  clientId: unifiarr
+  clientSecretEnv: SECRET
+  redirectUrl: https://unifiarr.test/api/auth/oidc/callback
+  allowedGroups: [media]
+`
+	cfg, err := Load(write(t, valid), env(map[string]string{"SECRET": "s3cret"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.OIDC.ClientSecret.Reveal() != "s3cret" || cfg.OIDC.GroupsClaim != "groups" {
+		t.Errorf("%+v", cfg.OIDC)
+	}
+	custom, err := Load(write(t, valid+"  groupsClaim: roles\n"), env(map[string]string{"SECRET": "s"}))
+	if err != nil || custom.OIDC.GroupsClaim != "roles" {
+		t.Errorf("%v %v", custom, err)
+	}
+
+	_, err = Load(write(t, "oidc: {issuer: nope}\n"), env(nil))
+	for _, want := range []string{"issuer must be", "redirectUrl must be", "clientId is required", "set clientSecretEnv or clientSecretFile", "allowedUsers or allowedGroups"} {
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("missing %q in %v", want, err)
+		}
+	}
+}

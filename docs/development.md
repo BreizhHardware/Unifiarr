@@ -14,7 +14,7 @@ Open the repository in a devcontainer. It provides Go, Node, pnpm and the git ho
 
 ## Integration tests
 
-CI checks the real-time client against these instances. To run the same test locally, publish their ports, seed them, then run the test:
+CI checks the real-time client against these instances, and single sign-on against a disposable Dex provider. To run the same tests locally, publish the ports, seed the instances, start Dex, then run the tests:
 
 ```bash
 .devcontainer/init-env.sh
@@ -25,10 +25,14 @@ docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml run 
 ```
 
 ```bash
+docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml up -d dex
+```
+
+```bash
 set -a && . .devcontainer/.env && set +a && pnpm exec nx run server:integration
 ```
 
-The test writes to the instances: never point it at real ones.
+The tests write to the instances: never point it at real ones.
 
 ## Commands
 

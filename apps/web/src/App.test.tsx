@@ -74,10 +74,22 @@ describe('App', () => {
     expect((await screen.findByRole('alert')).textContent).toContain(message);
   });
 
+  it('offers single sign-on and explains its failure', async () => {
+    window.history.replaceState(null, '', '/?error=oidc_denied');
+    serve(() => answer({ ...signedOut, oidc: true }));
+    render(<App />);
+
+    const link = await screen.findByRole('link', { name: 'Sign in with single sign-on' });
+    expect(link.getAttribute('href')).toBe('/api/auth/oidc/login');
+    expect(screen.getByRole('alert').textContent).toContain('not allowed');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('signs out', async () => {
     serve(
       () => answer(signedIn),
       () => answer(undefined, 204),
+      () => answer(signedOut),
     );
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
