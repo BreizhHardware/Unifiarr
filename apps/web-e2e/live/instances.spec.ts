@@ -109,6 +109,19 @@ test('the pages of a movie open on both Radarr', async () => {
   }
 });
 
+test('the calendar merges both Sonarr and both Radarr', async () => {
+  const entries = async (start: string, end: string) =>
+    (await (await page.request.get(`/api/unified/calendar?start=${start}&end=${end}`)).json())
+      .entries as { title: string; holders: { instanceId: string; titleId: number }[] }[];
+  // The Twilight Zone started in October 1959, Night of the Living Dead was released in 1968.
+  const [first] = await entries('1959-10-01T00:00:00Z', '1959-10-05T00:00:00Z');
+  expect(first?.title).toBe('The Twilight Zone');
+  expect(first?.holders.map((holder) => holder.instanceId)).toEqual(['sonarr-v4', 'sonarr-v5']);
+  const films = await entries('1968-09-01T00:00:00Z', '1968-11-30T00:00:00Z');
+  const film = films.find((entry) => entry.title === 'Night of the Living Dead');
+  expect(film?.holders.map((holder) => holder.instanceId)).toEqual(['radarr', 'radarr-4k']);
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

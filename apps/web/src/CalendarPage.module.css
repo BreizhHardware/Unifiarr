@@ -1,0 +1,114 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.month,
+.week,
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.month > li,
+.week > li,
+.list > li {
+  min-height: 5rem;
+  padding: 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.list > li {
+  margin-bottom: 8px;
+}
+
+.month > li[data-today='true'],
+.week > li[data-today='true'],
+.list > li[data-today='true'] {
+  border-width: 3px;
+}
+
+.month h3,
+.week h3,
+.list h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.month ul,
+.week ul,
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month p,
+.week p,
+.list p {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .month,
+  .week {
+    grid-template-columns: 1fr;
+  }
+
+  .month > li[data-empty='true'],
+  .week > li[data-empty='true'] {
+    display: none;
+  }
+}
+
+/* The first link of an entry covers it; the other instances stay above. */
+.month ul li,
+.week ul li,
+.list ul li {
+  position: relative;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.month a,
+.week a,
+.list a {
+  text-decoration: none;
+}
+
+.month ul li p:first-of-type + p a::after,
+.week ul li p:first-of-type + p a::after,
+.list ul li p:first-of-type + p a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.month ul li p ~ p ~ p a,
+.week ul li p ~ p ~ p a,
+.list ul li p ~ p ~ p a {
+  position: relative;
+  z-index: 1;
+}
+
+.month ul li:hover,
+.week ul li:hover,
+.list ul li:hover,
+.month ul li:focus-within,
+.week ul li:focus-within,
+.list ul li:focus-within {
+  outline: 2px solid var(--textColor);
+}

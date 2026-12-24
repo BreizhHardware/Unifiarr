@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -158,6 +159,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	case route == "system/status":
 		answer(w, http.StatusOK, item{"version": app.version})
+	case route == "calendar":
+		answer(w, http.StatusOK, app.calendar(r.URL.Query()))
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:
@@ -211,6 +214,35 @@ func (app *server) collection(w http.ResponseWriter, r *http.Request, route stri
 	}
 }
 
+// calendar lists the episodes or movie releases between start and end.
+func (app *server) calendar(query url.Values) []item {
+	start, _ := time.Parse(time.RFC3339, query.Get("start"))
+	end, _ := time.Parse(time.RFC3339, query.Get("end"))
+	within := func(value item, name string) bool {
+		text, _ := value[name].(string)
+		date, err := time.Parse(time.RFC3339, text)
+		return err == nil && !date.Before(start) && !date.After(end)
+	}
+	result := []item{}
+	for _, movie := range app.collections["movie"] {
+		if within(movie, "inCinemas") || within(movie, "digitalRelease") {
+			result = append(result, movie)
+		}
+	}
+	for _, episode := range app.collections["episode"] {
+		if within(episode, "airDateUtc") {
+			value := maps.Clone(episode)
+			for _, show := range app.collections["series"] {
+				if show["id"] == value["seriesId"] {
+					value["series"] = show
+				}
+			}
+			result = append(result, value)
+		}
+	}
+	return result
+}
+
 // matching keeps the items of one series or movie when the request names one.
 func matching(items []item, query url.Values) []item {
 	for _, name := range []string{"seriesId", "movieId"} {
@@ -259,6 +291,10 @@ func films(movies, tags []item) map[string][]item {
 	}
 	for index, movie := range movies {
 		movie["studio"], movie["runtime"] = "Demo Studio", 100+index
+		// Releases around today, so that the calendar has something to show.
+		today := time.Now().UTC().Truncate(24 * time.Hour)
+		movie["inCinemas"] = today.AddDate(0, 0, index*5-6).Format(time.RFC3339)
+		movie["digitalRelease"] = today.AddDate(0, 0, index*5+1).Format(time.RFC3339)
 		id := (index + 1) * 100
 		add("credit", id, item{"personName": "Ada Fictional", "type": "cast", "character": "The Keeper"})
 		add("credit", id+1, item{"personName": "Sam Invented", "type": "crew", "job": "Director"})

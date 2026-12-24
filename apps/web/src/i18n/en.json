@@ -95,5 +95,19 @@
   "crew": "Crew",
   "columnName": "Name",
   "columnRole": "Role",
-  "alternativeTitles": "Alternative titles"
+  "alternativeTitles": "Alternative titles",
+  "viewAgenda": "Agenda",
+  "viewDay": "Day",
+  "viewWeek": "Week",
+  "viewMonth": "Month",
+  "viewForecast": "Forecast",
+  "previous": "Previous",
+  "next": "Next",
+  "today": "Today",
+  "showUnmonitored": "Show unmonitored",
+  "noEvent": "Nothing in this period.",
+  "releaseAir": "Airing",
+  "releaseCinema": "In cinemas",
+  "releaseDigital": "Digital release",
+  "releasePhysical": "Physical release"
 }

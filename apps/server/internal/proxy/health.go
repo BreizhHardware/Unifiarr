@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"sync"
 	"time"
 
@@ -55,7 +56,16 @@ func apiVersion(kind config.Type, current string) string {
 }
 
 func (a *API) get(ctx context.Context, instance config.Instance, result any, segments ...string) error {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, instance.URL.JoinPath(segments...).String(), nil)
+	return a.query(ctx, instance, result, nil, segments...)
+}
+
+// query reads one answer of an instance, with query parameters.
+func (a *API) query(
+	ctx context.Context, instance config.Instance, result any, parameters url.Values, segments ...string,
+) error {
+	address := instance.URL.JoinPath(segments...)
+	address.RawQuery = parameters.Encode()
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address.String(), nil)
 	if err != nil {
 		return errUnexpected
 	}
