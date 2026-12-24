@@ -1,0 +1,91 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jumpBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.posters,
+.overviews {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.posters {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
+/* Titles out of sight are not rendered, which keeps large libraries fast. */
+.posters li,
+.overviews li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 22rem;
+}
+
+.overviews li {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 16px;
+  contain-intrinsic-size: auto 12rem;
+}
+
+.posters h2,
+.overviews h2 {
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  background: var(--paperCard);
+  object-fit: cover;
+}
+
+.badge {
+  padding: 1px 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.copies {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+}

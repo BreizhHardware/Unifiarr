@@ -31,6 +31,7 @@ test('the first account sees every instance connected', async () => {
   await page.getByLabel('Username').fill(account.username);
   await page.getByLabel('Password').fill(account.password);
   await page.getByRole('button', { name: 'Create the account' }).click();
+  await page.getByRole('link', { name: 'System status' }).click();
 
   for (const instance of instances) {
     const card = page.getByRole('listitem', { name: instance.name, exact: true });

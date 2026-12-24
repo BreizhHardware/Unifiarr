@@ -19,6 +19,7 @@ const libraryTimeout = time.Minute
 // Copy is one title as an instance holds it. (InstanceID, ID) identifies it.
 type Copy struct {
 	InstanceID       string    `json:"instanceId"`
+	APIVersion       string    `json:"apiVersion"`
 	ID               int       `json:"id"`
 	TitleSlug        string    `json:"titleSlug"`
 	Monitored        bool      `json:"monitored"`
@@ -130,22 +131,23 @@ func (r resource) copy(instance config.Instance) Copy {
 	return result
 }
 
-func (a *API) resources(ctx context.Context, instance config.Instance) ([]resource, error) {
+func (a *API) resources(ctx context.Context, instance config.Instance) ([]resource, string, error) {
 	ctx, cancel := context.WithTimeout(ctx, libraryTimeout)
 	defer cancel()
 	var info struct {
 		Current string `json:"current"`
 	}
 	if err := a.get(ctx, instance, &info, "api"); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	route := "movie"
 	if instance.Type == config.Sonarr {
 		route = "series"
 	}
 	var result []resource
-	err := a.get(ctx, instance, &result, "api", apiVersion(instance.Type, info.Current), route)
-	return result, err
+	version := apiVersion(instance.Type, info.Current)
+	err := a.get(ctx, instance, &result, "api", version, route)
+	return result, version, err
 }
 
 // library merges the series and movies of every instance. An instance that does
@@ -153,10 +155,11 @@ func (a *API) resources(ctx context.Context, instance config.Instance) ([]resour
 func (a *API) library(w http.ResponseWriter, r *http.Request) {
 	found := make([][]resource, len(a.instances))
 	failures := make([]error, len(a.instances))
+	versions := make([]string, len(a.instances))
 	var requests sync.WaitGroup
 	for index, instance := range a.instances {
 		if instance.Type != config.Prowlarr {
-			requests.Go(func() { found[index], failures[index] = a.resources(r.Context(), instance) })
+			requests.Go(func() { found[index], versions[index], failures[index] = a.resources(r.Context(), instance) })
 		}
 	}
 	requests.Wait()
@@ -178,7 +181,9 @@ func (a *API) library(w http.ResponseWriter, r *http.Request) {
 				byKey[title.Key] = existing
 				titles = append(titles, existing)
 			}
-			existing.Copies = append(existing.Copies, value.copy(instance))
+			held := value.copy(instance)
+			held.APIVersion = versions[index]
+			existing.Copies = append(existing.Copies, held)
 		}
 	}
 	slices.SortFunc(titles, func(a, b *Title) int {

@@ -1,0 +1,243 @@
+import { useState, type ReactNode } from 'react';
+
+import { translate, type TranslationKey } from './i18n';
+import {
+  files,
+  filter,
+  formatSize,
+  letter,
+  monitoring,
+  type Filters,
+  type Library,
+  type Title,
+} from './library';
+import styles from './LibraryPage.module.css';
+import { PageContent } from './PageContent';
+import { useApi } from './useApi';
+import type { Health } from './useHealth';
+
+type View = 'posters' | 'overview' | 'table';
+type Preferences = Omit<Filters, 'search'> & { view: View };
+
+const storageKey = 'unifiarr.library';
+const defaults: Preferences = {
+  view: 'posters',
+  sort: 'title',
+  type: 'all',
+  instance: 'all',
+  state: 'all',
+};
+
+const views: [View, TranslationKey][] = [
+  ['posters', 'viewPosters'],
+  ['overview', 'viewOverview'],
+  ['table', 'viewTable'],
+];
+
+// Messages after which the library may differ.
+const changes = ['series', 'movie', 'episodefile', 'moviefile'];
+
+interface SelectProps {
+  label: TranslationKey;
+  value: string;
+  options: [string, string][];
+  onChange: (value: string) => void;
+}
+
+function Select({ label, value, options, onChange }: SelectProps) {
+  return (
+    <label className={styles.field}>
+      {translate(label)}
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map(([option, text]) => (
+          <option key={option} value={option}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+const labelled = (options: [string, TranslationKey][]): [string, string][] =>
+  options.map(([value, key]) => [value, translate(key)]);
+
+export function LibraryPage({ instances }: { instances: Health[] }) {
+  const { data, failed } = useApi<Library>('unified/library', changes);
+  const [search, setSearch] = useState('');
+  const [preferences, setPreferences] = useState<Preferences>(() => ({
+    ...defaults,
+    ...(JSON.parse(window.localStorage.getItem(storageKey) ?? '{}') as Partial<Preferences>),
+  }));
+
+  function change(values: Partial<Preferences>) {
+    const next = { ...preferences, ...values };
+    window.localStorage.setItem(storageKey, JSON.stringify(next));
+    setPreferences(next);
+  }
+
+  const holders = instances.filter((instance) => instance.type !== 'prowlarr');
+  const name = (id: string) => holders.find((instance) => instance.id === id)?.name ?? id;
+  const titles = filter(data?.titles ?? [], { ...preferences, search });
+  // The first title of each letter, to jump to it.
+  const letters = new Map<string, string>();
+  if (preferences.sort === 'title') {
+    for (const title of titles) {
+      if (!letters.has(letter(title))) letters.set(letter(title), title.key);
+    }
+  }
+
+  const heading = (title: Title) => (
+    <>
+      <h2>{title.title}</h2>
+      <p>
+        <span className={styles.badge}>
+          {translate(title.type === 'series' ? 'typeSeries' : 'typeMovie')}
+        </span>{' '}
+        {title.year}
+      </p>
+    </>
+  );
+  const copies = (title: Title): ReactNode => (
+    <ul className={styles.copies}>
+      {title.copies.map((copy) => (
+        <li key={copy.instanceId}>
+          {holders.length > 1 && <strong>{name(copy.instanceId)}: </strong>}
+          {monitoring(copy.monitored)}, {files(title.type, copy)}
+        </li>
+      ))}
+    </ul>
+  );
+  const poster = (title: Title) =>
+    title.poster ? (
+      <img className={styles.poster} src={title.poster} alt="" loading="lazy" />
+    ) : (
+      <span className={styles.poster} />
+    );
+
+  return (
+    <PageContent title={translate('navLibrary')}>
+      <div className={styles.filters}>
+        <label className={styles.field}>
+          {translate('search')}
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <Select
+          label="view"
+          value={preferences.view}
+          options={labelled(views)}
+          onChange={(view) => change({ view: view as View })}
+        />
+        <Select
+          label="sortBy"
+          value={preferences.sort}
+          options={labelled([
+            ['title', 'sortTitle'],
+            ['year', 'sortYear'],
+            ['added', 'sortAdded'],
+            ['size', 'sortSize'],
+          ])}
+          onChange={(sort) => change({ sort: sort as Preferences['sort'] })}
+        />
+        <Select
+          label="filterType"
+          value={preferences.type}
+          options={labelled([
+            ['all', 'filterAll'],
+            ['series', 'typeSeries'],
+            ['movie', 'typeMovie'],
+          ])}
+          onChange={(type) => change({ type: type as Preferences['type'] })}
+        />
+        <Select
+          label="filterInstance"
+          value={preferences.instance}
+          options={[
+            ['all', translate('filterAll')],
+            ...holders.map((instance): [string, string] => [instance.id, instance.name]),
+          ]}
+          onChange={(instance) => change({ instance })}
+        />
+        <Select
+          label="filterState"
+          value={preferences.state}
+          options={labelled([
+            ['all', 'filterAll'],
+            ['monitored', 'stateMonitored'],
+            ['unmonitored', 'stateUnmonitored'],
+            ['missing', 'stateMissing'],
+          ])}
+          onChange={(state) => change({ state: state as Preferences['state'] })}
+        />
+      </div>
+      {failed && <p role="alert">✗ {translate('errorUnexpected')}</p>}
+      {!data && !failed && <p>{translate('loading')}</p>}
+      {data && data.unavailable.length > 0 && (
+        <p role="alert">
+          {translate('unavailableTitles', {
+            names: data.unavailable.map((missing) => name(missing.instanceId)).join(', '),
+          })}
+        </p>
+      )}
+      {data && titles.length === 0 && <p>{translate('noTitle')}</p>}
+      {letters.size > 1 && (
+        <nav className={styles.jumpBar} aria-label={translate('jumpBar')}>
+          {[...letters].map(([initial, key]) => (
+            <button
+              key={initial}
+              type="button"
+              onClick={() => document.getElementById(key)?.scrollIntoView()}
+            >
+              {initial}
+            </button>
+          ))}
+        </nav>
+      )}
+      {preferences.view === 'table' ? (
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>{translate('columnTitle')}</th>
+                <th>{translate('filterType')}</th>
+                <th>{translate('sortYear')}</th>
+                <th>{translate('columnInstances')}</th>
+                <th>{translate('columnMonitoring')}</th>
+                <th>{translate('columnFiles')}</th>
+                <th>{translate('sortSize')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {titles.flatMap((title) =>
+                title.copies.map((copy, index) => (
+                  <tr key={title.key + copy.instanceId} id={index === 0 ? title.key : undefined}>
+                    <td>{title.title}</td>
+                    <td>{translate(title.type === 'series' ? 'typeSeries' : 'typeMovie')}</td>
+                    <td>{title.year}</td>
+                    <td>{name(copy.instanceId)}</td>
+                    <td>{monitoring(copy.monitored)}</td>
+                    <td>{files(title.type, copy)}</td>
+                    <td>{formatSize(copy.sizeOnDisk)}</td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ul className={preferences.view === 'posters' ? styles.posters : styles.overviews}>
+          {titles.map((title) => (
+            <li key={title.key} id={title.key} aria-label={title.title}>
+              {poster(title)}
+              <div>
+                {heading(title)}
+                {preferences.view === 'overview' && <p>{title.overview}</p>}
+                {copies(title)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </PageContent>
+  );
+}

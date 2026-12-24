@@ -22,7 +22,7 @@ Images are the only answers a browser may keep (privately, for a year when their
 
 ## Library
 
-`{titles, unavailable}`. A title is `{key, type, title, sortTitle, year, status, overview, genres, poster, copies}`, `type` being `series` or `movie`. The same series (TVDB identifier) or movie (TMDB identifier) on several instances is one title with several copies. A copy is `{instanceId, id, titleSlug, monitored, qualityProfileId, tags, added, sizeOnDisk, fileCount, expectedCount}`; `(instanceId, id)` identifies it. Instances that do not answer are listed in `unavailable` as `{instanceId, error}`, and the titles of the others are still returned.
+`{titles, unavailable}`. A title is `{key, type, title, sortTitle, year, status, overview, genres, poster, copies}`, `type` being `series` or `movie`. The same series (TVDB identifier) or movie (TMDB identifier) on several instances is one title with several copies. A copy is `{instanceId, apiVersion, id, titleSlug, monitored, qualityProfileId, tags, added, sizeOnDisk, fileCount, expectedCount}`; `(instanceId, id)` identifies it. Instances that do not answer are listed in `unavailable` as `{instanceId, error}`, and the titles of the others are still returned.
 
 ## Secrets
 

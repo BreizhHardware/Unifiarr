@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 
 import { translate, type TranslationKey } from './i18n';
+import { LibraryPage } from './LibraryPage';
 import styles from './Layout.module.css';
 import { PageContent } from './PageContent';
 import { StatusPage } from './StatusPage';
 import { applyTheme, savedTheme, themes, type Theme } from './theme';
+import { SignedOut } from './useApi';
 import { useHealth } from './useHealth';
 
 // Sections still to be built, in the order of the upstream sidebars.
 const upcoming: [string, TranslationKey][] = [
-  ['library', 'navLibrary'],
   ['calendar', 'navCalendar'],
   ['activity', 'navActivity'],
   ['wanted', 'navWanted'],
@@ -43,7 +44,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
   }
 
   return (
-    <>
+    <SignedOut value={onSignedOut}>
       <header className={styles.header}>
         <button
           type="button"
@@ -75,6 +76,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
       </header>
       <div className={styles.body}>
         <nav className={styles.sidebar} data-open={menuOpen} onClick={() => setMenuOpen(false)}>
+          <NavLink to="/library">{translate('navLibrary')}</NavLink>
           {upcoming.map(([path, label]) => (
             <NavLink key={path} to={`/${path}`}>
               {translate(label)}
@@ -91,6 +93,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
             </p>
           )}
           <Routes>
+            <Route path="/library" element={<LibraryPage instances={instances ?? []} />} />
             <Route
               path="/system/status"
               element={
@@ -112,10 +115,10 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
                 }
               />
             ))}
-            <Route path="*" element={<Navigate to="/system/status" replace />} />
+            <Route path="*" element={<Navigate to="/library" replace />} />
           </Routes>
         </main>
       </div>
-    </>
+    </SignedOut>
   );
 }

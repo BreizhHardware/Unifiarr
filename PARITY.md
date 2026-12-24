@@ -23,8 +23,8 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                                                         | Endpoint                                            |
 | ---- | ---- | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| [ ]  | S    | List series                                                                              | GET /series                                         |
-| [ ]  | R    | List movies                                                                              | GET /movie                                          |
+| [x]  | S    | List series                                                                              | GET /series                                         |
+| [x]  | R    | List movies                                                                              | GET /movie                                          |
 | [ ]  | SR   | Poster, overview and table views; display and column options                             | client side                                         |
 | [ ]  | SR   | Sort, filter, jump bar                                                                   | client side                                         |
 | [ ]  | S    | Toggle series monitoring                                                                 | PUT /series/{id}                                    |

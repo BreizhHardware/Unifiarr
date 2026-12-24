@@ -33,6 +33,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto(url);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('status')).toHaveText('✓ Signed in as demo');
+  await page.getByRole('link', { name: 'System status' }).click();
 });
 
 test('the instances are shown with their state and details', async ({ page }) => {
@@ -106,4 +107,22 @@ test('an ended session leads back to the sign-in page', async ({ page }) => {
   await page.context().clearCookies();
   await page.getByRole('button', { name: 'Refresh' }).click();
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+});
+
+test('an unreachable instance is reported', async ({ page }) => {
+  const instance = { type: 'sonarr', reachable: false, realtime: false, issues: [] };
+  await page.route('**/api/unified/health', (route) =>
+    route.fulfill({
+      json: {
+        instances: [
+          { ...instance, id: 'down', name: 'Down', error: 'unreachable' },
+          { ...instance, id: 'denied', name: 'Denied', error: 'unauthorized' },
+        ],
+      },
+    }),
+  );
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(page.getByRole('listitem', { name: 'Down' })).toContainText('✗ Unreachable');
+  await expect(page.getByRole('listitem', { name: 'Denied' })).toContainText('✗ API key refused');
+  await expect(page.getByRole('alert')).toContainText('Down, Denied');
 });
