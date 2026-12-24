@@ -53,6 +53,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	mux.HandleFunc("/api/instances/{id}/{path...}", a.relay)
 	mux.HandleFunc("GET /api/unified/health", a.health)
 	mux.HandleFunc("GET /api/unified/library", a.library)
+	mux.HandleFunc("GET /api/unified/calendar", a.calendar)
 	mux.HandleFunc("GET /api/events", a.events(signedIn))
 	a.handler = mux
 	return a

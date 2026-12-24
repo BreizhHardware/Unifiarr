@@ -93,7 +93,7 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                                 | Endpoint                                  |
 | ---- | ---- | ---------------------------------------------------------------- | ----------------------------------------- |
-| [ ]  | SR   | Agenda, day, week, month and forecast views; options and filters | GET /calendar                             |
+| [x]  | SR   | Agenda, day, week, month and forecast views; options and filters | GET /calendar                             |
 | [ ]  | SR   | iCal feed link                                                   | GET /feed/v3/calendar/{Sonarr,Radarr}.ics |
 | [ ]  | S    | Search for missing episodes in view                              | POST /command `EpisodeSearch`             |
 | [ ]  | R    | Search for missing movies in view                                | POST /command `MoviesSearch`              |

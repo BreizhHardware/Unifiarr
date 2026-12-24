@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 
+import { CalendarPage } from './CalendarPage';
 import { DetailsRoute } from './DetailsPage';
 import { translate, type TranslationKey } from './i18n';
 import { LibraryPage } from './LibraryPage';
@@ -15,7 +16,6 @@ import { useHealth } from './useHealth';
 
 // Sections still to be built, in the order of the upstream sidebars.
 const upcoming: [string, TranslationKey][] = [
-  ['calendar', 'navCalendar'],
   ['activity', 'navActivity'],
   ['wanted', 'navWanted'],
   ['indexers', 'navIndexers'],
@@ -80,6 +80,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
       <div className={styles.body}>
         <nav className={styles.sidebar} data-open={menuOpen} onClick={() => setMenuOpen(false)}>
           <NavLink to="/library">{translate('navLibrary')}</NavLink>
+          <NavLink to="/calendar">{translate('navCalendar')}</NavLink>
           {upcoming.map(([path, label]) => (
             <NavLink key={path} to={`/${path}`}>
               {translate(label)}
@@ -97,6 +98,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           )}
           <Routes>
             <Route path="/library" element={<LibraryPage instances={instances ?? []} />} />
+            <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />
             <Route
               path="/series/:instanceId/:id"
               element={
