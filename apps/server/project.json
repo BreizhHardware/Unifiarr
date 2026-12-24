@@ -1,0 +1,54 @@
+{
+  "name": "server",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/server",
+  "implicitDependencies": ["web"],
+  "targets": {
+    "embed": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["web:build"],
+      "options": {
+        "command": "find internal/web/dist -mindepth 1 ! -name .keep -delete && cp -R ../web/dist/. internal/web/dist/",
+        "cwd": "apps/server"
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": { "command": "go run ./cmd/unifiarr", "cwd": "apps/server" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["embed"],
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "command": "go build -trimpath -ldflags='-s -w' -o dist/unifiarr ./cmd/unifiarr",
+        "cwd": "apps/server",
+        "env": { "CGO_ENABLED": "0" }
+      }
+    },
+    "build-e2e": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["web:build-e2e"],
+      "outputs": ["{projectRoot}/dist/unifiarr-e2e"],
+      "options": { "command": "node tools/build-e2e-server.mjs" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/coverage"],
+      "options": {
+        "command": "mkdir -p coverage && go test -race -coverpkg=./... -coverprofile=coverage/unit.out ./...",
+        "cwd": "apps/server"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": { "command": "golangci-lint run ./...", "cwd": "apps/server" }
+    },
+    "format-check": {
+      "executor": "nx:run-commands",
+      "options": { "command": "test -z \"$(gofmt -l .)\"", "cwd": "apps/server" }
+    }
+  }
+}

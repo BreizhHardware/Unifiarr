@@ -1,0 +1,6 @@
+{
+  "appName": "Unifiarr",
+  "serverChecking": "Checking the server…",
+  "serverOnline": "✓ Server online",
+  "serverOffline": "✗ Server unreachable"
+}

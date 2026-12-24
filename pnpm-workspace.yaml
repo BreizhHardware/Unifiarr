@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - libs/*
+  - docs
+
+# Supply chain: ignore versions younger than 3 days (minutes).
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+
+# Install scripts stay disabled unless listed as true.
+allowBuilds:
+  nx: false
+
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001

@@ -1,0 +1,44 @@
+{
+  "name": "web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/web/src",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": { "command": "vp dev", "cwd": "apps/web" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "parallelism": false,
+      "outputs": ["{projectRoot}/dist"],
+      "options": { "command": "vp build", "cwd": "apps/web" }
+    },
+    "build-e2e": {
+      "executor": "nx:run-commands",
+      "parallelism": false,
+      "cache": true,
+      "outputs": ["{projectRoot}/dist-e2e"],
+      "options": {
+        "command": "vp build --outDir dist-e2e",
+        "cwd": "apps/web",
+        "env": { "UNIFIARR_COVERAGE": "true" }
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/coverage"],
+      "options": { "command": "vp test run --coverage", "cwd": "apps/web" }
+    },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "vp lint apps/web" } },
+    "format-check": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vp fmt --check apps/web" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "tsc -p apps/web/tsconfig.json" }
+    }
+  }
+}

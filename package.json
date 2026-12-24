@@ -1,0 +1,19 @@
+{
+  "name": "unifiarr",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "devDependencies": {
+    "@nx-go/nx-go": "^24.0.0",
+    "@nx/devkit": "^24.1.1",
+    "@types/node": "^24.19.5",
+    "nx": "^24.1.1",
+    "typescript": "^6.0.3",
+    "vite-plus": "^1.11.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

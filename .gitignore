@@ -1,6 +1,7 @@
 PROJECT.md
 node_modules/
 dist/
+!apps/server/internal/web/dist/
 coverage/
 .nx/
 .env
@@ -8,3 +9,8 @@ coverage/
 !.env.example
 .DS_Store
 *.log
+dist-e2e/
+apps/server/internal/web/dist/*
+!apps/server/internal/web/dist/.keep
+test-results/
+playwright-report/
