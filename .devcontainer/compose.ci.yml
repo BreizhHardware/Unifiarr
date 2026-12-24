@@ -6,6 +6,8 @@ services:
     ports: ['127.0.0.1:8990:8989']
   radarr:
     ports: ['127.0.0.1:7878:7878']
+  radarr-4k:
+    ports: ['127.0.0.1:7879:7878']
   prowlarr:
     ports: ['127.0.0.1:9696:9696']
   dex:

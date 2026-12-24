@@ -17,12 +17,19 @@ workflows:
         - 'golangci/golangci-lint-action@v10.0.0'
         - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
         - 'sonarsource/sonarqube-scan-action@v9.0.0'
+    '.github/workflows/compatibility.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
+        - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
+        - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/crowdin.yml':
         - 'actions/checkout@v7.0.1'
         - 'crowdin/github-action@v3.6.1'
     '.github/workflows/devcontainer.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-go@v7.1.0'
+        - 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
+        - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
+        - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/docs.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/deploy-pages@v5.0.1'

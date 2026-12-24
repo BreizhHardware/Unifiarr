@@ -16,27 +16,15 @@ Open the repository in a devcontainer. It provides Go, Node, pnpm and the git ho
 
 Start the server in [demonstration mode](/configuration#demonstration-mode) with `UNIFIARR_DEMO=true`.
 
-## Integration tests
+## Tests against the instances
 
-CI checks the real-time client against these instances, and single sign-on against a disposable Dex provider. To run the same tests locally, publish the ports, seed the instances, start Dex, then run the tests:
-
-```bash
-.devcontainer/init-env.sh
-```
+CI runs the integration tests (real-time client, proxy, single sign-on with a disposable Dex provider) and the end-to-end journey against these instances. To do the same locally, with Docker running:
 
 ```bash
-docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml run --rm seed
+.devcontainer/test-instances.sh
 ```
 
-```bash
-docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml up -d dex
-```
-
-```bash
-set -a && . .devcontainer/.env && set +a && pnpm exec nx run server:integration
-```
-
-The tests write to the instances: never point it at real ones.
+Pass `stable` or `nightly` to test the newest releases, and set `KEEP=1` to leave the containers up. The tests write to the instances: never point them at real ones.
 
 ## Commands
 
