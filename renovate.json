@@ -20,6 +20,11 @@
       "groupName": "minor and patch"
     },
     {
+      "description": "The compatibility channels follow moving tags on purpose",
+      "matchFileNames": [".devcontainer/compose.latest.yml", ".devcontainer/compose.nightly.yml"],
+      "enabled": false
+    },
+    {
       "description": "Nx is upgraded together, with `nx migrate`",
       "matchPackageNames": ["nx", "@nx/**", "@nx-go/**"],
       "groupName": "nx",

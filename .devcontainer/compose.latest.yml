@@ -1,0 +1,11 @@
+# Newest stable releases, for the weekly compatibility test. Not pinned on purpose.
+# Sonarr v5 has no stable release yet: it keeps the version of compose.yml here.
+services:
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+  radarr-4k:
+    image: lscr.io/linuxserver/radarr:latest
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest

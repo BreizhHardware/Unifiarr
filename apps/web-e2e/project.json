@@ -17,6 +17,15 @@
       "dependsOn": ["server:build-e2e"],
       "options": { "command": "node run.mjs", "cwd": "apps/web-e2e" }
     },
+    "live": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["server:build"],
+      "options": {
+        "command": "playwright test -c playwright.live.config.ts",
+        "cwd": "apps/web-e2e"
+      }
+    },
     "lint": { "executor": "nx:run-commands", "options": { "command": "vp lint apps/web-e2e" } },
     "format-check": {
       "executor": "nx:run-commands",

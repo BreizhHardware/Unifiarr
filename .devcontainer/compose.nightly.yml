@@ -1,0 +1,13 @@
+# Development builds, for the non-blocking half of the compatibility test.
+# Sonarr v4 has no nightly image; the develop tag of Sonarr is v5.
+services:
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+  sonarr-v5:
+    image: lscr.io/linuxserver/sonarr:develop
+  radarr:
+    image: lscr.io/linuxserver/radarr:nightly
+  radarr-4k:
+    image: lscr.io/linuxserver/radarr:nightly
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:nightly

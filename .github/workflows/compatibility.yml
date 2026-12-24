@@ -1,0 +1,78 @@
+name: Compatibility
+
+# Tests the newest Sonarr, Radarr and Prowlarr, and opens or updates an issue on failure.
+on:
+  schedule:
+    - cron: '23 4 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibility
+
+env:
+  NX_DAEMON: 'false'
+
+jobs:
+  stable:
+    name: Latest stable versions
+    runs-on: ubuntu-24.04
+    outputs:
+      failed: ${{ steps.failure.outputs.failed }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm --filter @unifiarr/web-e2e exec playwright install --with-deps chromium
+      - name: Integration and end-to-end tests
+        run: .devcontainer/test-instances.sh stable
+      - id: failure
+        if: failure()
+        run: echo failed=true >>"$GITHUB_OUTPUT"
+
+  nightly:
+    name: Nightly versions (not blocking)
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    outputs:
+      failed: ${{ steps.failure.outputs.failed }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm --filter @unifiarr/web-e2e exec playwright install --with-deps chromium
+      - name: Integration and end-to-end tests
+        run: .devcontainer/test-instances.sh nightly
+      - id: failure
+        if: failure()
+        run: echo failed=true >>"$GITHUB_OUTPUT"
+
+  report:
+    name: Report failures
+    needs: [stable, nightly]
+    if: always() && (needs.stable.outputs.failed || needs.nightly.outputs.failed)
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STABLE: ${{ needs.stable.outputs.failed && 'failed' || 'passed' }}
+          NIGHTLY: ${{ needs.nightly.outputs.failed && 'failed' || 'passed' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Compatibility test failure'
+          body="Stable versions: $STABLE. Nightly versions: $NIGHTLY. Logs: $RUN_URL"
+          number=$(gh issue list --state open --author 'app/github-actions' --search "\"$title\" in:title" \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

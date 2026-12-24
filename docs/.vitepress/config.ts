@@ -9,6 +9,7 @@ export default defineConfig({
     sidebar: [
       { text: 'Installation', link: '/installation' },
       { text: 'Configuration', link: '/configuration' },
+      { text: 'Supported versions', link: '/compatibility' },
       { text: 'User guide', link: '/guide/' },
       { text: 'Upgrade and backup', link: '/upgrade-and-backup' },
       { text: 'Troubleshooting', link: '/troubleshooting' },

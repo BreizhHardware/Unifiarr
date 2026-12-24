@@ -15,6 +15,8 @@ Early development (phase 0, foundations). **Not usable yet.**
 
 Screenshots will come with the first screens.
 
+See the [supported versions](docs/compatibility.md) of Sonarr, Radarr and Prowlarr.
+
 ## Quick start (development)
 
 Requires Go 1.27, Node 24 and pnpm.

@@ -1,0 +1,94 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// These tests write to the instances: they only ever run against the disposable ones.
+const account = { username: 'admin', password: 'correct horse battery' };
+
+// The API each instance is driven with. Sonarr v5 lacks some routes: v3 has them.
+const instances = [
+  { id: 'sonarr-v4', name: 'Sonarr v4', health: 'v3', api: 'v3' },
+  { id: 'sonarr-v5', name: 'Sonarr v5', health: 'v5', api: 'v3' },
+  { id: 'radarr', name: 'Radarr', health: 'v3', api: 'v3' },
+  { id: 'radarr-4k', name: 'Radarr 4K', health: 'v3', api: 'v3' },
+  { id: 'prowlarr', name: 'Prowlarr', health: 'v1', api: 'v1' },
+];
+
+test.describe.configure({ mode: 'serial' });
+
+let page: Page;
+
+test.beforeAll(async ({ browser }) => {
+  expect(process.env.SEED_API_KEY, 'use .devcontainer/test-instances.sh').toBeTruthy();
+  page = await browser.newPage();
+});
+
+test.afterAll(async () => {
+  await page.close();
+});
+
+test('the first account sees every instance connected', async () => {
+  await page.goto('/');
+  await page.getByLabel('Setup code').fill('live-setup-code-0123');
+  await page.getByLabel('Username').fill(account.username);
+  await page.getByLabel('Password').fill(account.password);
+  await page.getByRole('button', { name: 'Create the account' }).click();
+
+  for (const instance of instances) {
+    const card = page.getByRole('listitem', { name: instance.name, exact: true });
+    // Warnings are normal on an empty instance.
+    await expect(card).toContainText(/Healthy|Warnings/);
+    await expect(card).toContainText('● Live updates');
+  }
+});
+
+test('versions are detected', async () => {
+  const health = await (await page.request.get('/api/unified/health')).json();
+  for (const instance of instances) {
+    const found = health.instances.find((i: { id: string }) => i.id === instance.id);
+    expect(found).toMatchObject({ reachable: true, apiVersion: instance.health });
+    expect(found.version).toMatch(/^\d+\./);
+    console.log(`${instance.name}: ${found.version} (API ${found.apiVersion})`);
+  }
+});
+
+for (const instance of instances) {
+  test(`${instance.name}: reading, writing and secrets through the proxy`, async () => {
+    const base = `/api/instances/${instance.id}/api/${instance.api}`;
+
+    const host = await page.request.get(`${base}/config/host`);
+    expect(host.status()).toBe(200);
+    expect((await host.json()).apiKey).toBe('********');
+    expect(await host.text()).not.toContain(process.env.SEED_API_KEY);
+
+    const created = await page.request.post(`${base}/tag`, { data: { label: 'unifiarr-e2e' } });
+    expect(created.status()).toBe(201);
+    const { id } = await created.json();
+    expect(await (await page.request.get(`${base}/tag`)).text()).toContain('unifiarr-e2e');
+    expect((await page.request.delete(`${base}/tag/${id}`)).status()).toBe(200);
+  });
+}
+
+test('commands of every instance are followed in real time', async () => {
+  const seen = await page.evaluate(async (targets) => {
+    const socket = new WebSocket(`ws://${window.location.host}/api/events`);
+    const waiting = new Set(targets.map((target) => target.id));
+    const done = new Promise<void>((resolve) => {
+      socket.onmessage = (event) => {
+        const message = JSON.parse(event.data as string);
+        if (message.name === 'command') waiting.delete(message.instanceId);
+        if (waiting.size === 0) resolve();
+      };
+    });
+    await new Promise((resolve) => (socket.onopen = resolve));
+    for (const target of targets) {
+      await fetch(`/api/instances/${target.id}/api/${target.api}/command`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Backup' }),
+      });
+    }
+    await Promise.race([done, new Promise((resolve) => setTimeout(resolve, 30_000))]);
+    socket.close();
+    return [...waiting];
+  }, instances);
+  expect(seen).toEqual([]);
+});
