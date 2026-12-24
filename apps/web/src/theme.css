@@ -1,0 +1,66 @@
+/*
+ * Colors and dimensions taken from Sonarr v5 (frontend/src/Styles),
+ * Copyright (C) Sonarr contributors, licensed under GPL-3.0.
+ * https://github.com/Sonarr/Sonarr
+ */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(oklch(97% 0.01 260), oklch(24% 0.014 260));
+  --paperWarm: light-dark(oklch(92% 0.012 260), oklch(27% 0.014 260));
+  --paperCard: light-dark(oklch(95% 0.01 260), oklch(29% 0.015 260));
+  --hairline: light-dark(oklch(84% 0.012 260), oklch(36% 0.016 260));
+  --ink: light-dark(oklch(18% 0.014 260), oklch(90% 0.007 260));
+  --textColor: light-dark(oklch(32% 0.012 260), oklch(90% 0.007 260));
+  --accent: light-dark(oklch(78% 0.13 215), oklch(82% 0.115 215));
+  --successColor: light-dark(oklch(47% 0.085 148), oklch(66% 0.115 148));
+  --warningColor: light-dark(oklch(52% 0.095 65), oklch(82% 0.15 80));
+  --dangerColor: light-dark(oklch(44% 0.13 28), oklch(70% 0.15 28));
+  --headerBackground: oklch(61.5% 0.108 227);
+  --headerColor: oklch(100% 0 0);
+  --sidebarBackground: light-dark(oklch(86% 0.013 260), oklch(21% 0.014 260));
+  --sidebarActiveBackground: light-dark(oklch(95% 0.008 250), oklch(29% 0.015 260));
+  --toolbarBackground: light-dark(oklch(91% 0.012 260), oklch(27% 0.014 260));
+  --headerHeight: 56px;
+  --sidebarWidth: 220px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--textColor);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+}
+
+h1,
+h2 {
+  color: var(--ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+select {
+  padding: 6px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--paperCard);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}

@@ -1,32 +1,52 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter } from 'react-router';
 
 import { request, type Session } from './api';
-import styles from './App.module.css';
 import { translate } from './i18n';
+import { Layout } from './Layout';
 import { SignInForm } from './SignInForm';
+import styles from './SignInPage.module.css';
 
 export function App() {
   // undefined while loading, null when the server cannot be reached.
   const [session, setSession] = useState<Session | null>();
 
-  useEffect(() => {
-    request<Session>('auth/session')
-      .then(setSession)
-      .catch(() => setSession(null));
+  const loadSession = useCallback(async () => {
+    try {
+      setSession(await request<Session>('auth/session'));
+    } catch {
+      setSession(null);
+    }
   }, []);
+  const onSignedOut = useCallback(() => void loadSession(), [loadSession]);
+
+  useEffect(() => {
+    void loadSession();
+  }, [loadSession]);
 
   async function signOut() {
     await request('auth/logout', {});
-    setSession(await request<Session>('auth/session'));
+    await loadSession();
   }
 
+  if (session?.user) {
+    return (
+      <BrowserRouter>
+        <Layout
+          user={session.user.name}
+          onSignOut={() => void signOut()}
+          onSignedOut={onSignedOut}
+        />
+      </BrowserRouter>
+    );
+  }
   return (
     <main className={styles.main}>
       <h1>{translate('appName')}</h1>
       {!session && (
         <p role="status">{translate(session === null ? 'serverOffline' : 'serverChecking')}</p>
       )}
-      {session && !session.user && (
+      {session && (
         <>
           <SignInForm setup={session.setupRequired} demo={session.demo} onSignedIn={setSession} />
           {session.oidc && (
@@ -34,14 +54,6 @@ export function App() {
               <a href="/api/auth/oidc/login">{translate('signInWithSSO')}</a>
             </p>
           )}
-        </>
-      )}
-      {session?.user && (
-        <>
-          <p role="status">{translate('signedInAs', { name: session.user.name })}</p>
-          <button type="button" onClick={() => void signOut()}>
-            {translate('signOut')}
-          </button>
         </>
       )}
     </main>

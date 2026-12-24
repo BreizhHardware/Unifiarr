@@ -66,3 +66,13 @@ test('an unreachable server is reported', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('status')).toHaveText('✗ Server unreachable');
 });
+
+test.describe('in French', () => {
+  test.use({ locale: 'fr-FR' });
+
+  test('the page declares its language and falls back to English', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.getByRole('button', { name: /Sign in|Se connecter/ })).toBeVisible();
+  });
+});

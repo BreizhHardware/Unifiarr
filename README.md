@@ -54,3 +54,5 @@ Unifiarr is developed with AI assistance, notably Claude Code. AI-assisted contr
 ## License
 
 [GPL-3.0](LICENSE). Sonarr, Radarr and Prowlarr are separate projects; Unifiarr is not affiliated with them.
+
+The interface reuses colors and dimensions of [Sonarr](https://github.com/Sonarr/Sonarr), Copyright (C) Sonarr contributors, GPL-3.0.
