@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { App } from './App';
 import { setLanguage, translate } from './i18n';
+import en from './i18n/en.json';
+import fr from './i18n/fr.json';
 
 const signedOut = { setupRequired: false, user: null };
 const signedIn = { setupRequired: false, user: { name: 'admin', method: 'local' } };
@@ -239,7 +241,11 @@ describe('translations', () => {
   it('falls back to English', () => {
     setLanguage(['xx', 'fr-FR']);
     expect(document.documentElement.lang).toBe('fr');
-    expect(translate('signIn')).toBe('Sign in');
+    // Crowdin fills fr.json over time: what it lacks comes from English.
+    const french: Partial<typeof en> = fr;
+    for (const key of Object.keys(en) as (keyof typeof en)[]) {
+      expect(translate(key)).toBe(french[key] ?? en[key]);
+    }
     setLanguage(['xx']);
     expect(document.documentElement.lang).toBe('en');
     expect(translate('signedInAs')).toBe('✓ Signed in as {name}');

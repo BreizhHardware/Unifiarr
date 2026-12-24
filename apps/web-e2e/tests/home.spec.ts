@@ -70,9 +70,10 @@ test('an unreachable server is reported', async ({ page }) => {
 test.describe('in French', () => {
   test.use({ locale: 'fr-FR' });
 
-  test('the page declares its language and falls back to English', async ({ page }) => {
+  test('the page declares its language and is usable', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-    await expect(page.getByRole('button', { name: /Sign in|Se connecter/ })).toBeVisible();
+    // The text comes from Crowdin: do not depend on it.
+    await expect(page.locator('button[type="submit"]')).toBeVisible();
   });
 });
