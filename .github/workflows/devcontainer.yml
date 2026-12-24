@@ -2,7 +2,10 @@ name: Test instances
 
 on:
   pull_request:
-    paths: [.devcontainer/**, .github/workflows/devcontainer.yml]
+    paths:
+      - .devcontainer/**
+      - .github/workflows/devcontainer.yml
+      - apps/server/internal/signalr/**
 
 permissions:
   contents: read
@@ -16,8 +19,17 @@ jobs:
         with:
           persist-credentials: false
       - run: .devcontainer/init-env.sh
-      - run: docker compose -f .devcontainer/compose.yml run --rm seed
+      - run: docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml run --rm seed
       - name: Seeding twice changes nothing
-        run: docker compose -f .devcontainer/compose.yml run --rm seed
+        run: docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml run --rm seed
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: apps/server/go.mod
+          cache: false
+      - name: Real-time client against the instances
+        run: |
+          set -a && . .devcontainer/.env && set +a
+          cd apps/server
+          go test -tags integration -run Disposable -count=1 -v ./internal/signalr/
       - if: failure()
-        run: docker compose -f .devcontainer/compose.yml logs --tail 50
+        run: docker compose -f .devcontainer/compose.yml -f .devcontainer/compose.ci.yml logs --tail 50

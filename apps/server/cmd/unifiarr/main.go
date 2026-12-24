@@ -11,11 +11,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/server"
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/signalr"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/store"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/web"
 )
@@ -63,7 +65,26 @@ func start(ctx context.Context, getenv func(string) string) error {
 		return err
 	}
 	slog.Info("listening", "address", listener.Addr().String())
+
+	ctx, cancel := context.WithCancel(ctx)
+	var connections sync.WaitGroup
+	for _, instance := range cfg.Instances {
+		connections.Go(func() { follow(ctx, instance) })
+	}
+	defer func() {
+		cancel()
+		connections.Wait()
+	}()
 	return run(ctx, listener)
+}
+
+// follow keeps the real-time connection of one instance open.
+func follow(ctx context.Context, instance config.Instance) {
+	logger := slog.With("instance", instance.ID)
+	client := signalr.Client{URL: instance.URL, APIKey: instance.APIKey.Reveal()}
+	client.Follow(ctx, logger, func(message signalr.Message) {
+		logger.Debug("real-time message", "name", message.Name)
+	})
 }
 
 // run serves until the context is cancelled, then shuts down cleanly.
