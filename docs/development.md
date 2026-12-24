@@ -12,6 +12,10 @@ Open the repository in a devcontainer. It provides Go, Node, pnpm and the git ho
 | Radarr 4K | `http://radarr-4k:7878`         |
 | Prowlarr  | `http://prowlarr:9696`          |
 
+## Without instances
+
+Start the server in [demonstration mode](/configuration#demonstration-mode) with `UNIFIARR_DEMO=true`.
+
 ## Integration tests
 
 CI checks the real-time client against these instances, and single sign-on against a disposable Dex provider. To run the same tests locally, publish the ports, seed the instances, start Dex, then run the tests:
