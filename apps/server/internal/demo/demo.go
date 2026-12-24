@@ -105,6 +105,7 @@ func New() *Upstream {
 				"series":      series,
 				"episode":     list,
 				"episodefile": files,
+				"command":     {},
 				"tag":         tags(),
 			},
 		},
@@ -161,6 +162,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, item{"version": app.version})
 	case route == "calendar":
 		answer(w, http.StatusOK, app.calendar(r.URL.Query()))
+	case route == "episode/monitor" && r.Method == http.MethodPut:
+		app.monitor(w, r)
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:
@@ -212,6 +215,26 @@ func (app *server) collection(w http.ResponseWriter, r *http.Request, route stri
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
+}
+
+// monitor changes the monitoring of several episodes.
+func (app *server) monitor(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		EpisodeIDs []int `json:"episodeIds"`
+		Monitored  bool  `json:"monitored"`
+	}
+	if json.NewDecoder(io.LimitReader(r.Body, maxBody)).Decode(&input) != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	changed := []item{}
+	for _, episode := range app.collections["episode"] {
+		if id, _ := episode["id"].(int); slices.Contains(input.EpisodeIDs, id) {
+			episode["monitored"] = input.Monitored
+			changed = append(changed, episode)
+		}
+	}
+	answer(w, http.StatusAccepted, changed)
 }
 
 // calendar lists the episodes or movie releases between start and end.
@@ -283,7 +306,7 @@ func episodes(series []item, now time.Time) (list, files []item) {
 // films adds to the movies what their pages list.
 func films(movies, tags []item) map[string][]item {
 	collections := map[string][]item{
-		"movie": movies, "tag": tags, "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
+		"movie": movies, "tag": tags, "command": {}, "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
 		"collection": {{
 			"id": 1, "title": "Demo Collection", "monitored": true, "overview": "Fictional films that belong together.",
 			"movies": []item{

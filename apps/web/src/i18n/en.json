@@ -114,5 +114,21 @@
   "noCollection": "No collection.",
   "collectionCount": "{count} of {total} in the library",
   "inLibrary": "✓ In the library",
-  "notInLibrary": "✗ Not in the library"
+  "notInLibrary": "✗ Not in the library",
+  "actionDone": "✓ Request sent.",
+  "actionFailed": "✗ The request failed. Check the server logs.",
+  "monitor": "Monitor",
+  "unmonitor": "Stop monitoring",
+  "monitorEpisode": "Monitor episode {number}",
+  "unmonitorEpisode": "Stop monitoring episode {number}",
+  "searchEpisode": "Search for episode {number}",
+  "searchSeason": "Search this season",
+  "searchMonitored": "Search monitored",
+  "searchMovie": "Search this movie",
+  "refreshScan": "Refresh and scan",
+  "columnActions": "Actions",
+  "searchMissing": "Search missing",
+  "rssSync": "RSS sync",
+  "monitorSeason": "Monitor season {number}",
+  "unmonitorSeason": "Stop monitoring season {number}"
 }

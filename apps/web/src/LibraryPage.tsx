@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import { command, useActions } from './actions';
 import { translate, type TranslationKey } from './i18n';
 import {
   files,
@@ -79,6 +80,11 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
   }
 
   const holders = instances.filter((instance) => instance.type !== 'prowlarr');
+  const { run, message } = useActions();
+  const rssSync = () =>
+    run(() =>
+      Promise.all(holders.map((instance) => command(`instances/${instance.id}/api/v3`, 'RssSync'))),
+    );
   const name = (id: string) => holders.find((instance) => instance.id === id)?.name ?? id;
   const titles = filter(data?.titles ?? [], { ...preferences, search });
   // The first title of each letter, to jump to it.
@@ -121,7 +127,15 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
     );
 
   return (
-    <PageContent title={translate('navLibrary')}>
+    <PageContent
+      title={translate('navLibrary')}
+      actions={
+        <button type="button" onClick={() => void rssSync()}>
+          {translate('rssSync')}
+        </button>
+      }
+    >
+      {message}
       <div className={styles.filters}>
         <label className={styles.field}>
           {translate('search')}

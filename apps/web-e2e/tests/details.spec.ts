@@ -88,6 +88,43 @@ test('the collections of every Radarr are listed', async ({ page }) => {
   await expect(page.getByText('No instance is configured.')).toBeVisible();
 });
 
+test('monitoring and commands of a series and a movie', async ({ page }) => {
+  await page.getByRole('listitem', { name: 'Copper Valley' }).click({ position: { x: 20, y: 20 } });
+  const done = page.getByText('✓ Request sent.');
+  await page.getByRole('button', { name: 'Monitor', exact: true }).first().click();
+  await expect(page.getByText(/2020 · ● Monitored/)).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Stop monitoring episode 5' })
+    .or(page.getByRole('button', { name: 'Monitor episode 5' }))
+    .click();
+  await expect(done).toBeVisible();
+  const season = page.locator('details').first();
+  await season.locator('p button').first().click();
+  await expect(done).toBeVisible();
+  for (const name of ['Refresh and scan', 'Search monitored', 'Search this season']) {
+    await page.getByRole('button', { name }).first().click();
+    await expect(done).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Search for episode 5' }).click();
+  await expect(done).toBeVisible();
+
+  await page.getByRole('link', { name: 'Back to the library' }).click();
+  await page
+    .getByRole('listitem', { name: 'Seven Winters of Salt' })
+    .click({ position: { x: 20, y: 20 } });
+  await page.getByRole('button', { name: /^(Stop monitoring|Monitor)$/ }).click();
+  await expect(done).toBeVisible();
+  for (const name of ['Refresh and scan', 'Search this movie']) {
+    await page.getByRole('button', { name }).click();
+    await expect(done).toBeVisible();
+  }
+  await page.route('**/command', (route) =>
+    route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),
+  );
+  await page.getByRole('button', { name: 'Search this movie' }).click();
+  await expect(page.getByText('The request failed')).toBeVisible();
+});
+
 test('a title that cannot be read says so', async ({ page }) => {
   await page.route('**/series/1', (route) =>
     route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),

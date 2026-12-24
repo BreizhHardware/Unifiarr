@@ -132,6 +132,47 @@ test('the collections of both Radarr are listed', async () => {
   }
 });
 
+test('monitoring and searches work from the pages', async () => {
+  const open = async (title: string, instance: string) => {
+    await page.goto('/library');
+    const card = page.getByRole('listitem', { name: title });
+    await card.getByRole('link', { name: instance, exact: true }).click();
+  };
+  const done = page.getByText('✓ Request sent.');
+  for (const instance of ['Sonarr v4', 'Sonarr v5']) {
+    await open('The Twilight Zone', instance);
+    const header = page.getByText(/1959 · .* · [●○]/);
+    // On, then off again.
+    await page.getByRole('button', { name: 'Monitor', exact: true }).first().click();
+    await expect(header).toContainText('● Monitored');
+    await page.getByRole('button', { name: 'Stop monitoring', exact: true }).first().click();
+    await expect(header).toContainText('○ Not monitored');
+    const season = page.locator('details').first();
+    await season.locator('p button').first().click();
+    await expect(done).toBeVisible();
+    await season.locator('p button').first().click();
+    await expect(done).toBeVisible();
+    await page
+      .getByRole('button', { name: /onitor(ing)? episode 1$/ })
+      .first()
+      .click();
+    await expect(done).toBeVisible();
+    for (const name of ['Refresh and scan', 'Search monitored', 'Search this season']) {
+      await page.getByRole('button', { name }).first().click();
+      await expect(done).toBeVisible();
+    }
+  }
+  await open('Night of the Living Dead', 'Radarr');
+  await page.getByRole('button', { name: 'Monitor', exact: true }).click();
+  await expect(page.getByText(/ min · ● Monitored/)).toBeVisible();
+  await page.getByRole('button', { name: 'Stop monitoring' }).click();
+  await expect(page.getByText(/ min · ○ Not monitored/)).toBeVisible();
+  for (const name of ['Refresh and scan', 'Search this movie']) {
+    await page.getByRole('button', { name }).click();
+    await expect(done).toBeVisible();
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

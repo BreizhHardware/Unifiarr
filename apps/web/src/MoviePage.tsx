@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { command, update, useActions } from './actions';
 import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
 import type { Image } from './details';
@@ -100,6 +101,17 @@ export function MoviePage({ base, instance, id }: Props) {
   const credits = useApi<Credit[]>(`${base}/credit?movieId=${id}`);
   const others = useApi<AlternativeTitle[]>(`${base}/alttitle?movieId=${id}`);
   const summary = movie.data;
+  const { run, message } = useActions();
+  const movieIds = [Number(id)];
+
+  const monitorMovie = () =>
+    run(async () => {
+      await update<Movie>(`${base}/movie/${id}`, (current) => ({
+        ...current,
+        monitored: !current.monitored,
+      }));
+      await movie.reload();
+    });
 
   return (
     <DetailsPage
@@ -112,7 +124,27 @@ export function MoviePage({ base, instance, id }: Props) {
         summary && monitoring(summary.monitored),
         summary && translate(summary.hasFile ? 'stateComplete' : 'stateMissing'),
       ]}
+      actions={
+        <>
+          <button type="button" onClick={() => void monitorMovie()}>
+            {translate(summary?.monitored ? 'unmonitor' : 'monitor')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void run(() => command(base, 'RefreshMovie', { movieIds }))}
+          >
+            {translate('refreshScan')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void run(() => command(base, 'MoviesSearch', { movieIds }))}
+          >
+            {translate('searchMovie')}
+          </button>
+        </>
+      }
     >
+      {message}
       <Section
         title={translate('columnFiles')}
         columns={[

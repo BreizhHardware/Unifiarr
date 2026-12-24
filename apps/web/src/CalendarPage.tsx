@@ -13,6 +13,7 @@ import {
   type View,
 } from './calendar';
 import styles from './CalendarPage.module.css';
+import { command, useActions } from './actions';
 import { translate, type TranslationKey } from './i18n';
 import { monitoring, type Library } from './library';
 import { PageContent } from './PageContent';
@@ -82,6 +83,34 @@ export function CalendarPage({ instances }: { instances: Health[] }) {
   const visible =
     view === 'month' || view === 'week' ? listed : listed.filter((day) => day.entries.length > 0);
   const period = view === 'month' ? anchor : shown[0]!;
+  const { run, message } = useActions();
+
+  // What is shown, has aired, is monitored and has no file, per instance.
+  function searchMissing() {
+    const missing = listed
+      .flatMap((day) => day.entries)
+      .filter((entry) => Date.parse(entry.date) <= Date.now())
+      .flatMap((entry) =>
+        entry.holders
+          .filter((holder) => !holder.hasFile && holder.monitored)
+          .map((holder) => ({ ...holder, type: entry.type })),
+      );
+    return run(() =>
+      Promise.all(
+        [...Map.groupBy(missing, (holder) => holder.instanceId)].map(([instanceId, list]) => {
+          const ids = [...new Set(list.map((holder) => holder.id))];
+          const base = `instances/${instanceId}/api/v3`;
+          return list[0]!.type === 'series'
+            ? command(base, 'EpisodeSearch', { episodeIds: ids })
+            : command(base, 'MoviesSearch', { movieIds: ids });
+        }),
+      ),
+    );
+  }
+  const rssSync = () =>
+    run(() =>
+      Promise.all(holders.map((instance) => command(`instances/${instance.id}/api/v3`, 'RssSync'))),
+    );
 
   return (
     <PageContent
@@ -97,9 +126,16 @@ export function CalendarPage({ instances }: { instances: Health[] }) {
           <button type="button" onClick={() => setAnchor(move(view, anchor, 1))}>
             {translate('next')} ›
           </button>
+          <button type="button" onClick={() => void searchMissing()}>
+            {translate('searchMissing')}
+          </button>
+          <button type="button" onClick={() => void rssSync()}>
+            {translate('rssSync')}
+          </button>
         </>
       }
     >
+      {message}
       <div className={styles.filters}>
         <label>
           {translate('view')}{' '}

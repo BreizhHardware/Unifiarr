@@ -60,7 +60,7 @@ func TestCalendar(t *testing.T) {
 		t.Fatalf("keys %s", got)
 	}
 	episode := result.Entries[1]
-	if len(episode.Holders) != 2 || episode.Holders[1] != (Holder{"new", 1, true, true}) ||
+	if len(episode.Holders) != 2 || episode.Holders[1] != (Holder{"new", 1, 5, true, true}) ||
 		episode.EpisodeTitle != "Pilot" || episode.Title != "Show" || episode.Release != "air" {
 		t.Error("episode:", episode)
 	}

@@ -43,6 +43,12 @@ test('the calendar merges episodes and releases in every view', async ({ page })
     }
   }
   await view.selectOption('agenda');
+  await view.selectOption('month');
+  for (const name of ['Search missing', 'RSS sync']) {
+    await page.getByRole('button', { name }).click();
+    await expect(page.getByText('✓ Request sent.')).toBeVisible();
+  }
+  await view.selectOption('agenda');
   await expect(page.getByText(/In cinemas|Digital release/).first()).toBeVisible();
   await page.getByRole('combobox', { name: 'Instance' }).selectOption('radarr-4k');
   await expect(page.getByText(/Chapter/)).toHaveCount(0);

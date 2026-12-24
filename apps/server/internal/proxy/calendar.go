@@ -20,7 +20,9 @@ const maxRange = 100 * 24 * time.Hour
 type Holder struct {
 	InstanceID string `json:"instanceId"`
 	// TitleID is the series or the movie on that instance.
-	TitleID   int  `json:"titleId"`
+	TitleID int `json:"titleId"`
+	// ID is the episode or the movie itself.
+	ID        int  `json:"id"`
 	HasFile   bool `json:"hasFile"`
 	Monitored bool `json:"monitored"`
 }
@@ -63,7 +65,9 @@ type event struct {
 
 // entries are what an event puts in the calendar between two instants.
 func (e event) entries(instance config.Instance, start, end time.Time) []Entry {
-	holder := Holder{InstanceID: instance.ID, TitleID: e.ID, HasFile: e.HasFile, Monitored: e.Monitored}
+	holder := Holder{
+		InstanceID: instance.ID, TitleID: e.ID, ID: e.ID, HasFile: e.HasFile, Monitored: e.Monitored,
+	}
 	var result []Entry
 	add := func(date *time.Time, entry Entry) {
 		if date == nil || date.Before(start) || date.After(end) {
