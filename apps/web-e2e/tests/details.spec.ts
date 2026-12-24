@@ -62,6 +62,32 @@ test('a movie shows its files, people and other titles', async ({ page }) => {
   await expect(page.getByText(/ min · .*✗ Missing files/)).toBeVisible();
 });
 
+test('the collections of every Radarr are listed', async ({ page }) => {
+  await page.getByRole('link', { name: 'Collections' }).click();
+  const section = page.getByRole('region', { name: 'Radarr 4K' });
+  await section.getByText(/Demo Collection · 1 of 2/).click();
+  await expect(section.getByText('The Missing Reel (2031) · ✗ Not in the library')).toBeVisible();
+  await expect(section.getByText(/✓ In the library/)).toBeVisible();
+
+  await page.route('**/collection', (route) => route.fulfill({ json: [] }));
+  await page.getByRole('link', { name: 'Library' }).click();
+  await page.getByRole('link', { name: 'Collections' }).click();
+  await expect(page.getByText('No collection.').first()).toBeVisible();
+
+  await page.route('**/collection', (route) =>
+    route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),
+  );
+  // Without reloading, which would lose the coverage counters.
+  await page.getByRole('link', { name: 'Library' }).click();
+  await page.getByRole('link', { name: 'Collections' }).click();
+  await expect(page.getByText('Something went wrong').first()).toBeVisible();
+  await page.route('**/api/unified/health', (route) => route.fulfill({ json: { instances: [] } }));
+  await page.getByRole('link', { name: 'System status' }).click();
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.getByRole('link', { name: 'Collections' }).click();
+  await expect(page.getByText('No instance is configured.')).toBeVisible();
+});
+
 test('a title that cannot be read says so', async ({ page }) => {
   await page.route('**/series/1', (route) =>
     route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),

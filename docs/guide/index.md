@@ -29,3 +29,7 @@ Selecting a movie opens its page on that instance: summary, path, files, extra f
 ## Calendar
 
 Episodes and movie releases (cinema, digital, physical) of every instance, as agenda, day, week, month or forecast. The same episode or release on two instances is shown once, with a line and a link for each. Unmonitored ones are hidden unless asked for. The iCal feed is not available yet.
+
+## Collections
+
+The movie collections of each Radarr, with the movies already in the library and those missing. Changing them comes in a later version.
