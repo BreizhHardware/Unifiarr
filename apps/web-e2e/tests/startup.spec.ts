@@ -60,7 +60,7 @@ test('starts without any instance', async () => {
 
 for (const [problem, content, message] of [
   ['an unknown field', 'instance: []', 'field instance not found'],
-  ['a missing key', instance, 'variable KEY is empty'],
+  ['a missing key', instance, 'the variable named by apiKeyEnv is empty'],
   [
     'several mistakes',
     "instances:\n  - { id: 'A', name: '', type: x, url: 'ftp://a', apiKeyFile: /nowhere }\n",

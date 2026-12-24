@@ -77,15 +77,15 @@ func TestLoadRejects(t *testing.T) {
 		"credentials":   {strings.Replace(valid, "http://a", "http://u:hunter2@a", 1), "must not hold credentials"},
 		"no key":        {strings.Replace(valid, ", apiKeyEnv: KEY", "", 1), "set apiKeyEnv or apiKeyFile"},
 		"two keys":      {strings.Replace(valid, "apiKeyEnv: KEY", "apiKeyEnv: KEY, apiKeyFile: /x", 1), "not both"},
-		"empty key":     {strings.Replace(valid, "apiKeyEnv: KEY", "apiKeyEnv: NONE", 1), "variable NONE is empty"},
-		"missing file":  {strings.Replace(valid, "apiKeyEnv: KEY", "apiKeyFile: /does/not/exist", 1), "no such file"},
+		"empty key":     {strings.Replace(valid, "apiKeyEnv: KEY", "apiKeyEnv: hunter2", 1), "the variable named by apiKeyEnv is empty"},
+		"missing file":  {strings.Replace(valid, "apiKeyEnv: KEY", "apiKeyFile: /does/not/hunter2", 1), "no such file"},
 		"inline key":    {strings.Replace(valid, "apiKeyEnv: KEY", "apiKey: abc", 1), "field apiKey not found"},
 	} {
 		_, err := Load(write(t, tc.content), env(map[string]string{"KEY": "k"}))
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: got %v, want %q", name, err, tc.want)
 		} else if strings.Contains(err.Error(), "hunter2") {
-			t.Errorf("%s: the password leaks: %v", name, err)
+			t.Errorf("%s: a secret leaks: %v", name, err)
 		}
 	}
 }
