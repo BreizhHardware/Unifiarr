@@ -1,0 +1,48 @@
+package server
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/web"
+)
+
+func TestRoutes(t *testing.T) {
+	assets := fstest.MapFS{
+		"index.html":    {Data: []byte("<h1>app</h1>")},
+		"assets/app.js": {Data: []byte("console.log(1)")},
+	}
+	handler := New(assets)
+
+	for _, tc := range []struct {
+		path   string
+		status int
+		body   string
+	}{
+		{"/api/health", http.StatusOK, `{"status":"ok"}`},
+		{"/api/unknown", http.StatusNotFound, "not found"},
+		{"/", http.StatusOK, "<h1>app</h1>"},
+		{"/series/12", http.StatusOK, "<h1>app</h1>"},
+		{"/assets", http.StatusOK, "<h1>app</h1>"},
+		{"/assets/app.js", http.StatusOK, "console.log(1)"},
+	} {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tc.path, nil))
+
+		if rec.Code != tc.status || !strings.Contains(rec.Body.String(), tc.body) {
+			t.Errorf("GET %s = %d %q, want %d containing %q", tc.path, rec.Code, rec.Body, tc.status, tc.body)
+		}
+		if rec.Header().Get("Content-Security-Policy") == "" {
+			t.Errorf("GET %s: missing security headers", tc.path)
+		}
+	}
+}
+
+func TestEmbeddedAssets(t *testing.T) {
+	if web.FS() == nil {
+		t.Fatal("no embedded filesystem")
+	}
+}

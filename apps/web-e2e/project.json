@@ -1,0 +1,22 @@
+{
+  "name": "web-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "implicitDependencies": ["web", "server"],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["server:build-e2e"],
+      "options": { "command": "node run.mjs", "cwd": "apps/web-e2e" }
+    },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "vp lint apps/web-e2e" } },
+    "format-check": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vp fmt --check apps/web-e2e" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "tsc -p apps/web-e2e/tsconfig.json" }
+    }
+  }
+}

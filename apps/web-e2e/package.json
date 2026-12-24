@@ -1,0 +1,11 @@
+{
+  "name": "@unifiarr/web-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "nyc": "^18.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "origin/develop",
+  "analytics": false,
+  "neverConnectToCloud": true,
+  "plugins": ["@nx-go/nx-go"],
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "sharedGlobals": [
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/pnpm-lock.yaml",
+      "{workspaceRoot}/tsconfig.base.json",
+      "{workspaceRoot}/vite.config.ts"
+    ]
+  },
+  "targetDefaults": {
+    "build": { "cache": true, "dependsOn": ["^build"], "inputs": ["default", "^default"] },
+    "test": { "cache": true },
+    "lint": { "cache": true },
+    "typecheck": { "cache": true },
+    "format-check": { "cache": true }
+  }
+}
