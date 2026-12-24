@@ -14,3 +14,4 @@ apps/server/internal/web/dist/*
 !apps/server/internal/web/dist/.keep
 test-results/
 playwright-report/
+docs/.vitepress/cache/

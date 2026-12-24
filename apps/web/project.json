@@ -36,6 +36,10 @@
       "executor": "nx:run-commands",
       "options": { "command": "vp fmt --check apps/web" }
     },
+    "check-i18n": {
+      "executor": "nx:run-commands",
+      "options": { "command": "node tools/check-i18n.mjs" }
+    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": { "command": "tsc -p apps/web/tsconfig.json" }

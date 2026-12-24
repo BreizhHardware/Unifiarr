@@ -32,7 +32,7 @@ jobs:
           install-only: true
           skip-cache: true
       - run: pnpm --filter @unifiarr/web-e2e exec playwright install --with-deps chromium
-      - run: pnpm exec nx run-many -t format-check lint typecheck build --skip-nx-cache
+      - run: pnpm exec nx run-many -t format-check lint typecheck check-i18n build --skip-nx-cache
       - run: pnpm exec nx run coverage:gate --skip-nx-cache
 
   publish:
