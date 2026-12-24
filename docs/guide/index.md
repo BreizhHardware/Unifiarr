@@ -21,3 +21,7 @@ Search by title; sort by title, year, date added or size; filter by type, instan
 ## Series
 
 Selecting a series opens its page on that instance: summary, path, and its seasons, latest first, with the air date, monitoring and file of every episode.
+
+## Movies
+
+Selecting a movie opens its page on that instance: summary, path, files, extra files, cast, crew and alternative titles.

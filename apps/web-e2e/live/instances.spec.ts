@@ -97,6 +97,18 @@ test('the pages of a series open with both Sonarr APIs', async () => {
   }
 });
 
+test('the pages of a movie open on both Radarr', async () => {
+  for (const name of ['Radarr', 'Radarr 4K']) {
+    await page.goto('/library');
+    const film = page.getByRole('listitem', { name: 'Night of the Living Dead' });
+    await film.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Night of the Living Dead' })).toBeVisible();
+    await expect(page.getByText(/ min · .*✗ Missing files/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cast' })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

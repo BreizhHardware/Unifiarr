@@ -92,7 +92,7 @@ func New() *Upstream {
 	movies := func(names ...string) *server {
 		return &server{
 			kind: config.Radarr, version: "7.0.0-demo",
-			collections: map[string][]item{"movie": titles(names...), "tag": tags()},
+			collections: films(titles(names...), tags()),
 		}
 	}
 	series := titles("The Lighthouse Ledger", "Orbit of Sparrows", "Copper Valley", "Night Shift at Pier Nine")
@@ -246,6 +246,33 @@ func episodes(series []item, now time.Time) (list, files []item) {
 		}
 	}
 	return list, files
+}
+
+// films adds to the movies what their pages list.
+func films(movies, tags []item) map[string][]item {
+	collections := map[string][]item{
+		"movie": movies, "tag": tags, "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
+	}
+	add := func(name string, id int, value item) {
+		value["id"], value["movieId"] = id, movies[id/100-1]["id"]
+		collections[name] = append(collections[name], value)
+	}
+	for index, movie := range movies {
+		movie["studio"], movie["runtime"] = "Demo Studio", 100+index
+		id := (index + 1) * 100
+		add("credit", id, item{"personName": "Ada Fictional", "type": "cast", "character": "The Keeper"})
+		add("credit", id+1, item{"personName": "Sam Invented", "type": "crew", "job": "Director"})
+		add("alttitle", id, item{"title": fmt.Sprintf("%s (working title)", movie["title"])})
+		if movie["hasFile"] == true {
+			add("moviefile", id, item{
+				"relativePath": fmt.Sprintf("%s.mkv", movie["title"]), "size": 2_000_000_000,
+				"quality":   item{"quality": item{"name": "Bluray-1080p"}},
+				"languages": []item{{"name": "English"}}, "releaseGroup": "DEMO", "edition": "",
+			})
+			add("extrafile", id, item{"relativePath": fmt.Sprintf("%s.en.srt", movie["title"]), "type": "subtitle"})
+		}
+	}
+	return collections
 }
 
 func answer(w http.ResponseWriter, status int, value any) {
