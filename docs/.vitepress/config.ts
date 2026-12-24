@@ -15,6 +15,7 @@ export default defineConfig({
       { text: 'Architecture', link: '/architecture' },
       { text: 'BFF API', link: '/api' },
       { text: 'Development', link: '/development' },
+      { text: 'GitHub settings', link: '/github-settings' },
     ],
     search: { provider: 'local' },
   },
