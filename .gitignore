@@ -15,3 +15,6 @@ apps/server/internal/web/dist/*
 test-results/
 playwright-report/
 docs/.vitepress/cache/
+/data/
+apps/server/data/
+/config.yaml

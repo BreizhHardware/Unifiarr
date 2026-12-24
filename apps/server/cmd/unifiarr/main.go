@@ -2,8 +2,10 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -12,13 +14,15 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/server"
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/store"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/web"
 )
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := start(ctx, os.Getenv("UNIFIARR_ADDR"))
+	err := start(ctx, os.Getenv)
 	stop()
 	if err != nil {
 		slog.Error("server failed", "error", err)
@@ -26,12 +30,35 @@ func main() {
 	}
 }
 
-// start listens on addr (":8080" when empty) and serves until the context is cancelled.
-func start(ctx context.Context, addr string) error {
-	if addr == "" {
-		addr = ":8080"
+// start loads the configuration and the database, then serves until the context is cancelled.
+func start(ctx context.Context, getenv func(string) string) error {
+	var level slog.Level
+	if value := getenv("UNIFIARR_LOG_LEVEL"); value != "" {
+		if err := level.UnmarshalText([]byte(value)); err != nil {
+			return fmt.Errorf("UNIFIARR_LOG_LEVEL: %w", err)
+		}
 	}
-	listener, err := net.Listen("tcp", addr)
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: level})))
+
+	cfg, err := config.Load(getenv("UNIFIARR_CONFIG"), getenv)
+	if err != nil {
+		return err
+	}
+	if len(cfg.Instances) == 0 {
+		slog.Warn("no instance is configured")
+	}
+	for _, instance := range cfg.Instances {
+		slog.Info("instance configured", "id", instance.ID, "type", instance.Type, "url", instance.URL.String())
+	}
+
+	// A stop request must not interrupt a schema migration halfway.
+	db, err := store.Open(context.WithoutCancel(ctx), cmp.Or(getenv("UNIFIARR_DATA_DIR"), "data"))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = db.Close() }()
+
+	listener, err := net.Listen("tcp", cmp.Or(getenv("UNIFIARR_ADDR"), ":8080"))
 	if err != nil {
 		return err
 	}

@@ -11,7 +11,13 @@ export default defineConfig({
   webServer: {
     command: '../server/dist/unifiarr-e2e',
     url: `http://127.0.0.1:${port}/api/health`,
-    env: { UNIFIARR_ADDR: `127.0.0.1:${port}`, GOCOVERDIR: 'coverage/go' },
+    env: {
+      UNIFIARR_ADDR: `127.0.0.1:${port}`,
+      UNIFIARR_CONFIG: 'config.e2e.yaml',
+      UNIFIARR_DATA_DIR: 'coverage/data',
+      E2E_API_KEY: 'not-a-real-key',
+      GOCOVERDIR: 'coverage/go',
+    },
     // A clean stop is required for Go to flush its coverage data.
     gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
     reuseExistingServer: false,

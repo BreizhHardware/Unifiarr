@@ -4,6 +4,8 @@ import (
 	"context"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -43,11 +45,31 @@ func TestRunReportsServeErrors(t *testing.T) {
 func TestStart(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-
-	if err := start(ctx, "127.0.0.1:0"); err != nil {
-		t.Fatalf("start: %v", err)
+	dir := t.TempDir()
+	instances := filepath.Join(dir, "config.yaml")
+	content := "instances:\n  - {id: a, name: A, type: sonarr, url: 'http://a', apiKeyEnv: KEY}\n"
+	if err := os.WriteFile(instances, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if err := start(ctx, "not an address"); err == nil {
-		t.Fatal("expected an error on an invalid address")
+
+	for name, tc := range map[string]struct {
+		env map[string]string
+		ok  bool
+	}{
+		"no instance":  {nil, true},
+		"one instance": {map[string]string{"UNIFIARR_CONFIG": instances, "KEY": "k", "UNIFIARR_LOG_LEVEL": "debug"}, true},
+		"bad level":    {map[string]string{"UNIFIARR_LOG_LEVEL": "loud"}, false},
+		"bad config":   {map[string]string{"UNIFIARR_CONFIG": instances}, false},
+		"bad data dir": {map[string]string{"UNIFIARR_DATA_DIR": instances}, false},
+		"bad address":  {map[string]string{"UNIFIARR_ADDR": "not an address"}, false},
+	} {
+		values := map[string]string{"UNIFIARR_ADDR": "127.0.0.1:0", "UNIFIARR_DATA_DIR": filepath.Join(dir, "data")}
+		for key, value := range tc.env {
+			values[key] = value
+		}
+		err := start(ctx, func(key string) string { return values[key] })
+		if (err == nil) != tc.ok {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 }

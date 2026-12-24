@@ -7,3 +7,5 @@
 .env
 .env.*
 PROJECT.md
+data
+config.yaml
