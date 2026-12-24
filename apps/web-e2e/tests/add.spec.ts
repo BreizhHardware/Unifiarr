@@ -1,0 +1,92 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { resolve } from 'node:path';
+
+import { expect, test } from './fixtures';
+
+const url = 'http://127.0.0.1:8774';
+
+let server: ChildProcess;
+
+test.beforeAll(async () => {
+  server = spawn(resolve('../server/dist/unifiarr-e2e'), {
+    env: {
+      UNIFIARR_ADDR: '127.0.0.1:8774',
+      UNIFIARR_DEMO: 'true',
+      GOCOVERDIR: resolve('coverage/go'),
+    },
+  });
+  await new Promise<void>((done) => {
+    server.stderr!.on('data', (chunk: Buffer) => {
+      if (chunk.toString().includes('"listening"')) done();
+    });
+  });
+});
+
+test.afterAll(async () => {
+  const stopped = new Promise((done) => server.on('close', done));
+  server.kill('SIGTERM');
+  await stopped;
+});
+
+async function signIn(page: import('@playwright/test').Page) {
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+test('one search adds series and movies to the chosen instance', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Add', exact: true }).click();
+  // The library has a search box too: this one is named.
+  const search = page.getByRole('searchbox', { name: 'Search for a series or a movie' });
+
+  await search.fill('harbour of');
+  await search.press('Enter');
+  const series = page.getByRole('listitem', { name: 'Harbour of Echoes' });
+  await series.getByRole('button', { name: /^\+ / }).click();
+  await series.getByRole('button', { name: /^Add to / }).click();
+  await expect(page.getByRole('heading', { name: 'Harbour of Echoes' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Add', exact: true }).click();
+  await search.fill('semaphore');
+  await search.press('Enter');
+  const movie = page.getByRole('listitem', { name: 'The Last Semaphore' });
+  await movie.getByRole('button', { name: /4K/ }).click();
+  await movie.getByRole('button', { name: /^Add to / }).click();
+  await expect(page.getByRole('heading', { name: 'The Last Semaphore' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Add', exact: true }).click();
+  await search.fill('semaphore');
+  await search.press('Enter');
+  await expect(movie.getByRole('link', { name: /✓ In/ })).toBeVisible();
+});
+
+test('root folders are listed, added and removed', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const section = page.locator('section').first();
+  await section.getByRole('button', { name: 'Browse' }).click();
+  await section.getByRole('button', { name: 'demo', exact: true }).click();
+  await section.getByRole('button', { name: 'new', exact: true }).click();
+  await section.getByRole('button', { name: 'Parent folder' }).click();
+  await section.getByRole('button', { name: 'new', exact: true }).click();
+  await section.getByRole('textbox', { name: 'Folder path' }).fill('/demo/typed');
+  await section.getByRole('textbox', { name: 'Folder path' }).fill('/demo/new/');
+  await section.getByRole('button', { name: 'Add root folder' }).click();
+  const added = section.getByRole('button', { name: 'Remove the folder /demo/new/' });
+  await expect(added).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
+  await added.click();
+  await expect(added).toHaveCount(0);
+});
+
+test('the search names the instances that do not answer', async ({ page }) => {
+  await signIn(page);
+  await page.route('**/api/unified/search*', (route) =>
+    route.fulfill({ json: { results: [], unavailable: [{ instanceId: 'radarr' }] } }),
+  );
+  await page.getByRole('link', { name: 'Add', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Search for a series or a movie' });
+  await search.fill('anything');
+  await search.press('Enter');
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
+});

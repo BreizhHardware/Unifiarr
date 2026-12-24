@@ -54,6 +54,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	mux.HandleFunc("GET /api/unified/health", a.health)
 	mux.HandleFunc("GET /api/unified/library", a.library)
 	mux.HandleFunc("GET /api/unified/calendar", a.calendar)
+	mux.HandleFunc("GET /api/unified/search", a.search)
 	mux.HandleFunc("GET /api/events", a.events(signedIn))
 	a.handler = mux
 	return a
@@ -92,7 +93,9 @@ func allowedPath(value string) bool {
 		return false
 	}
 	lower := strings.ToLower(value)
-	return strings.HasPrefix(lower, "api/") || strings.HasPrefix(lower, "mediacover/")
+	return strings.HasPrefix(lower, "api/") || strings.HasPrefix(lower, "mediacover/") ||
+		// The artwork of titles that are not in the library yet.
+		strings.HasPrefix(lower, "mediacoverproxy/")
 }
 
 func (a *API) relay(w http.ResponseWriter, r *http.Request) {

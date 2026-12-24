@@ -107,6 +107,9 @@ func New() *Upstream {
 				"episodefile": files,
 				"command":     {},
 				"tag":         tags(),
+
+				"qualityprofile": profiles(),
+				"rootfolder":     rootFolders("/demo/tv"),
 			},
 		},
 		"radarr.demo.invalid":    movies("Paper Comet", "The Quiet Cartographer", "Seven Winters of Salt"),
@@ -142,7 +145,7 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	if strings.HasPrefix(r.URL.Path, "/MediaCover/") {
+	if strings.HasPrefix(r.URL.Path, "/MediaCover/") || strings.HasPrefix(r.URL.Path, "/MediaCoverProxy/") {
 		poster(w, r.URL.Host+r.URL.Path)
 		return
 	}
@@ -160,6 +163,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	case route == "system/status":
 		answer(w, http.StatusOK, item{"version": app.version})
+	case route == "series/lookup", route == "movie/lookup":
+		answer(w, http.StatusOK, app.lookup(r.URL.Query().Get("term")))
+	case route == "filesystem":
+		answer(w, http.StatusOK, folders(r.URL.Query().Get("path")))
 	case route == "calendar":
 		answer(w, http.StatusOK, app.calendar(r.URL.Query()))
 	case route == "episode/monitor" && r.Method == http.MethodPut:
@@ -306,7 +313,8 @@ func episodes(series []item, now time.Time) (list, files []item) {
 // films adds to the movies what their pages list.
 func films(movies, tags []item) map[string][]item {
 	collections := map[string][]item{
-		"movie": movies, "tag": tags, "command": {}, "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
+		"movie": movies, "tag": tags, "command": {},
+		"qualityprofile": profiles(), "rootfolder": rootFolders("/demo/movies"), "moviefile": {}, "extrafile": {}, "credit": {}, "alttitle": {},
 		"collection": {{
 			"id": 1, "title": "Demo Collection", "monitored": true, "overview": "Fictional films that belong together.",
 			"movies": []item{

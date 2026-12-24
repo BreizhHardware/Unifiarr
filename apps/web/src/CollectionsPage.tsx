@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import styles from './DetailsPage.module.css';
 import { translate } from './i18n';
 import { monitoring } from './library';
@@ -48,6 +50,17 @@ function Collections({ instance }: { instance: Health }) {
                   <li key={movie.tmdbId}>
                     {movie.title} ({movie.year}) ·{' '}
                     {translate(movie.isExisting ? 'inLibrary' : 'notInLibrary')}
+                    {!movie.isExisting && (
+                      <>
+                        {' · '}
+                        <Link
+                          to={`/add?term=tmdb%3A${movie.tmdbId}`}
+                          aria-label={translate('addMovie', { title: movie.title })}
+                        >
+                          {translate('navAdd')}
+                        </Link>
+                      </>
+                    )}
                   </li>
                 ))}
             </ul>

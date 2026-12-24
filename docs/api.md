@@ -38,3 +38,7 @@ The other pages of an instance, such as `initialize.json` or backup downloads, a
 ## Real-time messages
 
 Messages are those of the instance, plus `unifiarr/connection` with `{connected}` when the live connection to an instance opens or closes. A browser that cannot keep up is disconnected and should reconnect and reload.
+
+## Search
+
+`GET /api/unified/search?term=` looks titles up through every Sonarr and Radarr and answers `{results, unavailable}`. A result is a library title with `externalId` (TVDB or TMDB); `copies` lists the instances that already hold it.

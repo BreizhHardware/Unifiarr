@@ -37,3 +37,9 @@ The movie collections of each Radarr, with the movies already in the library and
 ## Monitoring and searches
 
 From the page of a title, change its monitoring (or that of a season or episode), refresh and scan it, or search for it. The calendar searches what is missing in the period shown, and the library and calendar can synchronise the RSS feeds. Each action goes to the instance concerned.
+
+## Adding titles
+
+**Add** searches series and movies through every instance at once. On a result, choose the instance, then the quality profile, root folder and what to monitor. A movie missing from a collection links to this search.
+
+Root folders are listed, added and removed under **Settings**. Removing one deletes nothing from the disk.

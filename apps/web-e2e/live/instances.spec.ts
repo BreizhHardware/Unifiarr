@@ -173,6 +173,26 @@ test('monitoring and searches work from the pages', async () => {
   }
 });
 
+test('a title is found and added from the single search', async () => {
+  for (const [term, title, instance, route] of [
+    ['bonanza', 'Bonanza', 'Sonarr v5', 'series'],
+    ['bonanza', 'Bonanza', 'Sonarr v4', 'series'],
+    ['nosferatu 1922', 'Nosferatu', 'Radarr', 'movie'],
+  ] as const) {
+    await page.goto(`/add?term=${encodeURIComponent(term)}`);
+    const result = page.getByRole('listitem', { name: title, exact: true }).first();
+    const add = result.getByRole('button', { name: `+ ${instance}`, exact: true });
+    const present = result.getByRole('link', { name: `✓ In ${instance}`, exact: true });
+    // A second run finds it already there.
+    await expect(add.or(present)).toBeVisible();
+    if (await present.isVisible()) continue;
+    await add.click();
+    await result.getByRole('button', { name: `Add to ${instance}` }).click();
+    await expect(page).toHaveURL(new RegExp(`/${route}/[^/]+/\\d+$`));
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);
