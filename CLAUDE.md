@@ -13,6 +13,7 @@ Unifiarr: one web interface for Sonarr, Radarr and Prowlarr. React + Vite+ front
 
 - Everything in English. Conventional Commits. Branch from `develop`, open pull requests against it.
 - The upstream applications are the source of truth: reimplement no business logic and never guess an endpoint. Check the upstream OpenAPI files and frontends.
+- Support both Sonarr v4 (`/api/v3`) and Sonarr v5 (`/api/v5`), chosen per instance. The interface takes its style from Sonarr v5.
 - API keys and passwords never reach the browser, including through relayed responses.
 - An aggregated identifier is always `(instanceId, id)`.
 - Confirm before any deletion; "delete files" is unchecked by default.
