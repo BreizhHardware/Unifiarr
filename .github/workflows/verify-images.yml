@@ -1,0 +1,43 @@
+name: Verify published images
+
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Every tag has a release and an attestation
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Verify and report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          ./tools/verify-images.sh > report.md || status=$?
+          [ "$status" -eq 0 ] && exit 0
+          [ "$status" -ne 1 ] && exit "$status"
+          title='Published image verification failed'
+          issue=$(gh issue list --search "$title in:title" --state open --json number -q '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file report.md
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi
+          exit 1

@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NX_DAEMON: 'false'
+  IMAGE: ghcr.io/breizhhardware/unifiarr
+
+jobs:
+  test:
+    name: Test before release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+        with:
+          cache: 'false'
+      - uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.16.0
+          install-only: true
+          skip-cache: true
+      - run: pnpm --filter @unifiarr/web-e2e exec playwright install --with-deps chromium
+      - run: pnpm exec nx run-many -t format-check lint typecheck build --skip-nx-cache
+      - run: pnpm exec nx run coverage:gate --skip-nx-cache
+
+  publish:
+    name: Publish (needs approval)
+    needs: test
+    runs-on: ubuntu-24.04
+    # Restricted to main, with the maintainer as required reviewer.
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+        with:
+          cache: 'false'
+      - name: Generate the source SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Create the tag and GitHub release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pnpm exec semantic-release
+          git fetch --tags --quiet "https://github.com/$GITHUB_REPOSITORY"
+          echo "version=$(git tag --points-at HEAD --list 'v*' | head -n 1)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v4.4.0
+        if: steps.release.outputs.version != ''
+      - uses: docker/setup-buildx-action@v4.4.1
+        if: steps.release.outputs.version != ''
+        with:
+          cache-binary: false
+      - uses: docker/login-action@v4.8.0
+        if: steps.release.outputs.version != ''
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build and push the image
+        id: image
+        if: steps.release.outputs.version != ''
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          no-cache: true
+          provenance: mode=max
+          sbom: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.release.outputs.version }}
+            ${{ env.IMAGE }}:latest
+      - uses: sigstore/cosign-installer@v4.1.4
+        if: steps.release.outputs.version != ''
+      - name: Sign the image (keyless)
+        if: steps.release.outputs.version != ''
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: cosign sign --yes "$IMAGE@$DIGEST"
+      - name: Attest the build provenance
+        if: steps.release.outputs.version != ''
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true

@@ -13,8 +13,10 @@
     "@nx-go/nx-go": "^24.0.0",
     "@nx/devkit": "^24.1.1",
     "@types/node": "^24.19.5",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "lefthook": "^2.3.3",
     "nx": "^24.1.1",
+    "semantic-release": "^25.0.9",
     "typescript": "^6.0.3",
     "vite-plus": "^1.11.1"
   },
