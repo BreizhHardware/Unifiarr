@@ -73,6 +73,9 @@ func TestLibrary(t *testing.T) {
 		t.Error("movie:", film)
 	}
 	copied := show.Copies[0]
+	if copied.APIVersion != "v5" || film.Copies[0].APIVersion != "v3" {
+		t.Error("versions:", copied.APIVersion, film.Copies[0].APIVersion)
+	}
 	if show.Type != "series" || copied.FileCount != 3 || copied.ExpectedCount != 8 || copied.SizeOnDisk != 5 ||
 		!copied.Monitored || len(copied.Tags) != 1 {
 		t.Error("series:", show)

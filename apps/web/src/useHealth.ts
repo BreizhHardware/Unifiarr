@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { ApiError, request } from './api';
+import { reconnected, useEvents } from './events';
 
 export interface Health {
   id: string;
@@ -13,8 +14,6 @@ export interface Health {
   realtime: boolean;
   issues: { source: string; type: string; message: string }[];
 }
-
-const retryDelay = 5000;
 
 // The health of the instances, refreshed when the server reports a change.
 export function useHealth(onSignedOut: () => void) {
@@ -33,33 +32,11 @@ export function useHealth(onSignedOut: () => void) {
   }, [onSignedOut]);
 
   useEffect(() => {
-    let socket: WebSocket;
-    let timer: number | undefined;
-    let stopped = false;
-    const connect = () => {
-      const { protocol, host } = window.location;
-      socket = new WebSocket(`${protocol.replace('http', 'ws')}//${host}/api/events`);
-      socket.onmessage = (event: MessageEvent<string>) => {
-        const { name } = JSON.parse(event.data) as { name: string };
-        if (name === 'unifiarr/connection' || name === 'health') void refresh();
-      };
-      socket.onclose = () => {
-        if (stopped) return;
-        timer = window.setTimeout(() => {
-          // Messages may have been missed, or the session closed.
-          void refresh();
-          connect();
-        }, retryDelay);
-      };
-    };
     void refresh();
-    connect();
-    return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-      socket.close();
-    };
   }, [refresh]);
+  useEvents((name) => {
+    if (name === 'unifiarr/connection' || name === 'health' || name === reconnected) void refresh();
+  });
 
   return { instances, failed, refresh };
 }

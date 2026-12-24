@@ -5,6 +5,7 @@ import { App } from './App';
 import { setLanguage, translate } from './i18n';
 import en from './i18n/en.json';
 import fr from './i18n/fr.json';
+import { answer, FakeSocket, serve, stubBrowser, type Routes } from './test/fakes';
 
 const signedOut = { setupRequired: false, user: null };
 const signedIn = { setupRequired: false, user: { name: 'admin', method: 'local' } };
@@ -27,26 +28,7 @@ const instances = [
   { ...warned, id: 'denied', name: 'Denied', reachable: false, error: 'unauthorized' },
 ];
 
-// The browser features jsdom lacks.
-class FakeSocket {
-  static last: FakeSocket;
-  onmessage?: (event: { data: string }) => void;
-  onclose?: () => void;
-  constructor(readonly url: string) {
-    FakeSocket.last = this;
-  }
-  close() {
-    this.onclose?.();
-  }
-}
-
-beforeEach(() => {
-  vi.stubGlobal('WebSocket', FakeSocket);
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  window.history.replaceState(null, '', '/');
-});
+beforeEach(() => stubBrowser('/system/status'));
 
 afterEach(() => {
   cleanup();
@@ -54,21 +36,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   window.localStorage.clear();
 });
-
-function answer(body: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(body === undefined ? null : JSON.stringify(body), { status }),
-  );
-}
-
-type Routes = Record<string, () => Promise<Response>>;
-
-// Answers by path; a route can be changed during a test.
-function serve(routes: Routes) {
-  const fetch = vi.fn((path: string, _init?: RequestInit) => routes[path.slice('/api/'.length)]!());
-  vi.stubGlobal('fetch', fetch);
-  return fetch;
-}
 
 const app = (health: unknown[] = instances): Routes => ({
   'auth/session': () => answer(signedIn),
@@ -182,8 +149,8 @@ describe('layout', () => {
 
     const before = calls();
     fireEvent.click(screen.getByRole('button', { name: /Refresh/ }));
-    act(() => FakeSocket.last.onmessage!({ data: '{"name":"queue"}' }));
-    act(() => FakeSocket.last.onmessage!({ data: '{"name":"health"}' }));
+    act(() => FakeSocket.send('queue'));
+    act(() => FakeSocket.send('health'));
     expect(calls()).toBe(before + 2);
 
     vi.useFakeTimers();
@@ -222,7 +189,7 @@ describe('layout', () => {
     const menu = await screen.findByRole('button', { name: 'Menu' });
     fireEvent.click(menu);
     expect(menu.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(screen.getByRole('link', { name: 'Library' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Calendar' }));
     expect(menu.getAttribute('aria-expanded')).toBe('false');
     expect(screen.getByText('This section arrives in a later version.')).toBeTruthy();
 

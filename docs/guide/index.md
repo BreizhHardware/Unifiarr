@@ -11,3 +11,9 @@ The other sections of the sidebar arrive in later versions.
 ## Appearance and language
 
 The theme follows your system, or can be set to light or dark in the header. The interface uses your browser language when a translation exists, and English otherwise. Translations are made on Crowdin.
+
+## Library
+
+The home page lists the series and movies of every Sonarr and Radarr instance. A title held by several instances appears once, with one line per instance giving its state.
+
+Search by title; sort by title, year, date added or size; filter by type, instance or state. Choose posters, overview or table. The view and filters are remembered in the browser. Sorted by title, the letters above the list jump to their first title.
