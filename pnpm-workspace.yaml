@@ -10,6 +10,7 @@ minimumReleaseAgeStrict: true
 # Install scripts stay disabled unless listed as true.
 allowBuilds:
   nx: false
+  lefthook: false
 
 overrides:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
