@@ -77,8 +77,8 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | R    | Search and add a movie                                          | GET /movie/lookup, POST /movie                                                                                 |
 | [x]  | SR   | Import an existing library (scan folder, match, import)         | GET /rootFolder/{id}, GET /series/lookup + POST /series/import (S), GET /movie/lookup + POST /movie/import (R) |
 | [x]  | SR   | Root folders: list, add, remove; folder browser                 | GET, POST /rootFolder, DELETE /rootFolder/{id}, GET /filesystem                                                |
-| [ ]  | R    | Discover movies: recommendations, trending, popular, list items | GET /importlist/movie                                                                                          |
-| [ ]  | R    | Discover: add selected, exclude selected, refresh lists         | POST /importlist/movie, POST /exclusions/bulk, POST /command `ImportListSync`                                  |
+| [x]  | R    | Discover movies: recommendations, trending, popular, list items | GET /importlist/movie                                                                                          |
+| [x]  | R    | Discover: add selected, exclude selected, refresh lists         | POST /importlist/movie, POST /exclusions/bulk, POST /command `ImportListSync`                                  |
 
 ## Collections (`/collections`)
 

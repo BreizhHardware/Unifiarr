@@ -179,5 +179,18 @@
   "noMatch": "No match found.",
   "matchFor": "Match for {name}",
   "nothingToImport": "Every folder is already in the library.",
-  "showMore": "Show more"
+  "showMore": "Show more",
+  "navDiscover": "Discover",
+  "all": "All",
+  "source": "Source",
+  "sourceRecommendation": "Recommended",
+  "sourceTrending": "Trending",
+  "sourcePopular": "Popular",
+  "sourceList": "From lists",
+  "showExcluded": "Show excluded",
+  "refreshLists": "Refresh lists",
+  "addSelected": "Add selected ({count})",
+  "excludeSelected": "Exclude selected",
+  "excluded": "Excluded",
+  "confirmExclude": "Exclude {count} movie(s)? Import lists will not add them any more."
 }

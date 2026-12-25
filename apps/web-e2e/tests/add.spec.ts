@@ -119,3 +119,42 @@ test('many folders are shown a page at a time', async ({ page }) => {
   await page.getByRole('button', { name: 'Show more' }).click();
   await expect(page.getByRole('checkbox', { name: 'Folder 20' })).toBeVisible();
 });
+
+test('suggested movies are added or excluded', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Discover' }).click();
+  const first = page.getByRole('listitem', { name: 'Tidewater Road' });
+  await first.getByRole('checkbox').check();
+  await first.getByRole('checkbox').uncheck();
+  await first.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Add selected (1)' }).click();
+  await expect(first).toHaveCount(0);
+
+  const second = page.getByRole('listitem', { name: 'A Lantern for June' });
+  await second.getByRole('checkbox').check();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Exclude selected' }).click();
+  await expect(second).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Show excluded' }).check();
+  await expect(second.getByText('✗ Excluded')).toBeVisible();
+  for (const source of ['recommendation', 'trending', 'list', 'popular']) {
+    await page.getByRole('combobox', { name: 'Source' }).selectOption(source);
+  }
+  await page.getByRole('button', { name: 'Refresh lists' }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+
+  const instances = page.getByRole('combobox', { name: 'Instance' });
+  await instances.selectOption({ index: 1 });
+
+  const many = Array.from({ length: 31 }, (_, index) => ({
+    title: `Movie ${index}`,
+    tmdbId: index + 1,
+    year: 2000,
+    remotePoster: 'https://image.tmdb.org/t/p/original/none.jpg',
+  }));
+  await page.route('https://image.tmdb.org/**', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/importlist/movie?*', (route) => route.fulfill({ json: many }));
+  await instances.selectOption({ index: 0 });
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(page.getByRole('listitem', { name: 'Movie 30' })).toBeVisible();
+});

@@ -33,6 +33,9 @@ type item = map[string]any
 
 // server is one fake application.
 type server struct {
+	// TMDB identifiers that lists must not add.
+	excluded []int
+
 	kind    config.Type
 	version string
 	health  []item
@@ -167,6 +170,12 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, app.lookup(r.URL.Query().Get("term")))
 	case (route == "series/import" || route == "movie/import") && r.Method == http.MethodPost:
 		app.importFolders(w, r, strings.TrimSuffix(route, "/import"))
+	case route == "importlist/movie" && r.Method == http.MethodGet:
+		answer(w, http.StatusOK, app.suggestions())
+	case route == "importlist/movie":
+		app.importFolders(w, r, "movie")
+	case route == "exclusions/bulk" && r.Method == http.MethodPost:
+		app.exclude(w, r)
 	case route == "filesystem":
 		answer(w, http.StatusOK, folders(r.URL.Query().Get("path")))
 	case route == "calendar":
