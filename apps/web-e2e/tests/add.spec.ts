@@ -237,6 +237,45 @@ test('a series, a movie and collections are edited', async ({ page }) => {
   await expect(section.getByText('✓ Request sent.').first()).toBeVisible();
 });
 
+test('releases are searched by hand and downloaded', async ({ page }) => {
+  await signIn(page);
+  for (const [title, button] of [
+    ['Copper Valley', 'Interactive search of season 2'],
+    ['Copper Valley', /^Interactive search of episode/],
+    ['Seven Winters of Salt', 'Interactive search'],
+  ] as const) {
+    await page.getByRole('link', { name: 'Library', exact: true }).click();
+    await page.getByRole('listitem', { name: title }).click({ position: { x: 20, y: 20 } });
+    await page.getByRole('button', { name: button, exact: true }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Download Demo.Release.1080p.WEB-DL' }).click();
+    await expect(dialog.getByText('✓ Request sent.')).toBeVisible();
+    // Only a release that cannot be mapped asks to confirm.
+    page.once('dialog', (question) => question.dismiss());
+    await dialog.getByRole('button', { name: 'Download Unrecognised.Release' }).click();
+    page.once('dialog', (question) => question.accept());
+    await dialog.getByRole('button', { name: 'Download Unrecognised.Release' }).click();
+    await expect(dialog.getByText('✓ Request sent.')).toHaveCount(2);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+
+  // The demonstration has no Sonarr v5: answer as one would.
+  const v5 = {
+    release: { guid: 'v5', indexerId: 1, title: 'Nested', size: 1, age: 1, protocol: 'usenet' },
+    decision: { rejections: [{ message: 'Unknown series' }] },
+  };
+  await page.route('**/release?*', (route) => route.fulfill({ json: [v5] }));
+  const search = page.getByRole('button', { name: 'Interactive search', exact: true });
+  await search.click();
+  await expect(page.getByRole('dialog').getByText('⚠ Unknown series')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+
+  await page.route('**/release?*', (route) => route.fulfill({ json: [] }));
+  await search.click();
+  await expect(page.getByRole('dialog').getByText('No release was found.')).toBeVisible();
+});
+
 test('files, then a series and a movie are deleted', async ({ page }) => {
   await signIn(page);
   for (const [title, button] of [

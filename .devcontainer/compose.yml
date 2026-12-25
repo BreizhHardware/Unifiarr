@@ -16,7 +16,10 @@ services:
       - -c
       - >-
         mkdir -p "/sonarr/The Andy Griffith Show" "/sonarr-v5/The Andy Griffith Show"
-        "/radarr/Sherlock Jr. (1924)" &&
+        "/radarr/Sherlock Jr. (1924)"
+        /sonarr/blackhole/nzb /sonarr/blackhole/watch
+        /sonarr-v5/blackhole/nzb /sonarr-v5/blackhole/watch
+        /radarr/blackhole/nzb /radarr/blackhole/watch &&
         chown -R 1000:1000 /sonarr /sonarr-v5 /radarr /radarr-4k
     volumes:
       - media-sonarr:/sonarr
@@ -105,6 +108,17 @@ services:
       interval: 5s
       retries: 30
 
+  # A fictional Usenet indexer, for the interactive search.
+  indexer:
+    image: node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+    command: node /indexer.mjs
+    volumes:
+      - ./indexer.mjs:/indexer.mjs:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/api?t=caps']
+      interval: 2s
+      retries: 30
+
   seed:
     image: node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
     command: node /seed.mjs
@@ -122,6 +136,8 @@ services:
       radarr-4k:
         condition: service_healthy
       prowlarr:
+        condition: service_healthy
+      indexer:
         condition: service_healthy
 
 volumes:

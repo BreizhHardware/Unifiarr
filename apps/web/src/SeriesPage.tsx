@@ -5,6 +5,7 @@ import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
 import { EditForm, type Editable } from './EditForm';
 import type { Image } from './details';
+import { InteractiveSearch } from './InteractiveSearch';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -181,6 +182,12 @@ export function SeriesPage({ base, instance, id }: Props) {
               >
                 {translate('searchSeason')}
               </button>
+              <InteractiveSearch
+                base={base}
+                version={instance.apiVersion!}
+                target={{ seriesId, seasonNumber: number }}
+                label={translate('interactiveSearchSeason', { number: String(number) })}
+              />
             </p>
             <div className={styles.scroll}>
               <table className={styles.table}>
@@ -227,7 +234,15 @@ export function SeriesPage({ base, instance, id }: Props) {
                           }
                         >
                           {translate('search')}
-                        </button>
+                        </button>{' '}
+                        <InteractiveSearch
+                          base={base}
+                          version={instance.apiVersion!}
+                          target={{ episodeId: episode.id }}
+                          label={translate('interactiveSearchEpisode', {
+                            number: String(episode.episodeNumber),
+                          })}
+                        />
                         {byId.has(episode.episodeFileId) && (
                           <>
                             {' '}

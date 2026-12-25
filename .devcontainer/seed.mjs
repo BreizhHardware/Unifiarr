@@ -71,3 +71,41 @@ for (const { app, url, name = app } of libraries) {
   });
   console.log(`✓ ${name} connected to Prowlarr`);
 }
+
+// The fictional indexer and a blackhole download client, so that releases can
+// be searched and grabbed. The folders belong to the disposable volumes.
+const providers = {
+  indexer: {
+    implementation: 'Newznab',
+    name: 'Fictional indexer',
+    values: { baseUrl: 'http://indexer:8080', apiKey: 'not-a-real-indexer-key' },
+  },
+  downloadclient: {
+    implementation: 'UsenetBlackhole',
+    name: 'Blackhole',
+    values: { nzbFolder: '/media/blackhole/nzb', watchFolder: '/media/blackhole/watch' },
+  },
+};
+
+for (const { url } of libraries) {
+  // Radarr 4K keeps none, to show a search that finds nothing.
+  if (url.includes('4k')) continue;
+  for (const [resource, { implementation, name, values }] of Object.entries(providers)) {
+    const present = await api(url, `/api/v3/${resource}`);
+    if (present.some((provider) => provider.name === name)) continue;
+    const schemas = await api(url, `/api/v3/${resource}/schema`);
+    const schema = schemas.find((candidate) => candidate.implementation === implementation);
+    await api(url, `/api/v3/${resource}`, {
+      ...schema,
+      name,
+      enable: true,
+      enableRss: true,
+      enableAutomaticSearch: false,
+      enableInteractiveSearch: true,
+      fields: schema.fields.map((field) =>
+        field.name in values ? { ...field, value: values[field.name] } : field,
+      ),
+    });
+    console.log(`✓ ${name} added to ${url}`);
+  }
+}

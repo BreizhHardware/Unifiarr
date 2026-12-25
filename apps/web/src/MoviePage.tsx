@@ -7,6 +7,7 @@ import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
 import { EditForm, type Editable } from './EditForm';
 import type { Image } from './details';
+import { InteractiveSearch } from './InteractiveSearch';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -152,6 +153,12 @@ export function MoviePage({ base, instance, id }: Props) {
           >
             {translate('searchMovie')}
           </button>
+          <InteractiveSearch
+            base={base}
+            version={instance.apiVersion!}
+            target={{ movieId: movieIds[0]! }}
+            label={translate('interactiveSearch')}
+          />
         </>
       }
     >

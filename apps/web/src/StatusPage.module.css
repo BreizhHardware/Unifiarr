@@ -39,6 +39,10 @@
   color: var(--textColor);
 }
 
+.modal.wide {
+  width: min(1200px, 95vw);
+}
+
 .modal::backdrop {
   background: oklch(0% 0 0 / 0.45);
 }

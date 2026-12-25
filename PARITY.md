@@ -45,7 +45,7 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | S    | Toggle series, season or episode monitoring                                 | PUT /series/{id}, PUT /episode/monitor                                    |
 | [x]  | S    | Refresh and scan                                                            | POST /command `RefreshSeries`                                             |
 | [x]  | S    | Automatic search: series, season, episodes                                  | POST /command `SeriesSearch`, `SeasonSearch`, `EpisodeSearch`             |
-| [ ]  | S    | Interactive search (season, episode) and grab                               | GET /release, POST /release                                               |
+| [x]  | S    | Interactive search (season, episode) and grab                               | GET /release, POST /release                                               |
 | [ ]  | S    | Preview rename and rename                                                   | GET /rename, POST /command `RenameFiles`                                  |
 | [ ]  | S    | Manage episode files: edit quality, languages, release group, flags; delete | PUT /episodeFile/bulk, DELETE /episodeFile/{id}, DELETE /episodeFile/bulk |
 | [ ]  | S    | History of series, season, episode; mark as failed                          | GET /history/series, GET /history, POST /history/failed/{id}              |
@@ -62,7 +62,7 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | R    | Toggle monitoring                                                            | PUT /movie/{id}                                                     |
 | [x]  | R    | Refresh and scan                                                             | POST /command `RefreshMovie`                                        |
 | [x]  | R    | Automatic search                                                             | POST /command `MoviesSearch`                                        |
-| [ ]  | R    | Interactive search and grab                                                  | GET /release, POST /release                                         |
+| [x]  | R    | Interactive search and grab                                                  | GET /release, POST /release                                         |
 | [ ]  | R    | Preview rename and rename                                                    | GET /rename, POST /command `RenameFiles`                            |
 | [ ]  | R    | Manage files: edit quality, languages, release group, edition, flags; delete | PUT /movieFile/bulk, DELETE /movieFile/{id}, DELETE /movieFile/bulk |
 | [ ]  | R    | History; mark as failed                                                      | GET /history/movie, POST /history/failed/{id}                       |
