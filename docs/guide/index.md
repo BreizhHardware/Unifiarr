@@ -43,3 +43,7 @@ From the page of a title, change its monitoring (or that of a season or episode)
 **Add** searches series and movies through every instance at once. On a result, choose the instance, then the quality profile, root folder and what to monitor. A movie missing from a collection links to this search.
 
 Root folders are listed, added and removed under **Settings**. Removing one deletes nothing from the disk.
+
+## Importing a library
+
+Under **Settings**, **Import library** on a root folder lists the folders that no title uses, with what each one seems to be. Tick the folders, pick the right match and the options, then import them. Files stay where they are.

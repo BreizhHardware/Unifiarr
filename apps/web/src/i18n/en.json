@@ -172,5 +172,12 @@
   "typeStandard": "Standard",
   "typeDaily": "Daily",
   "typeAnime": "Anime",
-  "seasonOrder": "Season order"
+  "seasonOrder": "Season order",
+  "importLibrary": "Import library",
+  "importFolder": "Import from {path}",
+  "importSelected": "Import selected",
+  "noMatch": "No match found.",
+  "matchFor": "Match for {name}",
+  "nothingToImport": "Every folder is already in the library.",
+  "showMore": "Show more"
 }

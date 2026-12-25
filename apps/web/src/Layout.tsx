@@ -5,6 +5,7 @@ import { AddPage } from './AddPage';
 import { CalendarPage } from './CalendarPage';
 import { CollectionsPage } from './CollectionsPage';
 import { DetailsRoute } from './DetailsPage';
+import { ImportPage } from './ImportPage';
 import { translate, type TranslationKey } from './i18n';
 import { LibraryPage } from './LibraryPage';
 import styles from './Layout.module.css';
@@ -104,6 +105,10 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           <Routes>
             <Route path="/library" element={<LibraryPage instances={instances ?? []} />} />
             <Route path="/add" element={<AddPage instances={instances ?? []} />} />
+            <Route
+              path="/import/:instanceId/:folderId"
+              element={<ImportPage instances={instances} />}
+            />
             <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />

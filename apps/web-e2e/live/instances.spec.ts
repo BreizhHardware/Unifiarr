@@ -194,6 +194,28 @@ test('a title is found and added from the single search', async () => {
   }
 });
 
+test('a folder of a root folder is imported', async () => {
+  for (const [instance, folder] of [
+    ['Sonarr v4', 'The Andy Griffith Show'],
+    ['Sonarr v5', 'The Andy Griffith Show'],
+    ['Radarr', 'Sherlock Jr. (1924)'],
+  ] as const) {
+    await page.goto('/settings');
+    const section = page.getByRole('region', { name: instance, exact: true });
+    await section.getByRole('link', { name: 'Import from /media' }).click();
+    const box = page.getByRole('checkbox', { name: folder });
+    const nothing = page.getByRole('listitem').filter({ hasText: folder });
+    await expect(page.getByRole('button', { name: 'Import selected' })).toBeVisible();
+    // A second run finds it imported already.
+    if (!(await nothing.count())) continue;
+    await expect(box).toBeEnabled();
+    await box.check();
+    await page.getByRole('button', { name: 'Import selected' }).click();
+    await expect(page.getByText('✓ Request sent.')).toBeVisible();
+    await expect(box).toHaveCount(0);
+  }
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

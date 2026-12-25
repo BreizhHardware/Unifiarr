@@ -10,7 +10,14 @@ services:
 
   media:
     image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
-    command: chown 1000:1000 /sonarr /sonarr-v5 /radarr /radarr-4k
+    # A folder that no title uses, for the library import.
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir -p "/sonarr/The Andy Griffith Show" "/sonarr-v5/The Andy Griffith Show"
+        "/radarr/Sherlock Jr. (1924)" &&
+        chown -R 1000:1000 /sonarr /sonarr-v5 /radarr /radarr-4k
     volumes:
       - media-sonarr:/sonarr
       - media-sonarr-v5:/sonarr-v5

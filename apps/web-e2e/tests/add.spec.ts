@@ -90,3 +90,32 @@ test('the search names the instances that do not answer', async ({ page }) => {
   await search.press('Enter');
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
 });
+
+test('the folders of a root folder are imported', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.locator('section').first().getByRole('link', { name: 'Import from /demo/tv' }).click();
+  const box = page.getByRole('checkbox', { name: 'The Glass Orchard' });
+  await expect(page.getByText('No match found.')).toBeVisible();
+  // Nothing ticked: nothing happens.
+  await page.getByRole('button', { name: 'Import selected' }).click();
+  await box.check();
+  await page.getByRole('button', { name: 'Import selected' }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+  await expect(box).toHaveCount(0);
+});
+
+test('many folders are shown a page at a time', async ({ page }) => {
+  await signIn(page);
+  const unmappedFolders = Array.from({ length: 21 }, (_, index) => ({
+    name: `Folder ${index}`,
+    path: `/demo/tv/${index}`,
+  }));
+  await page.route('**/rootfolder/1', (route) =>
+    route.fulfill({ json: { id: 1, path: '/demo/tv', unmappedFolders } }),
+  );
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.locator('section').first().getByRole('link', { name: 'Import from /demo/tv' }).click();
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Folder 20' })).toBeVisible();
+});

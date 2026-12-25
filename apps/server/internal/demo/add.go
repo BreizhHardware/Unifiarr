@@ -1,8 +1,12 @@
 package demo
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -19,8 +23,34 @@ func profiles() []item {
 	return []item{{"id": 1, "name": "Any"}, {"id": 2, "name": "HD-1080p"}}
 }
 
-func rootFolders(folder string) []item {
-	return []item{{"id": 1, "path": folder, "accessible": true, "freeSpace": 512 << 30, "unmappedFolders": []item{}}}
+func rootFolders(folder string, unused ...string) []item {
+	unmapped := []item{}
+	for _, name := range unused {
+		unmapped = append(unmapped, item{"name": name, "path": path.Join(folder, name)})
+	}
+	return []item{{
+		"id": 1, "path": folder, "accessible": true, "freeSpace": 512 << 30, "unmappedFolders": unmapped,
+	}}
+}
+
+// importFolders adds titles whose folders are there already.
+func (app *server) importFolders(w http.ResponseWriter, r *http.Request, kind string) {
+	var input []item
+	if json.NewDecoder(io.LimitReader(r.Body, maxBody)).Decode(&input) != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	for _, value := range input {
+		value["id"] = len(app.collections[kind]) + 1
+		app.collections[kind] = append(app.collections[kind], value)
+		for _, folder := range app.collections["rootfolder"] {
+			unmapped, _ := folder["unmappedFolders"].([]item)
+			folder["unmappedFolders"] = slices.DeleteFunc(unmapped, func(entry item) bool {
+				return entry["path"] == value["path"]
+			})
+		}
+	}
+	answer(w, http.StatusOK, input)
 }
 
 // folders is the tree shown by the folder browser.
