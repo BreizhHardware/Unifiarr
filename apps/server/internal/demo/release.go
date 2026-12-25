@@ -19,7 +19,7 @@ func search(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	answer(w, http.StatusOK, []item{
-		release("http://indexer.demo.invalid/details?id=1&apikey=demo-indexer-key-not-a-secret",
+		release("https://indexer.demo.invalid/details?id=1&apikey=demo-indexer-key-not-a-secret",
 			"Demo.Release.1080p.WEB-DL", "WEBDL-1080p", 2, true, []string{}),
 		release("demo-release-2", "Demo.Release.480p.HDTV", "SDTV", 40, true, []string{"Quality is not wanted"}),
 		release("demo-release-3", "Unrecognised.Release", "Unknown", 400, false, []string{"Unknown title"}),
