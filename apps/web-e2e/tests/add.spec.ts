@@ -276,6 +276,44 @@ test('releases are searched by hand and downloaded', async ({ page }) => {
   await expect(page.getByRole('dialog').getByText('No release was found.')).toBeVisible();
 });
 
+test('files are corrected, renamed and deleted in bulk', async ({ page }) => {
+  await signIn(page);
+  for (const title of ['Night Shift at Pier Nine', 'Paper Comet']) {
+    await page.getByRole('link', { name: 'Library', exact: true }).click();
+    const card = page.getByRole('listitem', { name: title });
+    await card.getByRole('link').first().click();
+    const dialog = page.getByRole('dialog');
+    const close = () => dialog.getByRole('button', { name: 'Close' }).click();
+
+    await page.getByRole('button', { name: 'Rename files' }).click();
+    await dialog.getByRole('button', { name: 'Rename' }).click();
+    await expect(dialog.getByText('✓ Request sent.')).toBeVisible();
+    await close();
+
+    await page.getByRole('button', { name: 'Manage files' }).click();
+    const box = dialog.getByRole('checkbox').first();
+    await box.check();
+    await box.uncheck();
+    await box.check();
+    await dialog.getByRole('combobox', { name: 'Quality' }).selectOption('7');
+    await dialog.getByRole('listbox', { name: 'Languages' }).selectOption('2');
+    await dialog.getByRole('listbox', { name: 'Indexer flags' }).selectOption('1');
+    await dialog.getByRole('textbox', { name: 'Release group' }).fill('CHECKED');
+    await dialog.getByRole('button', { name: 'Change selected (1)' }).click();
+    await expect(dialog.getByRole('cell', { name: 'CHECKED' })).toBeVisible();
+    const count = await dialog.getByRole('checkbox').count();
+    page.once('dialog', (question) => question.dismiss());
+    await dialog.getByRole('button', { name: 'Delete selected' }).click();
+    page.once('dialog', (question) => question.accept());
+    await dialog.getByRole('button', { name: 'Delete selected' }).click();
+    await expect(dialog.getByRole('checkbox')).toHaveCount(count - 1);
+    await close();
+  }
+  await page.route('**/rename?*', (route) => route.fulfill({ json: [] }));
+  await page.getByRole('button', { name: 'Rename files' }).click();
+  await expect(page.getByRole('dialog').getByText(/already named/)).toBeVisible();
+});
+
 test('files, then a series and a movie are deleted', async ({ page }) => {
   await signIn(page);
   for (const [title, button] of [

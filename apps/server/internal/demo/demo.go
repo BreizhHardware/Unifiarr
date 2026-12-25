@@ -157,6 +157,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		version = "v1"
 	}
 	route, found := strings.CutPrefix(r.URL.Path, "/api/"+version+"/")
+	if choice, known := fileChoices(route); found && known {
+		answer(w, http.StatusOK, choice)
+		return
+	}
 	switch {
 	case found && strings.HasPrefix(route, "mediacover/"):
 		poster(w, r.URL.Host+route)
@@ -192,6 +196,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		app.monitor(w, r)
 	case route == "release" && app.kind != config.Prowlarr:
 		search(w, r)
+	case route == "episodefile/bulk", route == "moviefile/bulk":
+		app.files(w, r, strings.TrimSuffix(route, "/bulk"))
+	case route == "rename":
+		answer(w, http.StatusOK, app.renames(r.URL.Query()))
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:

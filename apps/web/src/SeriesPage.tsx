@@ -6,6 +6,8 @@ import styles from './DetailsPage.module.css';
 import { EditForm, type Editable } from './EditForm';
 import type { Image } from './details';
 import { InteractiveSearch } from './InteractiveSearch';
+import { ManageFiles } from './ManageFiles';
+import { RenameFiles } from './RenameFiles';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -131,6 +133,13 @@ export function SeriesPage({ base, instance, id }: Props) {
           >
             {translate('searchMonitored')}
           </button>
+          <ManageFiles
+            base={base}
+            route="series"
+            id={id}
+            onChanged={() => Promise.all([episodes.reload(), files.reload()])}
+          />
+          <RenameFiles base={base} route="series" id={id} />
         </>
       }
     >

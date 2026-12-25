@@ -126,6 +126,9 @@ services:
       SEED_API_KEY: ${SEED_API_KEY}
     volumes:
       - ./seed.mjs:/seed.mjs:ro
+      - media-sonarr:/media-sonarr
+      - media-sonarr-v5:/media-sonarr-v5
+      - media-radarr:/media-radarr
     depends_on:
       sonarr:
         condition: service_healthy
