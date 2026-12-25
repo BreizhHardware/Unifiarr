@@ -13,7 +13,12 @@ export default defineConfig({
       : []),
   ],
   build: { sourcemap: coverage },
-  server: { proxy: { '/api': { target: 'http://localhost:8080', ws: true } } },
+  server: {
+    proxy: {
+      '/api': { target: 'http://localhost:8080', ws: true },
+      '/feed': { target: 'http://localhost:8080' },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

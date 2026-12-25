@@ -78,6 +78,14 @@ edition and indexer flags of one or several files, and deletes the selected ones
 confirmation. **Rename files** shows the new names the settings of the application would give before
 renaming the files you keep checked.
 
+## iCal feed
+
+**iCal feed**, on the calendar page, creates a link that another calendar application can subscribe
+to. It joins the feeds of every instance; an event announced by two instances is listed once. The
+link carries a token of Unifiarr that only reads this calendar, never an instance key. It is shown
+once: replacing or disabling it cuts off whoever uses the old one. If an instance cannot be reached,
+the feed answers with an error, so that calendar applications keep the events they have.
+
 ## Editing several titles
 
 **Edit several**, on the library page, works on one instance at a time. It changes the monitoring,

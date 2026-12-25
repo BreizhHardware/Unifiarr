@@ -16,7 +16,7 @@ type Authenticator interface {
 
 // New returns the root handler. Every API route but the health check and the
 // sign-in ones needs a session. Unknown non-API paths serve the single page application.
-func New(assets fs.FS, auth Authenticator, api http.Handler) http.Handler {
+func New(assets fs.FS, auth Authenticator, api, feed http.Handler) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -24,6 +24,9 @@ func New(assets fs.FS, auth Authenticator, api http.Handler) http.Handler {
 	})
 	auth.Register(mux)
 	mux.Handle("/api/", auth.Require(api))
+	mux.Handle("/api/calendar-feed", auth.Require(feed))
+	// Calendar applications cannot sign in: the feed checks its own token.
+	mux.Handle("GET /feed/calendar.ics", feed)
 	mux.Handle("/", spa(assets))
 	// Refuses state changing requests coming from another site.
 	return secureHeaders(http.NewCrossOriginProtection().Handler(mux))
