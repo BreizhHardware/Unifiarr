@@ -3,13 +3,14 @@ import type { ReactNode } from 'react';
 import { command, update, useActions } from './actions';
 import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
+import { EditForm, type Editable } from './EditForm';
 import type { Image } from './details';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
 import type { Health } from './useHealth';
 
-interface Movie {
+interface Movie extends Editable {
   title: string;
   year: number;
   overview?: string;
@@ -145,6 +146,9 @@ export function MoviePage({ base, instance, id }: Props) {
       }
     >
       {message}
+      {summary && (
+        <EditForm base={base} route="movie" id={id} current={summary} onSaved={movie.reload} />
+      )}
       <Section
         title={translate('columnFiles')}
         columns={[

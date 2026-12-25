@@ -1,7 +1,12 @@
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 
+import { command, useActions } from './actions';
+import { availability, options, type Named } from './AddOptions';
+import { request } from './api';
+
 import styles from './DetailsPage.module.css';
-import { translate } from './i18n';
+import { translate, type TranslationKey } from './i18n';
 import { monitoring } from './library';
 import { PageContent } from './PageContent';
 import { useApi } from './useApi';
@@ -12,15 +17,112 @@ interface Collection {
   title: string;
   monitored: boolean;
   overview?: string;
+  qualityProfileId?: number;
+  rootFolderPath?: string;
+  minimumAvailability?: string;
+  searchOnAdd?: boolean;
   movies: { tmdbId: number; title: string; year: number; isExisting: boolean }[];
+}
+
+// Changes the chosen collections at once; what is left unset keeps its value.
+function BulkEdit({
+  base,
+  ids,
+  onSaved,
+}: {
+  base: string;
+  ids: number[];
+  onSaved: () => Promise<void>;
+}) {
+  const profiles = useApi<Named[]>(`${base}/qualityprofile`);
+  const folders = useApi<{ id: number; path: string }[]>(`${base}/rootfolder`);
+  const { run, message } = useActions();
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const value = (name: string) => (form.get(name) as string) || undefined;
+    const flag = (name: string) => value(name) && value(name) === 'yes';
+    void run(async () => {
+      await request(
+        `${base}/collection`,
+        {
+          collectionIds: ids,
+          monitored: flag('monitored'),
+          monitorMovies: flag('monitorMovies'),
+          searchOnAdd: flag('searchOnAdd'),
+          qualityProfileId: value('profile') && Number(value('profile')),
+          rootFolderPath: value('rootFolder'),
+          minimumAvailability: value('availability'),
+        },
+        'PUT',
+      );
+      await onSaved();
+    });
+  }
+  const unchanged = <option value="">{translate('noChange')}</option>;
+  const yesNo = (name: string, label: TranslationKey) => (
+    <label>
+      {translate(label)}
+      <select name={name}>
+        {unchanged}
+        <option value="yes">{translate('yes')}</option>
+        <option value="no">{translate('no')}</option>
+      </select>
+    </label>
+  );
+
+  return (
+    <form className={styles.actions} aria-label={translate('editSelected')} onSubmit={save}>
+      {yesNo('monitored', 'monitorCollection')}
+      {yesNo('monitorMovies', 'monitorCollectionMovies')}
+      {yesNo('searchOnAdd', 'searchOnAdd')}
+      <label>
+        {translate('qualityProfile')}
+        <select name="profile">
+          {unchanged}
+          {profiles.data?.map((profile) => (
+            <option key={profile.id} value={profile.id}>
+              {profile.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {translate('rootFolder')}
+        <select name="rootFolder">
+          {unchanged}
+          {folders.data?.map((folder) => (
+            <option key={folder.id} value={folder.path}>
+              {folder.path}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {translate('minimumAvailability')}
+        <select name="availability">
+          {unchanged}
+          {options(availability)}
+        </select>
+      </label>
+      <button type="submit" disabled={ids.length === 0}>
+        {translate('editSelected')} ({ids.length})
+      </button>
+      {message}
+    </form>
+  );
 }
 
 // The collections of one Radarr, each opening on its movies.
 function Collections({ instance }: { instance: Health }) {
-  const { data, failed } = useApi<Collection[]>(`instances/${instance.id}/api/v3/collection`, [
+  const base = `instances/${instance.id}/api/v3`;
+  const { data, failed, reload } = useApi<Collection[]>(`${base}/collection`, [
     'collection',
     'movie',
   ]);
+  const [selected, setSelected] = useState<number[]>([]);
+  const { run, message } = useActions();
 
   return (
     <section aria-label={instance.name}>
@@ -28,6 +130,15 @@ function Collections({ instance }: { instance: Health }) {
       {failed && <p role="alert">✗ {translate('errorUnexpected')}</p>}
       {!data && !failed && <p>{translate('loading')}</p>}
       {data?.length === 0 && <p>{translate('noCollection')}</p>}
+      {!!data?.length && (
+        <>
+          <button type="button" onClick={() => void run(() => command(base, 'RefreshCollections'))}>
+            {translate('refreshCollections')}
+          </button>
+          {message}
+          <BulkEdit base={base} ids={selected} onSaved={reload} />
+        </>
+      )}
       {data
         ?.toSorted((a, b) => a.title.localeCompare(b.title))
         .map((collection) => (
@@ -42,6 +153,20 @@ function Collections({ instance }: { instance: Health }) {
                 monitoring(collection.monitored),
               ].join(' · ')}
             </summary>
+            <label>
+              <input
+                type="checkbox"
+                checked={selected.includes(collection.id)}
+                onChange={(event) =>
+                  setSelected(
+                    event.target.checked
+                      ? [...selected, collection.id]
+                      : selected.filter((id) => id !== collection.id),
+                  )
+                }
+              />
+              {translate('select', { name: collection.title })}
+            </label>
             <p>{collection.overview}</p>
             <ul>
               {collection.movies

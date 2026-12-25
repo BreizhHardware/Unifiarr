@@ -202,5 +202,17 @@
   "wantedList": "List",
   "listMissing": "Missing",
   "listCutoff": "Cutoff unmet",
-  "monitoredOnly": "Monitored"
+  "monitoredOnly": "Monitored",
+  "edit": "Edit",
+  "moveToRootFolder": "Move to root folder",
+  "keepFolder": "Keep the current folder",
+  "moveFiles": "Move the files",
+  "save": "Save",
+  "noChange": "No change",
+  "yes": "Yes",
+  "no": "No",
+  "editSelected": "Edit selected",
+  "monitorCollection": "Monitor collection",
+  "monitorCollectionMovies": "Monitor movies",
+  "refreshCollections": "Refresh collections"
 }

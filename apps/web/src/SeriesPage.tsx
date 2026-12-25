@@ -2,17 +2,17 @@ import { command, update, useActions } from './actions';
 import { request } from './api';
 import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
+import { EditForm, type Editable } from './EditForm';
 import type { Image } from './details';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
 import type { Health } from './useHealth';
 
-interface Series {
+interface Series extends Editable {
   title: string;
   year: number;
   overview?: string;
-  path?: string;
   network?: string;
   status: string;
   monitored: boolean;
@@ -126,6 +126,9 @@ export function SeriesPage({ base, instance, id }: Props) {
       }
     >
       {message}
+      {summary && (
+        <EditForm base={base} route="series" id={id} current={summary} onSaved={series.reload} />
+      )}
       {seasons.map((number, index) => {
         const list = episodes
           .data!.filter((episode) => episode.seasonNumber === number)

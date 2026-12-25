@@ -199,3 +199,40 @@ test('missing and cutoff unmet titles are searched and monitored', async ({ page
   await page.getByRole('button', { name: '‹ Previous' }).click();
   await expect(page.getByText('Page 1 of 3')).toBeVisible();
 });
+
+test('a series, a movie and collections are edited', async ({ page }) => {
+  await signIn(page);
+  const done = page.getByText('✓ Request sent.');
+  for (const title of ['Copper Valley', 'Seven Winters of Salt']) {
+    await page.getByRole('link', { name: 'Library', exact: true }).click();
+    await page.getByRole('listitem', { name: title }).click({ position: { x: 20, y: 20 } });
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const form = page.getByRole('form', { name: 'Edit' });
+    await form.getByRole('combobox', { name: 'Quality profile' }).selectOption('2');
+    await form.getByRole('textbox', { name: 'Folder path' }).fill('/demo/elsewhere');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(done).toBeVisible();
+    await form.getByRole('combobox', { name: 'Move to root folder' }).selectOption({ index: 1 });
+    await form.getByRole('checkbox', { name: 'Move the files' }).check();
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(form.getByRole('textbox', { name: 'Folder path' })).toBeVisible();
+    await page.getByRole('button', { name: 'Edit' }).click();
+    await expect(form).toHaveCount(0);
+  }
+
+  await page.getByRole('link', { name: 'Collections' }).click();
+  const section = page.locator('section').first();
+  const collection = section.locator('details').first();
+  await collection.locator('summary').click();
+  const box = collection.getByRole('checkbox');
+  await box.check();
+  await box.uncheck();
+  await box.check();
+  const form = section.getByRole('form', { name: 'Edit selected' });
+  await form.getByRole('combobox', { name: 'Monitor collection' }).selectOption('yes');
+  await form.getByRole('button', { name: 'Edit selected (1)' }).click();
+  await expect(section.getByText('✓ Request sent.').first()).toBeVisible();
+  await expect(collection.locator('summary')).toContainText('● Monitored');
+  await section.getByRole('button', { name: 'Refresh collections' }).click();
+  await expect(section.getByText('✓ Request sent.').first()).toBeVisible();
+});

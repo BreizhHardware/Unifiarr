@@ -31,18 +31,18 @@ const movieMonitor: [string, TranslationKey][] = [
   ['movieAndCollection', 'monitorMovieAndCollection'],
   ['none', 'monitorNone'],
 ];
-const availability: [string, TranslationKey][] = [
+export const availability: [string, TranslationKey][] = [
   ['announced', 'availabilityAnnounced'],
   ['inCinemas', 'availabilityInCinemas'],
   ['released', 'availabilityReleased'],
 ];
-const seriesTypes: [string, TranslationKey][] = [
+export const seriesTypes: [string, TranslationKey][] = [
   ['standard', 'typeStandard'],
   ['daily', 'typeDaily'],
   ['anime', 'typeAnime'],
 ];
 
-function options(list: [string, TranslationKey][]) {
+export function options(list: [string, TranslationKey][]) {
   return list.map(([value, label]) => (
     <option key={value} value={value}>
       {translate(label)}
