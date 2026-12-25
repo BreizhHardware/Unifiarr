@@ -1,3 +1,5 @@
+import { command, update, useActions } from './actions';
+import { request } from './api';
 import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
 import type { Image } from './details';
@@ -63,6 +65,37 @@ export function SeriesPage({ base, instance, id }: Props) {
     (a, b) => b - a,
   );
   const summary = series.data;
+  const { run, message } = useActions();
+  const seriesId = Number(id);
+
+  const monitorSeries = () =>
+    run(async () => {
+      await update<Series>(`${base}/series/${id}`, (current) => ({
+        ...current,
+        monitored: !current.monitored,
+      }));
+      await series.reload();
+    });
+  const monitorSeason = (number: number) =>
+    run(async () => {
+      await update<Series>(`${base}/series/${id}`, (current) => ({
+        ...current,
+        seasons: current.seasons?.map((season) =>
+          season.seasonNumber === number ? { ...season, monitored: !season.monitored } : season,
+        ),
+      }));
+      await series.reload();
+    });
+  const monitorEpisode = (episode: Episode) =>
+    run(async () => {
+      await request(
+        `${base}/episode/monitor`,
+        { episodeIds: [episode.id], monitored: !episode.monitored },
+        'PUT',
+      );
+      await episodes.reload();
+    });
+  const toggle = (monitored: boolean) => translate(monitored ? 'unmonitor' : 'monitor');
 
   return (
     <DetailsPage
@@ -70,7 +103,29 @@ export function SeriesPage({ base, instance, id }: Props) {
       summary={summary}
       failed={series.failed || episodes.failed || files.failed}
       facts={[summary?.network, summary && monitoring(summary.monitored)]}
+      actions={
+        <>
+          <button type="button" onClick={() => void monitorSeries()}>
+            {toggle(summary?.monitored ?? false)}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              void run(() => command(base, 'RefreshSeries', { seriesIds: [seriesId] }))
+            }
+          >
+            {translate('refreshScan')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void run(() => command(base, 'SeriesSearch', { seriesId }))}
+          >
+            {translate('searchMonitored')}
+          </button>
+        </>
+      }
     >
+      {message}
       {seasons.map((number, index) => {
         const list = episodes
           .data!.filter((episode) => episode.seasonNumber === number)
@@ -92,6 +147,27 @@ export function SeriesPage({ base, instance, id }: Props) {
                 .filter(Boolean)
                 .join(' · ')}
             </summary>
+            <p className={styles.actions}>
+              {monitored !== undefined && (
+                <button
+                  type="button"
+                  aria-label={translate(monitored ? 'unmonitorSeason' : 'monitorSeason', {
+                    number: String(number),
+                  })}
+                  onClick={() => void monitorSeason(number)}
+                >
+                  {toggle(monitored)}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  void run(() => command(base, 'SeasonSearch', { seriesId, seasonNumber: number }))
+                }
+              >
+                {translate('searchSeason')}
+              </button>
+            </p>
             <div className={styles.scroll}>
               <table className={styles.table}>
                 <thead>
@@ -101,6 +177,7 @@ export function SeriesPage({ base, instance, id }: Props) {
                     <th>{translate('columnAirDate')}</th>
                     <th>{translate('columnMonitoring')}</th>
                     <th>{translate('filterState')}</th>
+                    <th>{translate('columnActions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -113,6 +190,31 @@ export function SeriesPage({ base, instance, id }: Props) {
                       </td>
                       <td>{monitoring(episode.monitored)}</td>
                       <td>{state(episode, byId.get(episode.episodeFileId))}</td>
+                      <td>
+                        <button
+                          type="button"
+                          aria-label={translate(
+                            episode.monitored ? 'unmonitorEpisode' : 'monitorEpisode',
+                            { number: String(episode.episodeNumber) },
+                          )}
+                          onClick={() => void monitorEpisode(episode)}
+                        >
+                          {toggle(episode.monitored)}
+                        </button>{' '}
+                        <button
+                          type="button"
+                          aria-label={translate('searchEpisode', {
+                            number: String(episode.episodeNumber),
+                          })}
+                          onClick={() =>
+                            void run(() =>
+                              command(base, 'EpisodeSearch', { episodeIds: [episode.id] }),
+                            )
+                          }
+                        >
+                          {translate('search')}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

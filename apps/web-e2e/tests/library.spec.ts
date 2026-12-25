@@ -42,6 +42,8 @@ test('the library merges the instances and can be searched, sorted and filtered'
   await expect(comet).toContainText('Radarr 4K:');
   await expect(comet.locator('img')).toHaveJSProperty('complete', true);
 
+  await page.getByRole('button', { name: 'RSS sync' }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
   await page.getByRole('searchbox').fill('orbit');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Orbit of Sparrows']);
   await page.getByRole('searchbox').fill('nothing like this');

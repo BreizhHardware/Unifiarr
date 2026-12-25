@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["vite-plus/client"] },
+  "compilerOptions": { "types": ["vite-plus/client"], "lib": ["ESNext", "DOM", "DOM.Iterable"] },
   "include": ["src"]
 }

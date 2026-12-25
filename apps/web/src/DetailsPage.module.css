@@ -52,3 +52,9 @@
   text-align: left;
   vertical-align: top;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -40,15 +40,21 @@ interface PageProps {
   summary: Summary | undefined;
   failed: boolean;
   facts: (string | false | undefined)[];
+  actions: ReactNode;
   children: ReactNode;
 }
 
-export function DetailsPage({ instance, summary, failed, facts, children }: PageProps) {
+export function DetailsPage({ instance, summary, failed, facts, actions, children }: PageProps) {
   const poster = posterUrl(instance.id, summary?.images);
   return (
     <PageContent
       title={summary?.title ?? translate('details')}
-      actions={<Link to="/library">{translate('backToLibrary')}</Link>}
+      actions={
+        <>
+          {summary && actions}
+          <Link to="/library">{translate('backToLibrary')}</Link>
+        </>
+      }
     >
       {failed && <p role="alert">✗ {translate('errorUnexpected')}</p>}
       {!summary && !failed && <p>{translate('loading')}</p>}

@@ -35,16 +35,16 @@ Tick a line only once it is implemented **and tested**.
 | [ ]  | SR   | Bulk rename files                                                                        | POST /command `RenameSeries` (S), `RenameMovie` (R) |
 | [ ]  | S    | Update all / selected series                                                             | POST /command `RefreshSeries`                       |
 | [ ]  | R    | Update all / selected movies                                                             | POST /command `RefreshMovie`                        |
-| [ ]  | SR   | RSS sync                                                                                 | POST /command `RssSync`                             |
+| [x]  | SR   | RSS sync                                                                                 | POST /command `RssSync`                             |
 
 ## Series details (`/series/:titleSlug`)
 
 | Done | Apps | Screen or action                                                            | Endpoint                                                                  |
 | ---- | ---- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | [x]  | S    | Series details, seasons, episodes, episode files                            | GET /series, GET /episode, GET /episodeFile                               |
-| [ ]  | S    | Toggle series, season or episode monitoring                                 | PUT /series/{id}, PUT /episode/monitor                                    |
-| [ ]  | S    | Refresh and scan                                                            | POST /command `RefreshSeries`                                             |
-| [ ]  | S    | Automatic search: series, season, episodes                                  | POST /command `SeriesSearch`, `SeasonSearch`, `EpisodeSearch`             |
+| [x]  | S    | Toggle series, season or episode monitoring                                 | PUT /series/{id}, PUT /episode/monitor                                    |
+| [x]  | S    | Refresh and scan                                                            | POST /command `RefreshSeries`                                             |
+| [x]  | S    | Automatic search: series, season, episodes                                  | POST /command `SeriesSearch`, `SeasonSearch`, `EpisodeSearch`             |
 | [ ]  | S    | Interactive search (season, episode) and grab                               | GET /release, POST /release                                               |
 | [ ]  | S    | Preview rename and rename                                                   | GET /rename, POST /command `RenameFiles`                                  |
 | [ ]  | S    | Manage episode files: edit quality, languages, release group, flags; delete | PUT /episodeFile/bulk, DELETE /episodeFile/{id}, DELETE /episodeFile/bulk |
@@ -59,9 +59,9 @@ Tick a line only once it is implemented **and tested**.
 | ---- | ---- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [x]  | R    | Movie details, files, extra files                                            | GET /movie, GET /movieFile, GET /extraFile                          |
 | [x]  | R    | Cast and crew, alternative titles                                            | GET /credit, GET /alttitle                                          |
-| [ ]  | R    | Toggle monitoring                                                            | PUT /movie/{id}                                                     |
-| [ ]  | R    | Refresh and scan                                                             | POST /command `RefreshMovie`                                        |
-| [ ]  | R    | Automatic search                                                             | POST /command `MoviesSearch`                                        |
+| [x]  | R    | Toggle monitoring                                                            | PUT /movie/{id}                                                     |
+| [x]  | R    | Refresh and scan                                                             | POST /command `RefreshMovie`                                        |
+| [x]  | R    | Automatic search                                                             | POST /command `MoviesSearch`                                        |
 | [ ]  | R    | Interactive search and grab                                                  | GET /release, POST /release                                         |
 | [ ]  | R    | Preview rename and rename                                                    | GET /rename, POST /command `RenameFiles`                            |
 | [ ]  | R    | Manage files: edit quality, languages, release group, edition, flags; delete | PUT /movieFile/bulk, DELETE /movieFile/{id}, DELETE /movieFile/bulk |
@@ -95,9 +95,9 @@ Tick a line only once it is implemented **and tested**.
 | ---- | ---- | ---------------------------------------------------------------- | ----------------------------------------- |
 | [x]  | SR   | Agenda, day, week, month and forecast views; options and filters | GET /calendar                             |
 | [ ]  | SR   | iCal feed link                                                   | GET /feed/v3/calendar/{Sonarr,Radarr}.ics |
-| [ ]  | S    | Search for missing episodes in view                              | POST /command `EpisodeSearch`             |
-| [ ]  | R    | Search for missing movies in view                                | POST /command `MoviesSearch`              |
-| [ ]  | SR   | RSS sync                                                         | POST /command `RssSync`                   |
+| [x]  | S    | Search for missing episodes in view                              | POST /command `EpisodeSearch`             |
+| [x]  | R    | Search for missing movies in view                                | POST /command `MoviesSearch`              |
+| [x]  | SR   | RSS sync                                                         | POST /command `RssSync`                   |
 
 ## Activity (`/activity/*`)
 

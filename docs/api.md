@@ -27,7 +27,7 @@ Images are the only answers a browser may keep (privately, for a year when their
 
 ## Calendar
 
-`{entries, unavailable}`. An entry is `{key, type, date, title, release, seasonNumber, episodeNumber, episodeTitle, holders}`, `release` being `air`, `cinema`, `digital` or `physical`; a holder is `{instanceId, titleId, hasFile, monitored}`. Unmonitored entries are included.
+`{entries, unavailable}`. An entry is `{key, type, date, title, release, seasonNumber, episodeNumber, episodeTitle, holders}`, `release` being `air`, `cinema`, `digital` or `physical`; a holder is `{instanceId, titleId, id, hasFile, monitored}`, `id` being the episode or the movie. Unmonitored entries are included.
 
 ## Secrets
 

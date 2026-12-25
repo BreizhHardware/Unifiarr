@@ -33,3 +33,7 @@ Episodes and movie releases (cinema, digital, physical) of every instance, as ag
 ## Collections
 
 The movie collections of each Radarr, with the movies already in the library and those missing. Changing them comes in a later version.
+
+## Monitoring and searches
+
+From the page of a title, change its monitoring (or that of a season or episode), refresh and scan it, or search for it. The calendar searches what is missing in the period shown, and the library and calendar can synchronise the RSS feeds. Each action goes to the instance concerned.

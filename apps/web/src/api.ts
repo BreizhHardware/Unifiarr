@@ -13,12 +13,12 @@ export class ApiError extends Error {
   }
 }
 
-// Calls the Unifiarr server. A body makes it a POST.
-export async function request<T>(path: string, body?: object): Promise<T> {
+// Calls the Unifiarr server. A body makes it a POST unless told otherwise.
+export async function request<T>(path: string, body?: object, method = 'POST'): Promise<T> {
   const response = await fetch(
     `/api/${path}`,
     body && {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     },

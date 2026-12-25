@@ -5,6 +5,8 @@ export type View = 'agenda' | 'day' | 'week' | 'month' | 'forecast';
 export interface Holder {
   instanceId: string;
   titleId: number;
+  // The episode or the movie.
+  id: number;
   hasFile: boolean;
   monitored: boolean;
 }
