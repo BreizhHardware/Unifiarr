@@ -188,7 +188,8 @@ test('a title is found and added from the single search', async () => {
     if (await present.isVisible()) continue;
     await add.click();
     await result.getByRole('button', { name: `Add to ${instance}` }).click();
-    await expect(page).toHaveURL(new RegExp(`/${route}/[^/]+/\\d+$`));
+    // A fresh instance fetches the metadata before it answers.
+    await expect(page).toHaveURL(new RegExp(`/${route}/[^/]+/\\d+$`), { timeout: 30_000 });
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   }
 });
