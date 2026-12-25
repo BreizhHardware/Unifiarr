@@ -236,3 +236,28 @@ test('a series, a movie and collections are edited', async ({ page }) => {
   await section.getByRole('button', { name: 'Refresh collections' }).click();
   await expect(section.getByText('✓ Request sent.').first()).toBeVisible();
 });
+
+test('files, then a series and a movie are deleted', async ({ page }) => {
+  await signIn(page);
+  for (const [title, button] of [
+    ['Copper Valley', /^Delete the file of episode/],
+    ['Seven Winters of Salt', 'Delete file'],
+  ] as const) {
+    await page.getByRole('link', { name: 'Library', exact: true }).click();
+    const card = page.getByRole('listitem', { name: title });
+    await card.click({ position: { x: 20, y: 20 } });
+    const files = page.getByRole('button', { name: button });
+    await expect(files.first()).toBeVisible();
+    const count = await files.count();
+    page.once('dialog', (dialog) => dialog.accept());
+    await files.first().click();
+    await expect(files).toHaveCount(count - 1);
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByRole('checkbox', { name: 'Delete files' })).not.toBeChecked();
+    await page.getByRole('button', { name: 'Confirm deletion' }).click();
+    await expect(page).toHaveURL(/\/library/);
+    await expect(card).toHaveCount(0);
+  }
+});

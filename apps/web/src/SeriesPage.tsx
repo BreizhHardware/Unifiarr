@@ -1,5 +1,6 @@
 import { command, update, useActions } from './actions';
 import { request } from './api';
+import { DeleteTitle } from './DeleteTitle';
 import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
 import { EditForm, type Editable } from './EditForm';
@@ -95,6 +96,13 @@ export function SeriesPage({ base, instance, id }: Props) {
       );
       await episodes.reload();
     });
+  const deleteFile = (file: EpisodeFile) => {
+    if (!window.confirm(translate('confirmDeleteFile', { path: file.relativePath }))) return;
+    void run(async () => {
+      await request(`${base}/episodefile/${file.id}`, undefined, 'DELETE');
+      await Promise.all([episodes.reload(), files.reload()]);
+    });
+  };
   const toggle = (monitored: boolean) => translate(monitored ? 'unmonitor' : 'monitor');
 
   return (
@@ -127,7 +135,10 @@ export function SeriesPage({ base, instance, id }: Props) {
     >
       {message}
       {summary && (
-        <EditForm base={base} route="series" id={id} current={summary} onSaved={series.reload} />
+        <>
+          <EditForm base={base} route="series" id={id} current={summary} onSaved={series.reload} />
+          <DeleteTitle base={base} route="series" id={id} title={summary.title} />
+        </>
       )}
       {seasons.map((number, index) => {
         const list = episodes
@@ -217,6 +228,20 @@ export function SeriesPage({ base, instance, id }: Props) {
                         >
                           {translate('search')}
                         </button>
+                        {byId.has(episode.episodeFileId) && (
+                          <>
+                            {' '}
+                            <button
+                              type="button"
+                              aria-label={translate('deleteEpisodeFile', {
+                                number: String(episode.episodeNumber),
+                              })}
+                              onClick={() => deleteFile(byId.get(episode.episodeFileId)!)}
+                            >
+                              {translate('deleteFile')}
+                            </button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}

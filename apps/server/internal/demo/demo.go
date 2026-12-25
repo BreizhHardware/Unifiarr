@@ -236,6 +236,7 @@ func (app *server) collection(w http.ResponseWriter, r *http.Request, route stri
 		items[index] = input
 		answer(w, http.StatusAccepted, input)
 	case r.Method == http.MethodDelete && single:
+		app.forget(name, items[index])
 		app.collections[name] = slices.Delete(items, index, index+1)
 		answer(w, http.StatusOK, item{})
 	default:

@@ -157,7 +157,7 @@ describe('movie', () => {
     ).toBeTruthy();
     const rows = await screen.findAllByRole('row');
     expect(rows.map((row) => row.textContent)).toContain(
-      'Beta.mkvBluray1.0 KiBEnglish, FrenchGRPCut',
+      'Beta.mkvBluray1.0 KiBEnglish, FrenchGRPCutDelete file',
     );
     expect(screen.getByRole('row', { name: 'Actor Hero' })).toBeTruthy();
     expect(screen.getByRole('row', { name: 'Maker Director' })).toBeTruthy();

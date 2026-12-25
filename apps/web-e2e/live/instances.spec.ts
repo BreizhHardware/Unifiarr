@@ -329,3 +329,18 @@ test('commands of every instance are followed in real time', async () => {
   }, instances);
   expect(seen).toEqual([]);
 });
+
+test('the added titles are deleted, keeping the files', async () => {
+  for (const [term, instance, title] of [
+    ['bonanza', 'Sonarr v4', 'Bonanza'],
+    ['bonanza', 'Sonarr v5', 'Bonanza'],
+    ['nosferatu 1922', 'Radarr', 'Nosferatu'],
+  ] as const) {
+    await page.goto(`/add?term=${encodeURIComponent(term)}`);
+    const result = page.getByRole('listitem', { name: title, exact: true }).first();
+    await result.getByRole('link', { name: `✓ In ${instance}`, exact: true }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm deletion' }).click();
+    await expect(page).toHaveURL(/\/library/, { timeout: 30_000 });
+  }
+});

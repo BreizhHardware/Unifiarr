@@ -56,6 +56,12 @@ The movies each Radarr recommends, those trending or popular, and those of its l
 
 The episodes and movies of one instance that are missing, or below the quality cutoff of their profile. Search some or all of them, and change their monitoring.
 
+## Deleting
+
+The page of a series or a movie has a **Delete** button. It asks for confirmation, keeps the files
+on disk unless **Delete files** is checked, and can add the title to the import exclusions. A single
+episode or movie file can also be deleted, after a confirmation.
+
 ## Editing
 
 **Edit** on the page of a title changes its quality profile, tags, type or availability, and its folder. Choosing a root folder moves it there under the name the instance gives it; files only follow when **Move the files** is ticked. Collections are edited several at once, and can be refreshed.
