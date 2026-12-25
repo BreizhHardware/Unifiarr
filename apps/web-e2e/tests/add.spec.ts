@@ -314,6 +314,54 @@ test('files are corrected, renamed and deleted in bulk', async ({ page }) => {
   await expect(page.getByRole('dialog').getByText(/already named/)).toBeVisible();
 });
 
+test('several titles are changed at once', async ({ page }) => {
+  await signIn(page);
+  const open = async (instance: string) => {
+    await page.getByRole('link', { name: 'Library', exact: true }).click();
+    await page.getByRole('link', { name: 'Edit several' }).click();
+    // The library has an instance filter of its own: wait for the page.
+    await expect(page.getByRole('heading', { name: 'Edit several' })).toBeVisible();
+    await page.getByRole('combobox', { name: 'Instance' }).selectOption({ label: instance });
+  };
+  const done = page.getByText('✓ Request sent.');
+
+  for (const instance of ['Sonarr', 'Radarr 4K']) {
+    await open(instance);
+    await page.getByRole('button', { name: 'Select all' }).click();
+    await page.getByRole('button', { name: 'Select none' }).click();
+    // A title that no later test needs.
+    const rows = page.getByRole('row');
+    const row = instance === 'Sonarr' ? rows.last() : rows.nth(1);
+    const box = row.getByRole('checkbox');
+    await box.check();
+    await box.uncheck();
+    await box.check();
+    const form = page.getByRole('form', { name: 'Edit selected' });
+    await form.getByRole('combobox', { name: 'Quality profile' }).selectOption('2');
+    await form.getByRole('button', { name: 'Change selected (1)' }).click();
+    await expect(done).toBeVisible();
+    if (instance === 'Sonarr') {
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await expect(done).toBeVisible();
+    }
+    for (const name of ['Update all', 'Update selected']) {
+      await page.getByRole('button', { name }).click();
+      await expect(done).toBeVisible();
+    }
+    for (const name of ['Rename the files of the selected', 'Delete selected']) {
+      page.once('dialog', (question) => question.dismiss());
+      await page.getByRole('button', { name }).click();
+    }
+    page.once('dialog', (question) => question.accept());
+    await page.getByRole('button', { name: 'Rename the files of the selected' }).click();
+    await expect(done).toBeVisible();
+    const before = await rows.count();
+    page.once('dialog', (question) => question.accept());
+    await page.getByRole('button', { name: 'Delete selected' }).click();
+    await expect(rows).toHaveCount(before - 1);
+  }
+});
+
 test('files, then a series and a movie are deleted', async ({ page }) => {
   await signIn(page);
   for (const [title, button] of [

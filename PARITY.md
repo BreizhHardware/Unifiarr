@@ -29,12 +29,12 @@ Tick a line only once it is implemented **and tested**.
 | [ ]  | SR   | Sort, filter, jump bar                                                                   | client side                                         |
 | [ ]  | S    | Toggle series monitoring                                                                 | PUT /series/{id}                                    |
 | [ ]  | R    | Toggle movie monitoring                                                                  | PUT /movie/{id}                                     |
-| [ ]  | SR   | Bulk edit: monitoring, quality profile, root folder (with or without moving files), tags | PUT /series/editor (S), PUT /movie/editor (R)       |
-| [ ]  | SR   | Bulk delete, optionally with files and import exclusion                                  | DELETE /series/editor (S), DELETE /movie/editor (R) |
-| [ ]  | S    | Bulk season monitoring                                                                   | POST /seasonPass                                    |
-| [ ]  | SR   | Bulk rename files                                                                        | POST /command `RenameSeries` (S), `RenameMovie` (R) |
-| [ ]  | S    | Update all / selected series                                                             | POST /command `RefreshSeries`                       |
-| [ ]  | R    | Update all / selected movies                                                             | POST /command `RefreshMovie`                        |
+| [x]  | SR   | Bulk edit: monitoring, quality profile, root folder (with or without moving files), tags | PUT /series/editor (S), PUT /movie/editor (R)       |
+| [x]  | SR   | Bulk delete, optionally with files and import exclusion                                  | DELETE /series/editor (S), DELETE /movie/editor (R) |
+| [x]  | S    | Bulk season monitoring                                                                   | POST /seasonPass                                    |
+| [x]  | SR   | Bulk rename files                                                                        | POST /command `RenameSeries` (S), `RenameMovie` (R) |
+| [x]  | S    | Update all / selected series                                                             | POST /command `RefreshSeries`                       |
+| [x]  | R    | Update all / selected movies                                                             | POST /command `RefreshMovie`                        |
 | [x]  | SR   | RSS sync                                                                                 | POST /command `RssSync`                             |
 
 ## Series details (`/series/:titleSlug`)

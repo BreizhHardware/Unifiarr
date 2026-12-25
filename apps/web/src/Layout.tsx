@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 
 import { AddPage } from './AddPage';
+import { BulkEditPage } from './BulkEditPage';
 import { CalendarPage } from './CalendarPage';
 import { CollectionsPage } from './CollectionsPage';
 import { DetailsRoute } from './DetailsPage';
@@ -113,6 +114,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               element={<ImportPage instances={instances} />}
             />
             <Route path="/discover" element={<DiscoverPage instances={instances} />} />
+            <Route path="/library/edit" element={<BulkEditPage instances={instances ?? []} />} />
             <Route path="/wanted" element={<WantedPage instances={instances} />} />
             <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />

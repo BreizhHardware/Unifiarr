@@ -78,6 +78,13 @@ edition and indexer flags of one or several files, and deletes the selected ones
 confirmation. **Rename files** shows the new names the settings of the application would give before
 renaming the files you keep checked.
 
+## Editing several titles
+
+**Edit several**, on the library page, works on one instance at a time. It changes the monitoring,
+quality profile, series type or minimum availability, root folder and tags of the selected titles,
+applies a season monitoring choice, updates them, renames their files and deletes them. Deleting
+asks for confirmation and keeps the files unless **Delete files** is checked.
+
 ## Editing
 
 **Edit** on the page of a title changes its quality profile, tags, type or availability, and its folder. Choosing a root folder moves it there under the name the instance gives it; files only follow when **Move the files** is ticked. Collections are edited several at once, and can be refreshed.

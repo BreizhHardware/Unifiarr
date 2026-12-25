@@ -130,9 +130,12 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
     <PageContent
       title={translate('navLibrary')}
       actions={
-        <button type="button" onClick={() => void rssSync()}>
-          {translate('rssSync')}
-        </button>
+        <>
+          <Link to="/library/edit">{translate('bulkEdit')}</Link>
+          <button type="button" onClick={() => void rssSync()}>
+            {translate('rssSync')}
+          </button>
+        </>
       }
     >
       {message}

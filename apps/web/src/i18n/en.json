@@ -247,5 +247,21 @@
   "confirmDeleteFiles": "Delete {count} files from disk? This cannot be undone.",
   "renameFiles": "Rename files",
   "rename": "Rename",
-  "nothingToRename": "Every file is already named as the settings ask."
+  "nothingToRename": "Every file is already named as the settings ask.",
+  "bulkEdit": "Edit several",
+  "selectAll": "Select all",
+  "selectNone": "Select none",
+  "selectedCount": "{count} selected",
+  "updateAll": "Update all",
+  "updateSelected": "Update selected",
+  "renameSelected": "Rename the files of the selected",
+  "tagsChange": "Tag change",
+  "tagsAdd": "Add",
+  "tagsRemove": "Remove",
+  "tagsReplace": "Replace",
+  "seasonMonitoring": "Season monitoring",
+  "apply": "Apply",
+  "confirmRename": "Rename the files of {count} titles?",
+  "confirmDeleteTitles": "Delete {count} titles? Their files are kept. This cannot be undone.",
+  "confirmDeleteWithFiles": "Delete {count} titles and their files from disk? This cannot be undone."
 }
