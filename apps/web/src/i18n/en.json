@@ -263,5 +263,17 @@
   "apply": "Apply",
   "confirmRename": "Rename the files of {count} titles?",
   "confirmDeleteTitles": "Delete {count} titles? Their files are kept. This cannot be undone.",
-  "confirmDeleteWithFiles": "Delete {count} titles and their files from disk? This cannot be undone."
+  "confirmDeleteWithFiles": "Delete {count} titles and their files from disk? This cannot be undone.",
+  "calendarFeed": "iCal feed",
+  "feedExplanation": "One calendar with the events of every instance, for another calendar application. Anyone who has the link can read it.",
+  "feedEnabled": "● A link is active.",
+  "feedDisabled": "○ No link is active.",
+  "feedCreate": "Create a link",
+  "feedReplace": "Replace the link",
+  "feedDisable": "Disable the link",
+  "feedLink": "Link",
+  "feedAllDay": "All day events",
+  "feedShownOnce": "Copy the link now: it is not shown again.",
+  "confirmReplaceFeed": "Replace the link? Applications using the current one stop receiving events.",
+  "confirmDisableFeed": "Disable the link? Applications using it stop receiving events."
 }

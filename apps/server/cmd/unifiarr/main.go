@@ -19,6 +19,7 @@ import (
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/auth"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/demo"
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/feed"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/proxy"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/server"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/store"
@@ -102,7 +103,7 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 		cancel()
 		connections.Wait()
 	}()
-	return run(ctx, listener, server.New(web.FS(), accounts, api))
+	return run(ctx, listener, server.New(web.FS(), accounts, api, feed.New(db, api.Feed)))
 }
 
 // load returns the configuration and how to reach the instances. The demo has its

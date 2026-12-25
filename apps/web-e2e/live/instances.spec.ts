@@ -451,3 +451,22 @@ test('several titles are changed and deleted at once', async () => {
     await expect(box).toHaveCount(0);
   }
 });
+
+test('one iCal feed joins the feeds of every instance', async () => {
+  const { token } = await (
+    await page.request.post('/api/calendar-feed', {
+      headers: { Origin: new URL(page.url()).origin },
+    })
+  ).json();
+  // The titles are old: look far enough back to find their episodes.
+  const response = await page.request.get(
+    `/feed/calendar.ics?token=${token}&pastDays=30000&unmonitored=true`,
+  );
+  expect(response.status()).toBe(200);
+  const calendar = await response.text();
+  for (const instance of ['sonarr-v4', 'radarr']) {
+    expect(calendar).toContain(`UID:${instance}-`);
+  }
+  expect(calendar).toContain('The Twilight Zone');
+  expect(calendar).toContain('Night of the Living Dead');
+});

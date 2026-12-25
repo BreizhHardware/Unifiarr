@@ -1,6 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { resolve } from 'node:path';
 
+import { request as playwrightRequest } from '@playwright/test';
+
 import { expect, test } from './fixtures';
 
 const url = 'http://127.0.0.1:8774';
@@ -385,4 +387,40 @@ test('files, then a series and a movie are deleted', async ({ page }) => {
     await expect(page).toHaveURL(/\/library/);
     await expect(card).toHaveCount(0);
   }
+});
+
+test('the calendar is read by another application through its own link', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Calendar' }).click();
+  await page.getByRole('button', { name: 'iCal feed' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Create a link' }).click();
+  const link = dialog.getByRole('textbox', { name: 'Link' });
+  await link.focus();
+  await dialog.getByRole('checkbox', { name: /unmonitored/i }).check();
+  await dialog.getByRole('checkbox', { name: 'All day events' }).check();
+  const address = await link.inputValue();
+  // Without any session.
+  const stranger = await playwrightRequest.newContext();
+  const calendar = await stranger.get(address);
+  expect(await calendar.text()).toContain('BEGIN:VEVENT');
+  expect((await stranger.get(address.replace(/token=[^&]+/, 'token=wrong'))).status()).toBe(401);
+  const origin = new URL(address).origin;
+  expect((await stranger.get(`${origin}/api/calendar-feed`)).status()).toBe(401);
+
+  page.once('dialog', (question) => question.dismiss());
+  await dialog.getByRole('button', { name: 'Replace the link' }).click();
+  page.once('dialog', (question) => question.accept());
+  await dialog.getByRole('button', { name: 'Replace the link' }).click();
+  await expect(link).not.toHaveValue(address);
+  expect((await stranger.get(address)).status()).toBe(401);
+  page.once('dialog', (question) => question.dismiss());
+  await dialog.getByRole('button', { name: 'Disable the link' }).click();
+  page.once('dialog', (question) => question.accept());
+  await dialog.getByRole('button', { name: 'Disable the link' }).click();
+  await expect(dialog.getByText('○ No link is active.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  // A closed dialog is hidden at once, and removed a moment later.
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await stranger.dispose();
 });

@@ -13,6 +13,7 @@ import {
   type View,
 } from './calendar';
 import styles from './CalendarPage.module.css';
+import { CalendarFeed } from './CalendarFeed';
 import { command, useActions } from './actions';
 import { translate, type TranslationKey } from './i18n';
 import { monitoring, type Library } from './library';
@@ -132,6 +133,7 @@ export function CalendarPage({ instances }: { instances: Health[] }) {
           <button type="button" onClick={() => void rssSync()}>
             {translate('rssSync')}
           </button>
+          <CalendarFeed />
         </>
       }
     >

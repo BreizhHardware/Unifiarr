@@ -152,6 +152,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		poster(w, r.URL.Host+r.URL.Path)
 		return
 	}
+	if strings.HasPrefix(r.URL.Path, "/feed/") && app.kind != config.Prowlarr {
+		app.feed(w)
+		return
+	}
 	version := "v3"
 	if app.kind == config.Prowlarr {
 		version = "v1"

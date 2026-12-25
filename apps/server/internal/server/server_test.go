@@ -22,7 +22,7 @@ func (denyAll) Require(http.Handler) http.Handler {
 }
 
 func TestCrossSiteWritesAreRefused(t *testing.T) {
-	handler := New(fstest.MapFS{}, denyAll{}, http.NotFoundHandler())
+	handler := New(fstest.MapFS{}, denyAll{}, http.NotFoundHandler(), http.NotFoundHandler())
 	request := httptest.NewRequest(http.MethodPost, "/api/anything", nil)
 	request.Header.Set("Sec-Fetch-Site", "cross-site")
 	rec := httptest.NewRecorder()
@@ -37,7 +37,7 @@ func TestRoutes(t *testing.T) {
 		"index.html":    {Data: []byte("<h1>app</h1>")},
 		"assets/app.js": {Data: []byte("console.log(1)")},
 	}
-	handler := New(assets, denyAll{}, http.NotFoundHandler())
+	handler := New(assets, denyAll{}, http.NotFoundHandler(), http.NotFoundHandler())
 
 	for _, tc := range []struct {
 		path   string
