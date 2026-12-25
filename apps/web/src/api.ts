@@ -31,5 +31,7 @@ export async function request<T>(path: string, body?: object, method?: string): 
     const error = (await response.json().catch(() => ({}))) as { error?: string };
     throw new ApiError(error.error ?? 'internal');
   }
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  // Sonarr and Radarr answer some writes, deletions among them, with nothing.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }

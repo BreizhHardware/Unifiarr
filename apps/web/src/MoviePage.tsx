@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 import { command, update, useActions } from './actions';
+import { request } from './api';
+import { DeleteTitle } from './DeleteTitle';
 import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
 import { EditForm, type Editable } from './EditForm';
@@ -114,6 +116,14 @@ export function MoviePage({ base, instance, id }: Props) {
       await movie.reload();
     });
 
+  const deleteFile = (file: MovieFile) => {
+    if (!window.confirm(translate('confirmDeleteFile', { path: file.relativePath }))) return;
+    void run(async () => {
+      await request(`${base}/moviefile/${file.id}`, undefined, 'DELETE');
+      await Promise.all([movie.reload(), files.reload()]);
+    });
+  };
+
   return (
     <DetailsPage
       instance={instance}
@@ -147,7 +157,10 @@ export function MoviePage({ base, instance, id }: Props) {
     >
       {message}
       {summary && (
-        <EditForm base={base} route="movie" id={id} current={summary} onSaved={movie.reload} />
+        <>
+          <EditForm base={base} route="movie" id={id} current={summary} onSaved={movie.reload} />
+          <DeleteTitle base={base} route="movie" id={id} title={summary.title} />
+        </>
       )}
       <Section
         title={translate('columnFiles')}
@@ -158,6 +171,7 @@ export function MoviePage({ base, instance, id }: Props) {
           translate('columnLanguages'),
           translate('columnReleaseGroup'),
           translate('columnEdition'),
+          translate('columnActions'),
         ]}
         rows={(files.data ?? []).map((file) => ({
           id: file.id,
@@ -168,6 +182,9 @@ export function MoviePage({ base, instance, id }: Props) {
             file.languages?.map((language) => language.name).join(', '),
             file.releaseGroup,
             file.edition,
+            <button key="delete" type="button" onClick={() => deleteFile(file)}>
+              {translate('deleteFile')}
+            </button>,
           ],
         }))}
       />

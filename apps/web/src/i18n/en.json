@@ -214,5 +214,14 @@
   "editSelected": "Edit selected",
   "monitorCollection": "Monitor collection",
   "monitorCollectionMovies": "Monitor movies",
-  "refreshCollections": "Refresh collections"
+  "refreshCollections": "Refresh collections",
+  "delete": "Delete",
+  "deleteFiles": "Delete files",
+  "addExclusion": "Add to the import exclusions",
+  "confirmDeleteTitle": "Delete {title}? This cannot be undone.",
+  "confirmDelete": "Confirm deletion",
+  "cancel": "Cancel",
+  "deleteFile": "Delete file",
+  "deleteEpisodeFile": "Delete the file of episode {number}",
+  "confirmDeleteFile": "Delete the file {path} from disk?"
 }

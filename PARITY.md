@@ -50,7 +50,7 @@ Tick a line only once it is implemented **and tested**.
 | [ ]  | S    | Manage episode files: edit quality, languages, release group, flags; delete | PUT /episodeFile/bulk, DELETE /episodeFile/{id}, DELETE /episodeFile/bulk |
 | [ ]  | S    | History of series, season, episode; mark as failed                          | GET /history/series, GET /history, POST /history/failed/{id}              |
 | [x]  | S    | Edit series, move folder                                                    | PUT /series/{id}, GET /series/{id}/folder                                 |
-| [ ]  | S    | Delete series                                                               | DELETE /series/{id}                                                       |
+| [x]  | S    | Delete series                                                               | DELETE /series/{id}                                                       |
 | [ ]  | S    | Expand or collapse seasons, episode details modal                           | client side                                                               |
 
 ## Movie details (`/movie/:titleSlug`)
@@ -67,7 +67,7 @@ Tick a line only once it is implemented **and tested**.
 | [ ]  | R    | Manage files: edit quality, languages, release group, edition, flags; delete | PUT /movieFile/bulk, DELETE /movieFile/{id}, DELETE /movieFile/bulk |
 | [ ]  | R    | History; mark as failed                                                      | GET /history/movie, POST /history/failed/{id}                       |
 | [x]  | R    | Edit movie, move folder                                                      | PUT /movie/{id}, GET /movie/{id}/folder                             |
-| [ ]  | R    | Delete movie                                                                 | DELETE /movie/{id}                                                  |
+| [x]  | R    | Delete movie                                                                 | DELETE /movie/{id}                                                  |
 
 ## Add and import (`/add/*`)
 
