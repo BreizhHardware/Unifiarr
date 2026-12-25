@@ -192,5 +192,15 @@
   "addSelected": "Add selected ({count})",
   "excludeSelected": "Exclude selected",
   "excluded": "Excluded",
-  "confirmExclude": "Exclude {count} movie(s)? Import lists will not add them any more."
+  "confirmExclude": "Exclude {count} movie(s)? Import lists will not add them any more.",
+  "searchSelected": "Search selected ({count})",
+  "searchAll": "Search all",
+  "select": "Select {name}",
+  "unmonitorItem": "Stop monitoring {name}",
+  "monitorItem": "Monitor {name}",
+  "pageOf": "Page {page} of {pages}",
+  "wantedList": "List",
+  "listMissing": "Missing",
+  "listCutoff": "Cutoff unmet",
+  "monitoredOnly": "Monitored"
 }

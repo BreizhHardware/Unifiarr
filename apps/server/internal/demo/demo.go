@@ -176,6 +176,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		app.importFolders(w, r, "movie")
 	case route == "exclusions/bulk" && r.Method == http.MethodPost:
 		app.exclude(w, r)
+	case route == "wanted/missing", route == "wanted/cutoff":
+		answer(w, http.StatusOK, app.wanted(route == "wanted/missing", r.URL.Query()))
+	case route == "movie/editor" && r.Method == http.MethodPut:
+		app.edit(w, r)
 	case route == "filesystem":
 		answer(w, http.StatusOK, folders(r.URL.Query().Get("path")))
 	case route == "calendar":

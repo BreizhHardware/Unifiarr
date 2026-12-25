@@ -235,6 +235,28 @@ test('a suggested movie is excluded, another added', async () => {
   }
 });
 
+test('the wanted lists of every instance are read and searched', async () => {
+  await page.goto('/wanted');
+  const instances = page.getByRole('combobox', { name: 'Instance' });
+  for (const instance of ['Sonarr v4', 'Sonarr v5', 'Radarr']) {
+    await instances.selectOption({ label: instance });
+    for (const list of ['cutoff', 'missing']) {
+      await page.getByRole('combobox', { name: 'List' }).selectOption(list);
+      await page.getByRole('button', { name: 'Search all' }).click();
+      await expect(page.getByText('✓ Request sent.')).toBeVisible();
+      await expect(page.getByText('Something went wrong')).toHaveCount(0);
+    }
+  }
+  // Radarr has movies without files: one is unmonitored, then found in the other list.
+  const row = page.getByRole('main').getByRole('listitem').first();
+  const button = row.getByRole('button', { name: /^Stop monitoring / });
+  const name = (await button.getAttribute('aria-label'))!.replace('Stop monitoring ', '');
+  await button.click();
+  await page.getByRole('checkbox', { name: 'Monitored' }).uncheck();
+  await page.getByRole('button', { name: `Monitor ${name}` }).click();
+  await expect(page.getByRole('button', { name: `Monitor ${name}` })).toHaveCount(0);
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);
