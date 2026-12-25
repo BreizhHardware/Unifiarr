@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 
+import { AddPage } from './AddPage';
 import { CalendarPage } from './CalendarPage';
 import { CollectionsPage } from './CollectionsPage';
 import { DetailsRoute } from './DetailsPage';
@@ -9,6 +10,7 @@ import { LibraryPage } from './LibraryPage';
 import styles from './Layout.module.css';
 import { MoviePage } from './MoviePage';
 import { PageContent } from './PageContent';
+import { RootFoldersPage } from './RootFoldersPage';
 import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
 import { applyTheme, savedTheme, themes, type Theme } from './theme';
@@ -20,7 +22,6 @@ const upcoming: [string, TranslationKey][] = [
   ['activity', 'navActivity'],
   ['wanted', 'navWanted'],
   ['indexers', 'navIndexers'],
-  ['settings', 'navSettings'],
 ];
 
 const themeLabels: Record<Theme, TranslationKey> = {
@@ -81,6 +82,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
       <div className={styles.body}>
         <nav className={styles.sidebar} data-open={menuOpen} onClick={() => setMenuOpen(false)}>
           <NavLink to="/library">{translate('navLibrary')}</NavLink>
+          <NavLink to="/add">{translate('navAdd')}</NavLink>
           <NavLink to="/collections">{translate('navCollections')}</NavLink>
           <NavLink to="/calendar">{translate('navCalendar')}</NavLink>
           {upcoming.map(([path, label]) => (
@@ -88,6 +90,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               {translate(label)}
             </NavLink>
           ))}
+          <NavLink to="/settings">{translate('navSettings')}</NavLink>
           <NavLink to="/system/status">{translate('navSystem')}</NavLink>
         </nav>
         <main className={styles.content}>
@@ -100,6 +103,8 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           )}
           <Routes>
             <Route path="/library" element={<LibraryPage instances={instances ?? []} />} />
+            <Route path="/add" element={<AddPage instances={instances ?? []} />} />
+            <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />
             <Route

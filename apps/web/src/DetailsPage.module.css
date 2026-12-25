@@ -58,3 +58,19 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.actions label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+ul.actions,
+.list {
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  margin-bottom: 6px;
+}

@@ -73,10 +73,10 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                                | Endpoint                                                                                                       |
 | ---- | ---- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [ ]  | S    | Search and add a series                                         | GET /series/lookup, POST /series                                                                               |
-| [ ]  | R    | Search and add a movie                                          | GET /movie/lookup, POST /movie                                                                                 |
+| [x]  | S    | Search and add a series                                         | GET /series/lookup, POST /series                                                                               |
+| [x]  | R    | Search and add a movie                                          | GET /movie/lookup, POST /movie                                                                                 |
 | [ ]  | SR   | Import an existing library (scan folder, match, import)         | GET /rootFolder/{id}, GET /series/lookup + POST /series/import (S), GET /movie/lookup + POST /movie/import (R) |
-| [ ]  | SR   | Root folders: list, add, remove; folder browser                 | GET, POST /rootFolder, DELETE /rootFolder/{id}, GET /filesystem                                                |
+| [x]  | SR   | Root folders: list, add, remove; folder browser                 | GET, POST /rootFolder, DELETE /rootFolder/{id}, GET /filesystem                                                |
 | [ ]  | R    | Discover movies: recommendations, trending, popular, list items | GET /importlist/movie                                                                                          |
 | [ ]  | R    | Discover: add selected, exclude selected, refresh lists         | POST /importlist/movie, POST /exclusions/bulk, POST /command `ImportListSync`                                  |
 
@@ -86,7 +86,7 @@ Tick a line only once it is implemented **and tested**.
 | ---- | ---- | ---------------------------------------------- | ------------------------------------- |
 | [ ]  | R    | List collections; views, sort, filter, options | GET /collection                       |
 | [ ]  | R    | Toggle monitoring, edit one or several         | PUT /collection/{id}, PUT /collection |
-| [ ]  | R    | Add a missing movie                            | POST /movie                           |
+| [x]  | R    | Add a missing movie                            | POST /movie                           |
 | [ ]  | R    | Refresh collections                            | POST /command `RefreshCollections`    |
 
 ## Calendar (`/calendar`)
@@ -168,7 +168,7 @@ Tick a line only once it is implemented **and tested**.
 | [ ]  | SR   | Media management: read and save | GET /config/mediamanagement, PUT /config/mediamanagement/{id} |
 | [ ]  | SR   | Naming: read and save           | GET /config/naming, PUT /config/naming/{id}                   |
 | [ ]  | SR   | Naming examples                 | GET /config/naming/examples                                   |
-| [ ]  | SR   | Root folders: list, add, remove | GET, POST /rootFolder, DELETE /rootFolder/{id}                |
+| [x]  | SR   | Root folders: list, add, remove | GET, POST /rootFolder, DELETE /rootFolder/{id}                |
 
 ## Settings: profiles and quality
 

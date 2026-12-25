@@ -1,0 +1,38 @@
+.results {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+}
+
+.result img {
+  align-self: start;
+  width: 90px;
+  border-radius: 6px;
+}
+
+.result h2 {
+  margin-top: 0;
+}
+
+.overview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.instances {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

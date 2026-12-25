@@ -70,7 +70,7 @@ describe('collections', () => {
     const films = hd.getAllByRole('listitem', { hidden: true });
     expect(films.map((item) => item.textContent)).toEqual([
       'Film 1 (2001) · ✓ In the library',
-      'Film 2 (2002) · ✗ Not in the library',
+      'Film 2 (2002) · ✗ Not in the library · Add',
     ]);
     expect(await screen.findByText('No collection.')).toBeTruthy();
     expect(await screen.findByText(/Something went wrong/)).toBeTruthy();

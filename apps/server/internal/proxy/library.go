@@ -134,20 +134,29 @@ func (r resource) copy(instance config.Instance) Copy {
 func (a *API) resources(ctx context.Context, instance config.Instance) ([]resource, string, error) {
 	ctx, cancel := context.WithTimeout(ctx, libraryTimeout)
 	defer cancel()
+	version, err := a.version(ctx, instance)
+	if err != nil {
+		return nil, "", err
+	}
+	var result []resource
+	err = a.get(ctx, instance, &result, "api", version, resourceName(instance.Type))
+	return result, version, err
+}
+
+// version is the API version used with an instance.
+func (a *API) version(ctx context.Context, instance config.Instance) (string, error) {
 	var info struct {
 		Current string `json:"current"`
 	}
-	if err := a.get(ctx, instance, &info, "api"); err != nil {
-		return nil, "", err
+	err := a.get(ctx, instance, &info, "api")
+	return apiVersion(instance.Type, info.Current), err
+}
+
+func resourceName(kind config.Type) string {
+	if kind == config.Sonarr {
+		return "series"
 	}
-	route := "movie"
-	if instance.Type == config.Sonarr {
-		route = "series"
-	}
-	var result []resource
-	version := apiVersion(instance.Type, info.Current)
-	err := a.get(ctx, instance, &result, "api", version, route)
-	return result, version, err
+	return "movie"
 }
 
 // library merges the series and movies of every instance. An instance that does
