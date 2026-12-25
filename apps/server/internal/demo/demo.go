@@ -190,6 +190,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, app.calendar(r.URL.Query()))
 	case route == "episode/monitor" && r.Method == http.MethodPut:
 		app.monitor(w, r)
+	case route == "release" && app.kind != config.Prowlarr:
+		search(w, r)
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:

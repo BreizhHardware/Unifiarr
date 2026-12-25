@@ -32,6 +32,7 @@ type API struct {
 	monitor   *Monitor
 	client    *http.Client
 	handler   http.Handler
+	releases  *releases
 }
 
 // New returns the API. signedIn tells whether a long lived request may go on.
@@ -40,6 +41,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	a := &API{
 		instances: instances,
 		monitor:   monitor,
+		releases:  newReleases(),
 		client: &http.Client{
 			Transport:     transport,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -105,6 +107,13 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found")
 		return
 	}
+	searched := releasePath.MatchString(target)
+	if searched && r.Method == http.MethodPost {
+		if err := a.restore(r); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid_request")
+			return
+		}
+	}
 	// What an instance answers must never run in our origin.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	proxy := &httputil.ReverseProxy{
@@ -131,6 +140,13 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 			p.Out.Header = header
 		},
 		ModifyResponse: func(response *http.Response) error {
+			// A compressed answer is refused by sanitize.
+			if searched && r.Method == http.MethodGet && response.StatusCode == http.StatusOK &&
+				response.Header.Get("Content-Encoding") == "" {
+				if err := a.hide(instance.ID, response); err != nil {
+					return err
+				}
+			}
 			if err := a.sanitize(response); err != nil {
 				return err
 			}

@@ -344,3 +344,30 @@ test('the added titles are deleted, keeping the files', async () => {
     await expect(page).toHaveURL(/\/library/, { timeout: 30_000 });
   }
 });
+
+test('a release is searched by hand and grabbed, without the indexer key', async () => {
+  for (const [instance, title, button] of [
+    ['Sonarr v4', 'The Twilight Zone', /^Interactive search of episode 1$/],
+    ['Sonarr v5', 'The Twilight Zone', /^Interactive search of episode 1$/],
+    ['Radarr', 'Night of the Living Dead', /^Interactive search$/],
+  ] as const) {
+    await page.goto('/library');
+    const card = page.getByRole('listitem', { name: title, exact: true });
+    // The same title is on two instances of an application: take the right one.
+    await card.getByRole('link', { name: instance, exact: true }).click();
+    const answers: string[] = [];
+    const listen = async (response: { url: () => string; text: () => Promise<string> }) => {
+      if (response.url().includes('/release')) answers.push(await response.text());
+    };
+    page.on('response', listen);
+    await page.getByRole('button', { name: button }).first().click();
+    const dialog = page.getByRole('dialog');
+    const grab = dialog.getByRole('button', { name: /^Download .*DEMO$/ }).first();
+    await expect(grab).toBeVisible({ timeout: 30_000 });
+    page.once('dialog', (question) => question.accept());
+    await grab.click();
+    await expect(dialog.getByText('✓ Request sent.')).toBeVisible({ timeout: 30_000 });
+    expect(answers.join()).not.toContain('not-a-real-indexer-key');
+    page.off('response', listen);
+  }
+});

@@ -62,6 +62,15 @@ The page of a series or a movie has a **Delete** button. It asks for confirmatio
 on disk unless **Delete files** is checked, and can add the title to the import exclusions. A single
 episode or movie file can also be deleted, after a confirmation.
 
+## Interactive search
+
+The page of a series offers an **Interactive search** for a season or an episode, the page of a
+movie one for the movie. It lists what the indexers offer, with the warnings of the application,
+and downloads the release you choose. A release the application cannot map asks for confirmation.
+
+Some indexers put their API key in the identifier of a release. The browser then only receives a
+substitute, which Unifiarr turns back into the identifier when you download the release.
+
 ## Editing
 
 **Edit** on the page of a title changes its quality profile, tags, type or availability, and its folder. Choosing a root folder moves it there under the name the instance gives it; files only follow when **Move the files** is ticked. Collections are edited several at once, and can be refreshed.

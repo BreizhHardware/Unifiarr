@@ -223,5 +223,19 @@
   "cancel": "Cancel",
   "deleteFile": "Delete file",
   "deleteEpisodeFile": "Delete the file of episode {number}",
-  "confirmDeleteFile": "Delete the file {path} from disk?"
+  "confirmDeleteFile": "Delete the file {path} from disk?",
+  "interactiveSearch": "Interactive search",
+  "interactiveSearchSeason": "Interactive search of season {number}",
+  "interactiveSearchEpisode": "Interactive search of episode {number}",
+  "searchingIndexers": "Searching the indexers…",
+  "noRelease": "No release was found.",
+  "grab": "Download",
+  "grabRelease": "Download {title}",
+  "confirmGrab": "The application cannot tell what {title} is. Download it anyway?",
+  "days": "{count} d",
+  "columnAge": "Age",
+  "columnSize": "Size",
+  "columnPeers": "Peers",
+  "columnScore": "Score",
+  "columnRejections": "Warnings"
 }

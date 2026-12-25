@@ -7,10 +7,11 @@ interface Props {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  wide?: boolean;
 }
 
 // The native dialog traps the focus and closes on Escape.
-export function Modal({ title, onClose, children }: Props) {
+export function Modal({ title, onClose, children, wide }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
 
@@ -19,7 +20,12 @@ export function Modal({ title, onClose, children }: Props) {
   }, []);
 
   return (
-    <dialog ref={dialog} className={styles.modal} aria-labelledby={heading} onClose={onClose}>
+    <dialog
+      ref={dialog}
+      className={wide ? `${styles.modal} ${styles.wide}` : styles.modal}
+      aria-labelledby={heading}
+      onClose={onClose}
+    >
       <h2 id={heading}>{title}</h2>
       {children}
       <form method="dialog">
