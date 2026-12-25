@@ -127,12 +127,12 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                              | Endpoint                                                             |
 | ---- | ---- | --------------------------------------------- | -------------------------------------------------------------------- |
-| [ ]  | SR   | Missing: list, filter, toggle monitoring      | GET /wanted/missing, PUT /episode/monitor (S), PUT /movie/editor (R) |
-| [ ]  | SR   | Cutoff unmet: list, filter, toggle monitoring | GET /wanted/cutoff                                                   |
-| [ ]  | S    | Search selected / all missing                 | POST /command `EpisodeSearch`, `MissingEpisodeSearch`                |
-| [ ]  | S    | Search selected / all cutoff unmet            | POST /command `EpisodeSearch`, `CutoffUnmetEpisodeSearch`            |
-| [ ]  | R    | Search selected / all missing                 | POST /command `MoviesSearch`, `MissingMoviesSearch`                  |
-| [ ]  | R    | Search selected / all cutoff unmet            | POST /command `MoviesSearch`, `CutoffUnmetMoviesSearch`              |
+| [x]  | SR   | Missing: list, filter, toggle monitoring      | GET /wanted/missing, PUT /episode/monitor (S), PUT /movie/editor (R) |
+| [x]  | SR   | Cutoff unmet: list, filter, toggle monitoring | GET /wanted/cutoff                                                   |
+| [x]  | S    | Search selected / all missing                 | POST /command `EpisodeSearch`, `MissingEpisodeSearch`                |
+| [x]  | S    | Search selected / all cutoff unmet            | POST /command `EpisodeSearch`, `CutoffUnmetEpisodeSearch`            |
+| [x]  | R    | Search selected / all missing                 | POST /command `MoviesSearch`, `MissingMoviesSearch`                  |
+| [x]  | R    | Search selected / all cutoff unmet            | POST /command `MoviesSearch`, `CutoffUnmetMoviesSearch`              |
 
 ## Prowlarr indexers (`/`, `/indexers/stats`)
 

@@ -18,11 +18,11 @@ import { StatusPage } from './StatusPage';
 import { applyTheme, savedTheme, themes, type Theme } from './theme';
 import { SignedOut } from './useApi';
 import { useHealth } from './useHealth';
+import { WantedPage } from './WantedPage';
 
 // Sections still to be built, in the order of the upstream sidebars.
 const upcoming: [string, TranslationKey][] = [
   ['activity', 'navActivity'],
-  ['wanted', 'navWanted'],
   ['indexers', 'navIndexers'],
 ];
 
@@ -88,6 +88,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           <NavLink to="/discover">{translate('navDiscover')}</NavLink>
           <NavLink to="/collections">{translate('navCollections')}</NavLink>
           <NavLink to="/calendar">{translate('navCalendar')}</NavLink>
+          <NavLink to="/wanted">{translate('navWanted')}</NavLink>
           {upcoming.map(([path, label]) => (
             <NavLink key={path} to={`/${path}`}>
               {translate(label)}
@@ -112,6 +113,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               element={<ImportPage instances={instances} />}
             />
             <Route path="/discover" element={<DiscoverPage instances={instances} />} />
+            <Route path="/wanted" element={<WantedPage instances={instances} />} />
             <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />

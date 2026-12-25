@@ -51,3 +51,7 @@ Under **Settings**, **Import library** on a root folder lists the folders that n
 ## Discover
 
 The movies each Radarr recommends, those trending or popular, and those of its lists. Select some to add them, or to exclude them so that lists never add them. Their posters are loaded from TMDB, as Radarr does.
+
+## Wanted
+
+The episodes and movies of one instance that are missing, or below the quality cutoff of their profile. Search some or all of them, and change their monitoring.

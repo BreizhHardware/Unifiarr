@@ -7,6 +7,7 @@ import styles from './AddPage.module.css';
 import { request } from './api';
 import forms from './DetailsPage.module.css';
 import { translate, type TranslationKey } from './i18n';
+import { InstanceSelect } from './InstanceSelect';
 import { PageContent } from './PageContent';
 import type { RootFolder } from './RootFoldersPage';
 import { useApi } from './useApi';
@@ -183,18 +184,7 @@ export function DiscoverPage({ instances }: { instances: Health[] | undefined })
     <PageContent title={translate('navDiscover')}>
       {!instances && <p>{translate('loading')}</p>}
       {instances && !instance && <p>{translate('noInstance')}</p>}
-      {movies.length > 1 && (
-        <label>
-          {translate('filterInstance')}{' '}
-          <select value={instance!.id} onChange={(event) => setChosen(event.target.value)}>
-            {movies.map((candidate) => (
-              <option key={candidate.id} value={candidate.id}>
-                {candidate.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      {instance && <InstanceSelect instances={movies} value={instance.id} onChange={setChosen} />}
       {instance && <Suggestions key={instance.id} instance={instance} />}
     </PageContent>
   );

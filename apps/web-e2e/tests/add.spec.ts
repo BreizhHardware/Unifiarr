@@ -158,3 +158,44 @@ test('suggested movies are added or excluded', async ({ page }) => {
   await page.getByRole('button', { name: 'Show more' }).click();
   await expect(page.getByRole('listitem', { name: 'Movie 30' })).toBeVisible();
 });
+
+test('missing and cutoff unmet titles are searched and monitored', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Wanted' }).click();
+  const rows = page.getByRole('main').getByRole('listitem');
+  const instances = page.getByRole('combobox', { name: 'Instance' });
+  for (const index of [0, 1]) {
+    await instances.selectOption({ index });
+    const box = rows.first().getByRole('checkbox');
+    await box.check();
+    await box.uncheck();
+    await box.check();
+    for (const name of ['Search selected (1)', 'Search all']) {
+      await page.getByRole('button', { name }).click();
+      await expect(page.getByText('✓ Request sent.')).toBeVisible();
+    }
+    await rows
+      .first()
+      .getByRole('button', { name: /^Stop monitoring/ })
+      .click();
+    await expect(page.getByText('✓ Request sent.')).toBeVisible();
+  }
+  await page.getByRole('combobox', { name: 'List' }).selectOption('cutoff');
+  await page.getByRole('checkbox', { name: 'Monitored' }).uncheck();
+  await expect(page.getByRole('button', { name: 'Search all' })).toBeVisible();
+
+  const records = Array.from({ length: 20 }, (_, index) => ({
+    id: index + 1,
+    title: `Movie ${index}`,
+    year: 2000,
+    monitored: false,
+  }));
+  await page.route('**/wanted/**', (route) =>
+    route.fulfill({ json: { totalRecords: 45, records } }),
+  );
+  await page.getByRole('checkbox', { name: 'Monitored' }).check();
+  await page.getByRole('button', { name: 'Next ›' }).click();
+  await expect(page.getByText('Page 2 of 3')).toBeVisible();
+  await page.getByRole('button', { name: '‹ Previous' }).click();
+  await expect(page.getByText('Page 1 of 3')).toBeVisible();
+});
