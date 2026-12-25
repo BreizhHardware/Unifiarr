@@ -49,7 +49,7 @@ Tick a line only once it is implemented **and tested**.
 | [ ]  | S    | Preview rename and rename                                                   | GET /rename, POST /command `RenameFiles`                                  |
 | [ ]  | S    | Manage episode files: edit quality, languages, release group, flags; delete | PUT /episodeFile/bulk, DELETE /episodeFile/{id}, DELETE /episodeFile/bulk |
 | [ ]  | S    | History of series, season, episode; mark as failed                          | GET /history/series, GET /history, POST /history/failed/{id}              |
-| [ ]  | S    | Edit series, move folder                                                    | PUT /series/{id}, GET /series/{id}/folder                                 |
+| [x]  | S    | Edit series, move folder                                                    | PUT /series/{id}, GET /series/{id}/folder                                 |
 | [ ]  | S    | Delete series                                                               | DELETE /series/{id}                                                       |
 | [ ]  | S    | Expand or collapse seasons, episode details modal                           | client side                                                               |
 
@@ -66,7 +66,7 @@ Tick a line only once it is implemented **and tested**.
 | [ ]  | R    | Preview rename and rename                                                    | GET /rename, POST /command `RenameFiles`                            |
 | [ ]  | R    | Manage files: edit quality, languages, release group, edition, flags; delete | PUT /movieFile/bulk, DELETE /movieFile/{id}, DELETE /movieFile/bulk |
 | [ ]  | R    | History; mark as failed                                                      | GET /history/movie, POST /history/failed/{id}                       |
-| [ ]  | R    | Edit movie, move folder                                                      | PUT /movie/{id}, GET /movie/{id}/folder                             |
+| [x]  | R    | Edit movie, move folder                                                      | PUT /movie/{id}, GET /movie/{id}/folder                             |
 | [ ]  | R    | Delete movie                                                                 | DELETE /movie/{id}                                                  |
 
 ## Add and import (`/add/*`)
@@ -85,9 +85,9 @@ Tick a line only once it is implemented **and tested**.
 | Done | Apps | Screen or action                               | Endpoint                              |
 | ---- | ---- | ---------------------------------------------- | ------------------------------------- |
 | [ ]  | R    | List collections; views, sort, filter, options | GET /collection                       |
-| [ ]  | R    | Toggle monitoring, edit one or several         | PUT /collection/{id}, PUT /collection |
+| [x]  | R    | Toggle monitoring, edit one or several         | PUT /collection/{id}, PUT /collection |
 | [x]  | R    | Add a missing movie                            | POST /movie                           |
-| [ ]  | R    | Refresh collections                            | POST /command `RefreshCollections`    |
+| [x]  | R    | Refresh collections                            | POST /command `RefreshCollections`    |
 
 ## Calendar (`/calendar`)
 

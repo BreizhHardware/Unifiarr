@@ -257,6 +257,53 @@ test('the wanted lists of every instance are read and searched', async () => {
   await expect(page.getByRole('button', { name: `Monitor ${name}` })).toHaveCount(0);
 });
 
+test('titles and collections are edited on the instances', async () => {
+  const done = page.getByText('✓ Request sent.');
+  for (const [instance, title] of [
+    ['Sonarr v4', 'The Twilight Zone'],
+    ['Sonarr v5', 'The Twilight Zone'],
+    ['Radarr', 'Night of the Living Dead'],
+  ] as const) {
+    await page.goto('/library');
+    const card = page.getByRole('listitem', { name: title, exact: true });
+    await card.getByRole('link', { name: instance, exact: true }).click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    const form = page.getByRole('form', { name: 'Edit' });
+    const path = form.getByRole('textbox', { name: 'Folder path' });
+    const before = await path.inputValue();
+    // Moved by hand, then back under the root folder, which names it again.
+    await path.fill(`${before} moved`);
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(done).toBeVisible();
+    await page.reload();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(path).toHaveValue(`${before} moved`);
+    await form.getByRole('combobox', { name: 'Move to root folder' }).selectOption('/media');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(done).toBeVisible();
+    await page.reload();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(path).toHaveValue(before);
+  }
+
+  await page.goto('/collections');
+  const section = page.getByRole('region', { name: 'Radarr', exact: true });
+  const collection = section.locator('details').first();
+  await collection.locator('summary').click();
+  await collection.getByRole('checkbox').check();
+  const form = section.getByRole('form', { name: 'Edit selected' });
+  for (const [value, shown] of [
+    ['yes', '● Monitored'],
+    ['no', '○ Not monitored'],
+  ] as const) {
+    await form.getByRole('combobox', { name: 'Monitor collection' }).selectOption(value);
+    await form.getByRole('button', { name: /^Edit selected/ }).click();
+    await expect(collection.locator('summary')).toContainText(shown);
+  }
+  await section.getByRole('button', { name: 'Refresh collections' }).click();
+  await expect(section.getByText('✓ Request sent.').first()).toBeVisible();
+});
+
 test('commands of every instance are followed in real time', async () => {
   const seen = await page.evaluate(async (targets) => {
     const socket = new WebSocket(`ws://${window.location.host}/api/events`);

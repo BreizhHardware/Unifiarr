@@ -55,3 +55,7 @@ The movies each Radarr recommends, those trending or popular, and those of its l
 ## Wanted
 
 The episodes and movies of one instance that are missing, or below the quality cutoff of their profile. Search some or all of them, and change their monitoring.
+
+## Editing
+
+**Edit** on the page of a title changes its quality profile, tags, type or availability, and its folder. Choosing a root folder moves it there under the name the instance gives it; files only follow when **Move the files** is ticked. Collections are edited several at once, and can be refreshed.

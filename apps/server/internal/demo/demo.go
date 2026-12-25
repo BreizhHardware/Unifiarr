@@ -180,6 +180,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, app.wanted(route == "wanted/missing", r.URL.Query()))
 	case route == "movie/editor" && r.Method == http.MethodPut:
 		app.edit(w, r)
+	case (app.kind != config.Prowlarr) && strings.HasSuffix(route, "/folder"):
+		answer(w, http.StatusOK, item{"folder": "Demo folder"})
+	case route == "collection" && r.Method == http.MethodPut:
+		app.editCollections(w, r)
 	case route == "filesystem":
 		answer(w, http.StatusOK, folders(r.URL.Query().Get("path")))
 	case route == "calendar":
