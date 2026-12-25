@@ -415,3 +415,39 @@ test('files are corrected, renamed and deleted', async () => {
     await close();
   }
 });
+
+// The titles that the import brought in are removed again, keeping their folders.
+test('several titles are changed and deleted at once', async () => {
+  const done = page.getByText('✓ Request sent.');
+  for (const [instance, title] of [
+    ['Sonarr v4', 'The Andy Griffith Show'],
+    ['Sonarr v5', 'The Andy Griffith Show'],
+    ['Radarr', 'Sherlock Jr.'],
+  ] as const) {
+    await page.goto('/library/edit');
+    await page.getByRole('combobox', { name: 'Instance' }).selectOption({ label: instance });
+    const box = page.getByRole('checkbox', { name: title, exact: true });
+    await box.check();
+    const row = page.getByRole('row').filter({ has: box });
+    const form = page.getByRole('form', { name: 'Edit selected' });
+    await form.getByRole('combobox', { name: 'Quality profile' }).selectOption({ label: 'SD' });
+    await form.getByRole('combobox', { name: 'Monitoring' }).selectOption('true');
+    await form.getByRole('button', { name: 'Change selected (1)' }).click();
+    await expect(row.getByRole('cell', { name: 'SD', exact: true })).toBeVisible();
+    await expect(row).toContainText('● Monitored');
+    if (instance !== 'Radarr') {
+      await page.getByRole('combobox', { name: 'Season monitoring' }).selectOption('none');
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await expect(done).toBeVisible();
+      await expect(row).toContainText('○ Not monitored');
+    }
+    await page.getByRole('button', { name: 'Update selected' }).click();
+    await expect(done).toBeVisible();
+    page.once('dialog', (question) => question.accept());
+    await page.getByRole('button', { name: 'Rename the files of the selected' }).click();
+    await expect(done).toBeVisible();
+    page.once('dialog', (question) => question.accept());
+    await page.getByRole('button', { name: 'Delete selected' }).click();
+    await expect(box).toHaveCount(0);
+  }
+});

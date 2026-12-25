@@ -1,11 +1,7 @@
 package demo
 
 import (
-	"encoding/json"
-	"io"
-	"net/http"
 	"net/url"
-	"slices"
 	"strconv"
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
@@ -44,22 +40,4 @@ func (app *server) wanted(missing bool, query url.Values) item {
 		"page": page, "pageSize": size, "totalRecords": total,
 		"records": records[start:min(total, start+max(0, size))],
 	}
-}
-
-// edit changes the monitoring of several movies.
-func (app *server) edit(w http.ResponseWriter, r *http.Request) {
-	var input struct {
-		MovieIDs  []int `json:"movieIds"`
-		Monitored bool  `json:"monitored"`
-	}
-	if json.NewDecoder(io.LimitReader(r.Body, maxBody)).Decode(&input) != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		return
-	}
-	for _, movie := range app.collections["movie"] {
-		if id, _ := movie["id"].(int); slices.Contains(input.MovieIDs, id) {
-			movie["monitored"] = input.Monitored
-		}
-	}
-	answer(w, http.StatusAccepted, []item{})
 }

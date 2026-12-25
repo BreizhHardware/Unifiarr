@@ -182,8 +182,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		app.exclude(w, r)
 	case route == "wanted/missing", route == "wanted/cutoff":
 		answer(w, http.StatusOK, app.wanted(route == "wanted/missing", r.URL.Query()))
-	case route == "movie/editor" && r.Method == http.MethodPut:
-		app.edit(w, r)
+	case route == "series/editor", route == "movie/editor":
+		app.edit(w, r, strings.TrimSuffix(route, "/editor"))
+	case route == "seasonpass" && r.Method == http.MethodPost:
+		app.seasonPass(w, r)
 	case (app.kind != config.Prowlarr) && strings.HasSuffix(route, "/folder"):
 		answer(w, http.StatusOK, item{"folder": "Demo folder"})
 	case route == "collection" && r.Method == http.MethodPut:
