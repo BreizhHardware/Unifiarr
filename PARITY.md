@@ -46,8 +46,8 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | S    | Refresh and scan                                                            | POST /command `RefreshSeries`                                             |
 | [x]  | S    | Automatic search: series, season, episodes                                  | POST /command `SeriesSearch`, `SeasonSearch`, `EpisodeSearch`             |
 | [x]  | S    | Interactive search (season, episode) and grab                               | GET /release, POST /release                                               |
-| [ ]  | S    | Preview rename and rename                                                   | GET /rename, POST /command `RenameFiles`                                  |
-| [ ]  | S    | Manage episode files: edit quality, languages, release group, flags; delete | PUT /episodeFile/bulk, DELETE /episodeFile/{id}, DELETE /episodeFile/bulk |
+| [x]  | S    | Preview rename and rename                                                   | GET /rename, POST /command `RenameFiles`                                  |
+| [x]  | S    | Manage episode files: edit quality, languages, release group, flags; delete | PUT /episodeFile/bulk, DELETE /episodeFile/{id}, DELETE /episodeFile/bulk |
 | [ ]  | S    | History of series, season, episode; mark as failed                          | GET /history/series, GET /history, POST /history/failed/{id}              |
 | [x]  | S    | Edit series, move folder                                                    | PUT /series/{id}, GET /series/{id}/folder                                 |
 | [x]  | S    | Delete series                                                               | DELETE /series/{id}                                                       |
@@ -63,8 +63,8 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | R    | Refresh and scan                                                             | POST /command `RefreshMovie`                                        |
 | [x]  | R    | Automatic search                                                             | POST /command `MoviesSearch`                                        |
 | [x]  | R    | Interactive search and grab                                                  | GET /release, POST /release                                         |
-| [ ]  | R    | Preview rename and rename                                                    | GET /rename, POST /command `RenameFiles`                            |
-| [ ]  | R    | Manage files: edit quality, languages, release group, edition, flags; delete | PUT /movieFile/bulk, DELETE /movieFile/{id}, DELETE /movieFile/bulk |
+| [x]  | R    | Preview rename and rename                                                    | GET /rename, POST /command `RenameFiles`                            |
+| [x]  | R    | Manage files: edit quality, languages, release group, edition, flags; delete | PUT /movieFile/bulk, DELETE /movieFile/{id}, DELETE /movieFile/bulk |
 | [ ]  | R    | History; mark as failed                                                      | GET /history/movie, POST /history/failed/{id}                       |
 | [x]  | R    | Edit movie, move folder                                                      | PUT /movie/{id}, GET /movie/{id}/folder                             |
 | [x]  | R    | Delete movie                                                                 | DELETE /movie/{id}                                                  |

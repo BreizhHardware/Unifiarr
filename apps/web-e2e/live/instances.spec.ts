@@ -364,10 +364,54 @@ test('a release is searched by hand and grabbed, without the indexer key', async
     const dialog = page.getByRole('dialog');
     const grab = dialog.getByRole('button', { name: /^Download .*DEMO$/ }).first();
     await expect(grab).toBeVisible({ timeout: 30_000 });
-    page.once('dialog', (question) => question.accept());
+    // Only a release the application cannot map asks to confirm.
+    const accept = (question: { accept: () => Promise<void> }) => void question.accept();
+    page.once('dialog', accept);
     await grab.click();
     await expect(dialog.getByText('✓ Request sent.')).toBeVisible({ timeout: 30_000 });
+    page.off('dialog', accept);
     expect(answers.join()).not.toContain('not-a-real-indexer-key');
     page.off('response', listen);
+  }
+});
+
+test('files are corrected, renamed and deleted', async () => {
+  for (const [instance, title] of [
+    ['Sonarr v4', 'The Twilight Zone'],
+    ['Sonarr v5', 'The Twilight Zone'],
+    ['Radarr', 'Metropolis'],
+  ] as const) {
+    await page.goto('/library');
+    const card = page.getByRole('listitem', { name: title, exact: true });
+    await card.getByRole('link', { name: instance, exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    const close = () => dialog.getByRole('button', { name: 'Close' }).click();
+
+    await page.getByRole('button', { name: 'Manage files' }).click();
+    await dialog.getByRole('checkbox').first().check();
+    await dialog.getByRole('combobox', { name: 'Quality' }).selectOption({ label: 'WEBDL-720p' });
+    await dialog.getByRole('textbox', { name: 'Release group' }).fill('LIVE');
+    await dialog.getByRole('button', { name: 'Change selected (1)' }).click();
+    await expect(dialog.getByRole('cell', { name: 'LIVE', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('cell', { name: 'WEBDL-720p' })).toBeVisible();
+    await close();
+
+    await page.getByRole('button', { name: 'Rename files' }).click();
+    await dialog.getByRole('button', { name: 'Rename' }).click();
+    await expect(dialog.getByText('✓ Request sent.')).toBeVisible();
+    await close();
+    // The files take their new name in the background.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Rename files' }).click();
+      await expect(dialog.getByText(/already named/)).toBeVisible({ timeout: 2_000 });
+    }).toPass();
+    await close();
+
+    await page.getByRole('button', { name: 'Manage files' }).click();
+    await dialog.getByRole('checkbox').first().check();
+    page.once('dialog', (question) => question.accept());
+    await dialog.getByRole('button', { name: 'Delete selected' }).click();
+    await expect(dialog.getByText('There is no file.')).toBeVisible();
+    await close();
   }
 });

@@ -71,6 +71,13 @@ and downloads the release you choose. A release the application cannot map asks 
 Some indexers put their API key in the identifier of a release. The browser then only receives a
 substitute, which Unifiarr turns back into the identifier when you download the release.
 
+## Files
+
+**Manage files**, on the page of a series or a movie, corrects the quality, languages, release group,
+edition and indexer flags of one or several files, and deletes the selected ones after a
+confirmation. **Rename files** shows the new names the settings of the application would give before
+renaming the files you keep checked.
+
 ## Editing
 
 **Edit** on the page of a title changes its quality profile, tags, type or availability, and its folder. Choosing a root folder moves it there under the name the instance gives it; files only follow when **Move the files** is ticked. Collections are edited several at once, and can be refreshed.

@@ -8,6 +8,8 @@ import styles from './DetailsPage.module.css';
 import { EditForm, type Editable } from './EditForm';
 import type { Image } from './details';
 import { InteractiveSearch } from './InteractiveSearch';
+import { ManageFiles } from './ManageFiles';
+import { RenameFiles } from './RenameFiles';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -159,6 +161,13 @@ export function MoviePage({ base, instance, id }: Props) {
             target={{ movieId: movieIds[0]! }}
             label={translate('interactiveSearch')}
           />
+          <ManageFiles
+            base={base}
+            route="movie"
+            id={id}
+            onChanged={() => Promise.all([movie.reload(), files.reload()])}
+          />
+          <RenameFiles base={base} route="movie" id={id} />
         </>
       }
     >

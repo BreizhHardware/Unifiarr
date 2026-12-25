@@ -237,5 +237,15 @@
   "columnSize": "Size",
   "columnPeers": "Peers",
   "columnScore": "Score",
-  "columnRejections": "Warnings"
+  "columnRejections": "Warnings",
+  "manageFiles": "Manage files",
+  "noFile": "There is no file.",
+  "noChange": "No change",
+  "indexerFlags": "Indexer flags",
+  "editSelectedCount": "Change selected ({count})",
+  "deleteSelected": "Delete selected",
+  "confirmDeleteFiles": "Delete {count} files from disk? This cannot be undone.",
+  "renameFiles": "Rename files",
+  "rename": "Rename",
+  "nothingToRename": "Every file is already named as the settings ask."
 }
