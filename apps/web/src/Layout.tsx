@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 
+import { ActivityPage } from './ActivityPage';
 import { AddPage } from './AddPage';
 import { BulkEditPage } from './BulkEditPage';
 import { CalendarPage } from './CalendarPage';
@@ -19,13 +20,11 @@ import { StatusPage } from './StatusPage';
 import { applyTheme, savedTheme, themes, type Theme } from './theme';
 import { SignedOut } from './useApi';
 import { useHealth } from './useHealth';
+import { useQueueStatus } from './useQueueStatus';
 import { WantedPage } from './WantedPage';
 
 // Sections still to be built, in the order of the upstream sidebars.
-const upcoming: [string, TranslationKey][] = [
-  ['activity', 'navActivity'],
-  ['indexers', 'navIndexers'],
-];
+const upcoming: [string, TranslationKey][] = [['indexers', 'navIndexers']];
 
 const themeLabels: Record<Theme, TranslationKey> = {
   auto: 'themeAuto',
@@ -44,6 +43,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState(savedTheme);
   const { instances, failed, refresh } = useHealth(onSignedOut);
+  const queue = useQueueStatus(instances);
   const unreachable = instances?.filter((instance) => !instance.reachable) ?? [];
 
   function changeTheme(value: Theme) {
@@ -90,6 +90,21 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           <NavLink to="/collections">{translate('navCollections')}</NavLink>
           <NavLink to="/calendar">{translate('navCalendar')}</NavLink>
           <NavLink to="/wanted">{translate('navWanted')}</NavLink>
+          <NavLink to="/activity">
+            {translate('navActivity')}
+            {queue.totalCount > 0 && ` (${queue.totalCount})`}
+            {queue.errors ? (
+              <span role="img" aria-label={translate('queueHasErrors')}>
+                {' ✗'}
+              </span>
+            ) : (
+              queue.warnings && (
+                <span role="img" aria-label={translate('queueHasWarnings')}>
+                  {' ⚠'}
+                </span>
+              )
+            )}
+          </NavLink>
           {upcoming.map(([path, label]) => (
             <NavLink key={path} to={`/${path}`}>
               {translate(label)}
@@ -116,6 +131,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
             <Route path="/discover" element={<DiscoverPage instances={instances} />} />
             <Route path="/library/edit" element={<BulkEditPage instances={instances ?? []} />} />
             <Route path="/wanted" element={<WantedPage instances={instances} />} />
+            <Route path="/activity" element={<ActivityPage instances={instances} />} />
             <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />

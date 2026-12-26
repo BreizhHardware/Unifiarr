@@ -9,6 +9,7 @@ import { translate } from './i18n';
 import { InstanceSelect } from './InstanceSelect';
 import { monitoring } from './library';
 import { PageContent } from './PageContent';
+import { Pager } from './Pager';
 import { useApi } from './useApi';
 import type { Health } from './useHealth';
 
@@ -76,7 +77,6 @@ function Items({ instance, list, monitored }: Props) {
   ]);
   const records = data?.records ?? [];
   const chosen = records.filter((item) => selected.includes(item.id)).map((item) => item.id);
-  const pages = Math.max(1, Math.ceil((data?.totalRecords ?? 0) / pageSize));
 
   const search = () =>
     run(() =>
@@ -148,17 +148,7 @@ function Items({ instance, list, monitored }: Props) {
           </li>
         ))}
       </ul>
-      {pages > 1 && (
-        <div className={forms.actions}>
-          <button type="button" disabled={page === 1} onClick={() => go(page - 1)}>
-            ‹ {translate('previous')}
-          </button>
-          <span>{translate('pageOf', { page: String(page), pages: String(pages) })}</span>
-          <button type="button" disabled={page >= pages} onClick={() => go(page + 1)}>
-            {translate('next')} ›
-          </button>
-        </div>
-      )}
+      <Pager page={page} total={data?.totalRecords ?? 0} pageSize={pageSize} onChange={go} />
     </>
   );
 }
