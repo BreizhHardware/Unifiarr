@@ -10,6 +10,7 @@ export interface QueueItem {
   statusMessages?: { title: string; messages: string[] }[];
   errorMessage?: string;
   protocol: string;
+  downloadId?: string;
   downloadClient?: string;
   downloadClientHasPostImportCategory?: boolean;
   indexer?: string;

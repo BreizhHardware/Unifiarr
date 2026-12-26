@@ -51,6 +51,14 @@ func TestUpstream(t *testing.T) {
 	do("GET", "http://sonarr.demo.invalid/api/v9/series", "", 404, "")
 	do("GET", "http://elsewhere.example/api", "", 404, "")
 
+	const radarr = "http://radarr.demo.invalid/api/v3/"
+	do("GET", sonarr+"manualimport?folder=/x", "", 200, `"seasonNumber":2`)
+	do("GET", radarr+"manualimport?folder=/x", "", 200, `"movie"`)
+	do("POST", sonarr+"manualimport", `[{"id":2}]`, 200, `"rejections":[]`)
+	do("POST", sonarr+"manualimport", "nope", 400, "")
+	do("GET", sonarr+"parse?title=Copper+Valley+S01", "", 200, "parsedEpisodeInfo")
+	do("GET", radarr+"parse?title=junk", "", 200, `{"title":"junk"}`)
+
 	do("GET", sonarr+"blocklist?page=1&pageSize=10&protocols=torrent", "", 200, `"totalRecords":2`)
 	do("GET", sonarr+"blocklist?page=1&pageSize=10&protocols=usenet", "", 200, `"totalRecords":0`)
 	do("DELETE", sonarr+"blocklist/1", "", 200, "")
