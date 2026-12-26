@@ -131,7 +131,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
             <Route path="/discover" element={<DiscoverPage instances={instances} />} />
             <Route path="/library/edit" element={<BulkEditPage instances={instances ?? []} />} />
             <Route path="/wanted" element={<WantedPage instances={instances} />} />
-            <Route path="/activity" element={<ActivityPage instances={instances} />} />
+            <Route path="/activity/:tab?" element={<ActivityPage instances={instances} />} />
             <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />

@@ -8,6 +8,7 @@ import type { Image } from './details';
 import { InteractiveSearch } from './InteractiveSearch';
 import { ManageFiles } from './ManageFiles';
 import { RenameFiles } from './RenameFiles';
+import { TitleHistory } from './TitleHistory';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -140,6 +141,12 @@ export function SeriesPage({ base, instance, id }: Props) {
             onChanged={() => Promise.all([episodes.reload(), files.reload()])}
           />
           <RenameFiles base={base} route="series" id={id} />
+          <TitleHistory
+            base={base}
+            version={instance.apiVersion!}
+            target={{ seriesId }}
+            label={translate('history')}
+          />
         </>
       }
     >
@@ -197,6 +204,12 @@ export function SeriesPage({ base, instance, id }: Props) {
                 target={{ seriesId, seasonNumber: number }}
                 label={translate('interactiveSearchSeason', { number: String(number) })}
               />
+              <TitleHistory
+                base={base}
+                version={instance.apiVersion!}
+                target={{ seriesId, seasonNumber: number }}
+                label={translate('historySeason', { number: String(number) })}
+              />
             </p>
             <div className={styles.scroll}>
               <table className={styles.table}>
@@ -249,6 +262,14 @@ export function SeriesPage({ base, instance, id }: Props) {
                           version={instance.apiVersion!}
                           target={{ episodeId: episode.id }}
                           label={translate('interactiveSearchEpisode', {
+                            number: String(episode.episodeNumber),
+                          })}
+                        />{' '}
+                        <TitleHistory
+                          base={base}
+                          version={instance.apiVersion!}
+                          target={{ episodeId: episode.id }}
+                          label={translate('historyEpisode', {
                             number: String(episode.episodeNumber),
                           })}
                         />

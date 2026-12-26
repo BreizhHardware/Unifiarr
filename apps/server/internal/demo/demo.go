@@ -132,6 +132,7 @@ func New() *Upstream {
 	for _, app := range upstream.servers {
 		if app.kind != config.Prowlarr {
 			app.downloads()
+			app.events(time.Now())
 		}
 	}
 	return upstream
@@ -214,6 +215,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, app.renames(r.URL.Query()))
 	case app.kind != config.Prowlarr && (route == "queue" || strings.HasPrefix(route, "queue/")):
 		app.queue(w, r, route)
+	case app.kind != config.Prowlarr && (route == "history" || strings.HasPrefix(route, "history/")):
+		app.history(w, r, route)
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:

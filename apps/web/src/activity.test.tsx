@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { App } from './App';
 import { answer, FakeSocket, stubBrowser } from './test/fakes';
+import { TitleHistory } from './TitleHistory';
 
 const instance = (id: string, name: string, type: string, apiVersion?: string) => ({
   id,
@@ -256,5 +257,130 @@ describe('queue', () => {
     cleanup();
     open([], () => undefined);
     expect(await screen.findByText(/No instance/)).toBeTruthy();
+  });
+});
+
+const grabbed = {
+  id: 11,
+  eventType: 'grabbed',
+  sourceTitle: 'Show.S01E01',
+  date: '2026-01-02T03:04:00Z',
+  quality: { quality: { name: 'HDTV-720p' } },
+  data: { indexer: 'Indexer', releaseGroup: '' },
+  seriesId: 2,
+  series: { title: 'Show' },
+  episode: { seasonNumber: 1, episodeNumber: 1 },
+};
+const odd = {
+  id: 12,
+  eventType: 'somethingNew',
+  sourceTitle: 'Film.2001',
+  date: '2026-01-02T03:04:00Z',
+  movieId: 4,
+  movie: { title: 'Film', year: 2001 },
+};
+
+describe('history', () => {
+  it('lists, filters and pages the events, and marks a release as failed', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { sent, read } = open(
+      [instance('tv', 'TV', 'sonarr', 'v5')],
+      (route) => (route.includes('queue/status') ? idle : queue([grabbed, odd], 45)),
+      '/activity/history',
+    );
+    expect(await screen.findByRole('link', { name: 'Show · 1x01' })).toBeTruthy();
+    expect(screen.getByRole('cell', { name: '↓ Grabbed' })).toBeTruthy();
+    expect(screen.getByRole('cell', { name: 'somethingNew' })).toBeTruthy();
+    expect(screen.getByText('indexer')).toBeTruthy();
+    expect(screen.queryByText('releaseGroup')).toBeNull();
+    expect(read.find((route) => route.includes('/history?'))).toContain(
+      'includeSubresources=series&includeSubresources=episode',
+    );
+
+    await click('Mark Show.S01E01 as failed');
+    expect(sent).toEqual([]);
+    confirm.mockReturnValue(true);
+    await click('Mark Show.S01E01 as failed');
+    await screen.findByText('✓ Request sent.');
+    expect(sent).toEqual([['POST', 'instances/tv/api/v5/history/failed/11', undefined]]);
+
+    await click('Next ›');
+    await screen.findByText('Page 2 of 3');
+    choose('Event', '4');
+    await waitFor(() => expect(read.at(-1)).toContain('page=1'));
+    await waitFor(() => expect(read.at(-1)).toContain('eventType=4'));
+  });
+
+  it('asks each API in its own terms, and says when there is nothing', async () => {
+    const radarr = open(
+      [instance('hd', 'HD', 'radarr', 'v3')],
+      (route) => (route.includes('queue/status') ? idle : queue([])),
+      '/activity/history',
+    );
+    expect(await screen.findByText('Nothing has happened yet.')).toBeTruthy();
+    expect(radarr.read.find((route) => route.includes('/history?'))).toContain('includeMovie=true');
+    cleanup();
+    const sonarr = open(
+      [instance('tv', 'TV', 'sonarr', 'v3')],
+      () => undefined,
+      '/activity/history',
+    );
+    expect(await screen.findByText(/Something went wrong/)).toBeTruthy();
+    expect(sonarr.read.find((route) => route.includes('/history?'))).toContain(
+      'includeEpisode=true',
+    );
+  });
+});
+
+describe('history of a title', () => {
+  const read: string[] = [];
+  const sent: string[] = [];
+  const show = (
+    version: string,
+    target: Parameters<typeof TitleHistory>[0]['target'],
+    found: unknown,
+  ) => {
+    cleanup();
+    stubBrowser('/');
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      const route = url.slice('/api/b/'.length);
+      (init ? sent : read).push(route);
+      if (init) return answer(undefined);
+      return found ? answer(found) : answer({ error: 'upstream_failed' }, 502);
+    });
+    render(<TitleHistory base="b" version={version} target={target} label="Past" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Past' }));
+  };
+
+  it('uses the routes of each API version and marks releases as failed', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show('v3', { movieId: 4 }, [grabbed]);
+    await click('Mark Show.S01E01 as failed');
+    confirm.mockReturnValue(true);
+    await click('Mark Show.S01E01 as failed');
+    await screen.findByText('✓ Request sent.');
+    expect(sent).toEqual(['history/failed/11']);
+    fireEvent(screen.getByRole('dialog'), new Event('close'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    for (const [version, target, found] of [
+      ['v3', { seriesId: 2 }, []],
+      ['v3', { seriesId: 2, seasonNumber: 0 }, []],
+      ['v5', { seriesId: 2, seasonNumber: 1 }, []],
+      ['v5', { episodeId: 7 }, []],
+      ['v3', { episodeId: 7 }, { records: [] }],
+    ] as const) {
+      show(version, target, found);
+      expect(await screen.findByText('Nothing has happened yet.')).toBeTruthy();
+    }
+    expect(read.slice(-5)).toEqual([
+      'history/series?seriesId=2',
+      'history/series?seriesId=2&seasonNumber=0',
+      'history/season?seriesId=2&seasonNumber=1',
+      'history/episode?episodeId=7',
+      'history?episodeId=7&page=1&pageSize=100&sortKey=date&sortDirection=descending',
+    ]);
+    show('v5', { seriesId: 2 }, undefined);
+    expect(await screen.findByText(/Something went wrong/)).toBeTruthy();
   });
 });
