@@ -384,3 +384,68 @@ describe('history of a title', () => {
     expect(await screen.findByText(/Something went wrong/)).toBeTruthy();
   });
 });
+
+const blocked = {
+  id: 21,
+  sourceTitle: 'Show.CAM',
+  date: '2026-01-02T03:04:00Z',
+  protocol: 'torrent',
+  message: 'Bad copy',
+  seriesId: 2,
+  series: { title: 'Show' },
+};
+
+describe('blocklist', () => {
+  it('sorts, filters and removes releases, after a confirmation', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { sent, read } = open(
+      [instance('tv', 'TV', 'sonarr', 'v5')],
+      (route) =>
+        route.includes('queue/status')
+          ? idle
+          : queue(
+              [blocked, { id: 22, sourceTitle: 'Film.CAM', movieId: 4, movie: { title: 'Film' } }],
+              45,
+            ),
+      '/activity/blocklist',
+    );
+    await click('Remove Show.CAM from the blocklist');
+    expect(sent).toEqual([]);
+    confirm.mockReturnValue(true);
+    await click('Remove Show.CAM from the blocklist');
+    await screen.findByText('✓ Request sent.');
+    const box = screen.getByRole('checkbox', { name: 'Select Film.CAM' });
+    fireEvent.click(box);
+    fireEvent.click(box);
+    fireEvent.click(box);
+    await click('Remove selected (1)');
+    await click('Clear the blocklist');
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent).toEqual([
+      ['DELETE', 'instances/tv/api/v5/blocklist/21', undefined],
+      ['DELETE', 'instances/tv/api/v5/blocklist/bulk', { ids: [22] }],
+      ['POST', 'instances/tv/api/v5/command', { name: 'ClearBlocklist' }],
+    ]);
+    await click('Next ›');
+    await screen.findByText('Page 2 of 3');
+    choose('Sort by', 'series.sortTitle');
+    choose('Protocol', 'usenet');
+    await waitFor(() =>
+      expect(read.at(-1)).toContain(
+        'blocklist?page=1&pageSize=20&sortKey=series.sortTitle&sortDirection=ascending&protocols=usenet',
+      ),
+    );
+  });
+
+  it('says when nothing is blocked or can be read', async () => {
+    open(
+      [instance('hd', 'HD', 'radarr', 'v3')],
+      (route) => (route.includes('queue/status') ? idle : queue([])),
+      '/activity/blocklist',
+    );
+    expect(await screen.findByText('The blocklist is empty.')).toBeTruthy();
+    cleanup();
+    open([instance('hd', 'HD', 'radarr', 'v3')], () => undefined, '/activity/blocklist');
+    expect(await screen.findByText(/Something went wrong/)).toBeTruthy();
+  });
+});

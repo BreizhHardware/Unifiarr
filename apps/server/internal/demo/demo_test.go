@@ -51,6 +51,12 @@ func TestUpstream(t *testing.T) {
 	do("GET", "http://sonarr.demo.invalid/api/v9/series", "", 404, "")
 	do("GET", "http://elsewhere.example/api", "", 404, "")
 
+	do("GET", sonarr+"blocklist?page=1&pageSize=10&protocols=torrent", "", 200, `"totalRecords":2`)
+	do("GET", sonarr+"blocklist?page=1&pageSize=10&protocols=usenet", "", 200, `"totalRecords":0`)
+	do("DELETE", sonarr+"blocklist/1", "", 200, "")
+	do("DELETE", sonarr+"blocklist/bulk", `{"ids":[2]}`, 200, "")
+	do("GET", sonarr+"blocklist/1", "", 404, "")
+
 	do("GET", sonarr+"queue?page=1&pageSize=10", "", 200, `"totalRecords":3`)
 	do("GET", sonarr+"queue?page=1&pageSize=10&status=delay&protocol=torrent", "", 200, `"totalRecords":1`)
 	do("GET", sonarr+"queue/status", "", 200, `"warnings":true`)

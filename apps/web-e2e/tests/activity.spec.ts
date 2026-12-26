@@ -175,3 +175,32 @@ test('the history of the instances and of the titles can mark releases as failed
   await page.getByRole('link', { name: 'History', exact: true }).click();
   await expect(page.getByText('Nothing has happened yet.')).toBeVisible();
 });
+
+test('releases are removed from the blocklist', async ({ page }) => {
+  await page.getByRole('link', { name: 'Blocklist' }).click();
+  await expect(page.getByRole('row', { name: /The Lighthouse Ledger/ })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Sort by' }).selectOption('sourceTitle');
+  await page.getByRole('combobox', { name: 'Protocol' }).selectOption('torrent');
+
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: /^Remove The Lighthouse Ledger/ }).click();
+  await expect(page.getByRole('row', { name: /The Lighthouse Ledger/ })).toBeHidden();
+  await page.getByRole('button', { name: 'Clear the blocklist' }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+
+  const box = page.getByRole('checkbox', { name: /^Select Orbit of Sparrows/ });
+  await box.check();
+  await box.uncheck();
+  await box.check();
+  await page.getByRole('button', { name: 'Remove selected (1)' }).click();
+  await expect(page.getByText('The blocklist is empty.')).toBeVisible();
+
+  await page.route('**/api/instances/radarr/api/v3/blocklist?*', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    await route.fulfill({ json: { ...body, totalRecords: 45 } });
+  });
+  await page.getByRole('combobox', { name: 'Instance' }).selectOption('radarr');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Page 2 of 3')).toBeVisible();
+});

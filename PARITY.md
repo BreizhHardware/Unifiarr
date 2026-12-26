@@ -108,8 +108,8 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | SR   | Queue: remove (from client, blocklist, skip redownload, change category) | DELETE /queue/{id}, DELETE /queue/bulk                         |
 | [x]  | SR   | Queue: refresh monitored downloads                                       | POST /command `RefreshMonitoredDownloads`                      |
 | [x]  | SR   | History: list, filter, details, mark as failed                           | GET /history, POST /history/failed/{id}                        |
-| [ ]  | SR   | Blocklist: list, remove, remove selected                                 | GET /blocklist, DELETE /blocklist/{id}, DELETE /blocklist/bulk |
-| [ ]  | SR   | Blocklist: clear                                                         | POST /command `ClearBlocklist`                                 |
+| [x]  | SR   | Blocklist: list, remove, remove selected                                 | GET /blocklist, DELETE /blocklist/{id}, DELETE /blocklist/bulk |
+| [x]  | SR   | Blocklist: clear                                                         | POST /command `ClearBlocklist`                                 |
 
 ## Manual import (modal)
 

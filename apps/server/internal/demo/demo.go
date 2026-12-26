@@ -133,6 +133,7 @@ func New() *Upstream {
 		if app.kind != config.Prowlarr {
 			app.downloads()
 			app.events(time.Now())
+			app.blocked(time.Now())
 		}
 	}
 	return upstream
@@ -217,6 +218,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		app.queue(w, r, route)
 	case app.kind != config.Prowlarr && (route == "history" || strings.HasPrefix(route, "history/")):
 		app.history(w, r, route)
+	case app.kind != config.Prowlarr && (route == "blocklist" || strings.HasPrefix(route, "blocklist/")):
+		app.blocklist(w, r, route)
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:

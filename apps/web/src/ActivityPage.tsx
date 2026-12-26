@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { NavLink, useParams } from 'react-router';
 
+import { BlocklistPage } from './BlocklistPage';
 import styles from './DetailsPage.module.css';
 import { HistoryPage } from './HistoryPage';
 import { translate, type TranslationKey } from './i18n';
@@ -13,6 +14,7 @@ import type { Health } from './useHealth';
 const tabs: Record<string, { label: TranslationKey; page: typeof QueuePage }> = {
   queue: { label: 'tabQueue', page: QueuePage },
   history: { label: 'tabHistory', page: HistoryPage },
+  blocklist: { label: 'tabBlocklist', page: BlocklistPage },
 };
 
 export function ActivityPage({ instances }: { instances: Health[] | undefined }) {
