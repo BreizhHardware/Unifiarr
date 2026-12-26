@@ -6,7 +6,9 @@ import { command, useActions } from './actions';
 import { request } from './api';
 import styles from './DetailsPage.module.css';
 import { translate, type TranslationKey } from './i18n';
+import { ImportCandidates } from './ImportCandidates';
 import { formatSize } from './library';
+import { Modal } from './Modal';
 import { Pager } from './Pager';
 import { isPending, name, progress, status, statuses, type QueueItem } from './queue';
 import { RemoveQueueItems } from './RemoveQueueItems';
@@ -86,6 +88,7 @@ function Items({ instance, options, shown }: ItemsProps) {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number[]>([]);
   const [removing, setRemoving] = useState<QueueItem[]>();
+  const [importing, setImporting] = useState<string>();
   const { run, message } = useActions();
   const { data, failed, reload } = useApi<{ totalRecords: number; records: QueueItem[] }>(
     address(instance, page, options),
@@ -188,6 +191,18 @@ function Items({ instance, options, shown }: ItemsProps) {
                       <td key={column}>{columns[column].cell(item)}</td>
                     ))}
                     <td>
+                      {/* A finished download the application could not import by itself. */}
+                      {item.status === 'completed' &&
+                        item.trackedDownloadStatus === 'warning' &&
+                        item.downloadId && (
+                          <button
+                            type="button"
+                            aria-label={translate('importDownload', { title })}
+                            onClick={() => setImporting(item.downloadId)}
+                          >
+                            {translate('tabImport')}
+                          </button>
+                        )}
                       {isPending(item) && (
                         <button
                           type="button"
@@ -221,6 +236,16 @@ function Items({ instance, options, shown }: ItemsProps) {
           setPage(next);
         }}
       />
+      {importing && (
+        <Modal wide title={translate('tabImport')} onClose={() => setImporting(undefined)}>
+          <ImportCandidates
+            base={base}
+            version={instance.apiVersion!}
+            series={instance.type === 'sonarr'}
+            source={{ downloadId: importing }}
+          />
+        </Modal>
+      )}
       {removing && (
         <RemoveQueueItems
           base={base}

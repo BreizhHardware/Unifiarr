@@ -115,13 +115,13 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                                                               | Endpoint                                  |
 | ---- | ---- | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [ ]  | SR   | Choose a folder or download; favourite folders                                                 | GET /filesystem (favourites: client side) |
-| [ ]  | SR   | List candidates with rejections                                                                | GET /manualimport                         |
-| [ ]  | SR   | Reprocess after editing series/movie, season, episodes, quality, languages, group, type, flags | POST /manualimport                        |
-| [ ]  | SR   | Import (move or copy)                                                                          | POST /command `ManualImport`              |
-| [ ]  | S    | Scan downloaded episodes                                                                       | POST /command `DownloadedEpisodesScan`    |
-| [ ]  | R    | Scan downloaded movies                                                                         | POST /command `DownloadedMoviesScan`      |
-| [ ]  | SR   | Parse a release title (test parsing)                                                           | GET /parse                                |
+| [x]  | SR   | Choose a folder or download; favourite folders                                                 | GET /filesystem (favourites: client side) |
+| [x]  | SR   | List candidates with rejections                                                                | GET /manualimport                         |
+| [x]  | SR   | Reprocess after editing series/movie, season, episodes, quality, languages, group, type, flags | POST /manualimport                        |
+| [x]  | SR   | Import (move or copy)                                                                          | POST /command `ManualImport`              |
+| [x]  | S    | Scan downloaded episodes                                                                       | POST /command `DownloadedEpisodesScan`    |
+| [x]  | R    | Scan downloaded movies                                                                         | POST /command `DownloadedMoviesScan`      |
+| [x]  | SR   | Parse a release title (test parsing)                                                           | GET /parse                                |
 
 ## Wanted (`/wanted/*`)
 

@@ -36,7 +36,7 @@ func (app *server) downloads() {
 		value := item{
 			"id": index + 1, key: title["id"], name: title, "size": 2_000_000_000, "protocol": "torrent",
 			"title": title["title"].(string) + " 1080p", "quality": item{"quality": item{"name": "WEBDL-1080p"}},
-			"downloadClient": "Demo client", "indexer": "Demo Indexer",
+			"downloadClient": "Demo client", "downloadId": "demo-download-" + strconv.Itoa(index+1), "indexer": "Demo Indexer",
 		}
 		for field, state := range states[index] {
 			value[field] = state

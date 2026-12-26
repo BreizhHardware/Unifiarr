@@ -220,6 +220,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		app.history(w, r, route)
 	case app.kind != config.Prowlarr && (route == "blocklist" || strings.HasPrefix(route, "blocklist/")):
 		app.blocklist(w, r, route)
+	case app.kind != config.Prowlarr && route == "manualimport":
+		app.manualImport(w, r)
+	case app.kind != config.Prowlarr && route == "parse":
+		answer(w, http.StatusOK, app.parse(r.URL.Query().Get("title")))
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:

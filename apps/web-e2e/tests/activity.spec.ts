@@ -204,3 +204,88 @@ test('releases are removed from the blocklist', async ({ page }) => {
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Page 2 of 3')).toBeVisible();
 });
+
+test('files are listed, corrected and imported by hand', async ({ page }) => {
+  // From a download the application could not import.
+  await page.getByRole('button', { name: /^Import Orbit of Sparrows/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('checkbox', { name: 'Select Demo.Release.mkv' }).check();
+  await dialog.getByRole('button', { name: 'Import selected' }).click();
+  await expect(dialog.getByText('✓ Request sent.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('link', { name: 'Manual import' }).click();
+  await page.getByRole('button', { name: 'Browse' }).click();
+  await page.getByRole('button', { name: 'demo' }).click();
+  await page.getByRole('button', { name: 'Add to favourites' }).click();
+  await page.getByRole('button', { name: 'Scan and import' }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove from favourites' }).click();
+  await page.getByRole('button', { name: 'Add to favourites' }).click();
+  await page.getByRole('textbox', { name: 'Folder path' }).fill('/other');
+  await page.getByRole('button', { name: '★ /demo/' }).click();
+  await page.getByRole('button', { name: 'List files' }).click();
+  await expect(page.getByText('⚠ Unknown title (demonstration)')).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Select all' }).check();
+  await page.getByRole('button', { name: 'Import selected' }).click();
+  await expect(page.getByText('Choose whether to move or copy')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Import mode' }).selectOption('move');
+  await page.getByRole('button', { name: 'Import selected' }).click();
+  await expect(page.getByText('Choose the series of Unknown.mkv')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit Unknown.mkv' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Edit Unknown.mkv' }).click();
+  await page
+    .getByRole('combobox', { name: 'Series', exact: true })
+    .selectOption({ label: 'Copper Valley (2020)' });
+  await page.getByRole('combobox', { name: 'Season' }).selectOption('1');
+  await page.getByRole('checkbox', { name: /^1x02/ }).check();
+  await page.getByRole('combobox', { name: 'Quality' }).selectOption({ label: 'Bluray-1080p' });
+  await page.getByRole('listbox', { name: 'Languages' }).selectOption(['French']);
+  await page.getByRole('listbox', { name: 'Indexer flags' }).selectOption(['Freeleech']);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText('⚠ Unknown title (demonstration)')).toBeHidden();
+  await page.getByRole('button', { name: 'Import selected' }).click();
+  await expect(page.getByText('✓ Request sent.').last()).toBeVisible();
+  // Editing it again starts from what was chosen.
+  await page.getByRole('button', { name: 'Edit Unknown.mkv' }).click();
+  await expect(page.getByRole('checkbox', { name: /^1x02/ })).toBeChecked();
+  await expect(page.getByRole('listbox', { name: 'Indexer flags' })).toHaveValues(['1']);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('textbox', { name: 'Release' }).fill('Copper Valley S01E01');
+  await page.getByRole('button', { name: 'Parse' }).click();
+  await expect(page.getByText('WEBDL-1080p').last()).toBeVisible();
+  await page.getByRole('textbox', { name: 'Release' }).fill('junk');
+  await page.getByRole('button', { name: 'Parse' }).click();
+  await expect(page.getByText('Nothing was recognised in this title.')).toBeVisible();
+
+  // Radarr, a file already in the library, and failures.
+  await page.getByRole('combobox', { name: 'Instance' }).selectOption('radarr');
+  await page.getByRole('textbox', { name: 'Folder path' }).fill('/demo/');
+  await page.route('**/api/instances/radarr/api/v3/manualimport?*', async (route) => {
+    const response = await route.fetch();
+    const [known] = await response.json();
+    await route.fulfill({ json: [{ ...known, movieFileId: 100 }] });
+  });
+  await page.getByRole('button', { name: 'List files' }).click();
+  await page.getByRole('checkbox', { name: 'Select Demo.Release.mkv' }).check();
+  await page.getByRole('combobox', { name: 'Import mode' }).selectOption('copy');
+  await page.getByRole('button', { name: 'Import selected' }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit Demo.Release.mkv' }).click();
+  await page.route('**/api/instances/radarr/api/v3/manualimport', (route) =>
+    route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),
+  );
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText('✗ The request failed.')).toBeVisible();
+  await page.route('**/moviefile/bulk', (route) =>
+    route.fulfill({ status: 502, json: { error: 'upstream_failed' } }),
+  );
+  await page.getByRole('checkbox', { name: 'Select Demo.Release.mkv' }).check();
+  await page.getByRole('button', { name: 'Import selected' }).click();
+  await expect(page.getByText('✗ The request failed.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Select Demo.Release.mkv' }).uncheck();
+});
