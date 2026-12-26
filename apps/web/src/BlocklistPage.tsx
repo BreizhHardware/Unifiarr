@@ -7,6 +7,7 @@ import { request } from './api';
 import styles from './DetailsPage.module.css';
 import { translate, type TranslationKey } from './i18n';
 import { Pager } from './Pager';
+import { TableFrame } from './TableFrame';
 import { useApi } from './useApi';
 import type { Health } from './useHealth';
 
@@ -88,70 +89,64 @@ function Releases({ instance, options }: { instance: Health; options: Options })
       {!data && !failed && <p>{translate('loading')}</p>}
       {data && records.length === 0 && <p>{translate('blocklistEmpty')}</p>}
       {records.length > 0 && (
-        <div className={styles.scroll}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th />
-                <th>{translate('columnTitle')}</th>
-                <th>{translate('columnRelease')}</th>
-                <th>{translate('columnQuality')}</th>
-                <th>{translate('columnProtocol')}</th>
-                <th>{translate('columnIndexer')}</th>
-                <th>{translate('columnDate')}</th>
-                <th>{translate('columnActions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {records.map((entry) => (
-                <tr key={entry.id}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      aria-label={translate('select', { name: entry.sourceTitle })}
-                      checked={selected.includes(entry.id)}
-                      onChange={(event) =>
-                        setSelected(
-                          event.target.checked
-                            ? [...selected, entry.id]
-                            : selected.filter((id) => id !== entry.id),
-                        )
-                      }
-                    />
-                  </td>
-                  <td>
-                    <Link
-                      to={`/${entry.seriesId ? 'series' : 'movie'}/${instance.id}/${entry.seriesId ?? entry.movieId}`}
-                    >
-                      {entry.series?.title ?? entry.movie?.title}
-                    </Link>
-                  </td>
-                  <td>
-                    <div className={styles.path}>{entry.sourceTitle}</div>
-                    {entry.message}
-                  </td>
-                  <td>{entry.quality?.quality?.name}</td>
-                  <td>{entry.protocol}</td>
-                  <td>{entry.indexer}</td>
-                  <td>{new Date(entry.date).toLocaleString()}</td>
-                  <td>
-                    <button
-                      type="button"
-                      aria-label={translate('unblockRelease', { title: entry.sourceTitle })}
-                      onClick={() =>
-                        remove(translate('confirmUnblock', { title: entry.sourceTitle }), () =>
-                          request(`${base}/blocklist/${entry.id}`, undefined, 'DELETE'),
-                        )
-                      }
-                    >
-                      {translate('remove')}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TableFrame
+          columns={[
+            'columnTitle',
+            'columnRelease',
+            'columnQuality',
+            'columnProtocol',
+            'columnIndexer',
+            'columnDate',
+            'columnActions',
+          ]}
+        >
+          {records.map((entry) => (
+            <tr key={entry.id}>
+              <td>
+                <input
+                  type="checkbox"
+                  aria-label={translate('select', { name: entry.sourceTitle })}
+                  checked={selected.includes(entry.id)}
+                  onChange={(event) =>
+                    setSelected(
+                      event.target.checked
+                        ? [...selected, entry.id]
+                        : selected.filter((id) => id !== entry.id),
+                    )
+                  }
+                />
+              </td>
+              <td>
+                <Link
+                  to={`/${entry.seriesId ? 'series' : 'movie'}/${instance.id}/${entry.seriesId ?? entry.movieId}`}
+                >
+                  {entry.series?.title ?? entry.movie?.title}
+                </Link>
+              </td>
+              <td>
+                <div className={styles.path}>{entry.sourceTitle}</div>
+                {entry.message}
+              </td>
+              <td>{entry.quality?.quality?.name}</td>
+              <td>{entry.protocol}</td>
+              <td>{entry.indexer}</td>
+              <td>{new Date(entry.date).toLocaleString()}</td>
+              <td>
+                <button
+                  type="button"
+                  aria-label={translate('unblockRelease', { title: entry.sourceTitle })}
+                  onClick={() =>
+                    remove(translate('confirmUnblock', { title: entry.sourceTitle }), () =>
+                      request(`${base}/blocklist/${entry.id}`, undefined, 'DELETE'),
+                    )
+                  }
+                >
+                  {translate('remove')}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </TableFrame>
       )}
       <Pager
         page={page}
