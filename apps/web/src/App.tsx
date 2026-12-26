@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { request, type Session } from './api';
 import { translate } from './i18n';
 import { Layout } from './Layout';
+import { Logo } from './Logo';
 import { SignInForm } from './SignInForm';
 import styles from './SignInPage.module.css';
 
@@ -42,7 +43,10 @@ export function App() {
   }
   return (
     <main className={styles.main}>
-      <h1>{translate('appName')}</h1>
+      <h1>
+        <Logo size={48} />
+        {translate('appName')}
+      </h1>
       {!session && (
         <p role="status">{translate(session === null ? 'serverOffline' : 'serverChecking')}</p>
       )}
