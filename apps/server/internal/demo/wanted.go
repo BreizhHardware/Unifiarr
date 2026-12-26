@@ -32,6 +32,11 @@ func (app *server) wanted(missing bool, query url.Values) item {
 		}
 		records = append(records, record)
 	}
+	return paged(records, query)
+}
+
+// paged cuts the records into the page the request asks for.
+func paged(records []item, query url.Values) item {
 	page, _ := strconv.Atoi(query.Get("page"))
 	size, _ := strconv.Atoi(query.Get("pageSize"))
 	total := len(records)

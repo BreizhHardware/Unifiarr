@@ -1,0 +1,119 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { resolve } from 'node:path';
+
+import { expect, test } from './fixtures';
+
+const url = 'http://127.0.0.1:8776';
+
+let server: ChildProcess;
+
+// Each test starts from the initial queue of the demonstration.
+test.beforeEach(async ({ page }) => {
+  server = spawn(resolve('../server/dist/unifiarr-e2e'), {
+    env: {
+      UNIFIARR_ADDR: '127.0.0.1:8776',
+      UNIFIARR_DEMO: 'true',
+      GOCOVERDIR: resolve('coverage/go'),
+    },
+  });
+  await new Promise<void>((done) => {
+    server.stderr!.on('data', (chunk: Buffer) => {
+      if (chunk.toString().includes('"listening"')) done();
+    });
+  });
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('link', { name: /^Activity/ }).click();
+});
+
+test.afterEach(async () => {
+  const stopped = new Promise((done) => server.on('close', done));
+  server.kill('SIGTERM');
+  await stopped;
+});
+
+test.describe.configure({ mode: 'serial' });
+
+test('the queue shows the downloads and removes them', async ({ page }) => {
+  await expect(page.getByRole('link', { name: /Activity \(8\)/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'The queue has warnings' }).first()).toBeVisible();
+  await expect(page.getByRole('row', { name: /The Lighthouse Ledger · 1x01/ })).toBeVisible();
+  await expect(page.getByText('⚠ Import blocked')).toBeVisible();
+  await page.getByText('Columns', { exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Indexer' }).check();
+  await expect(page.getByRole('cell', { name: 'Demo Indexer' }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: /^Download Copper Valley/ }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+
+  await page.getByRole('button', { name: /^Remove The Lighthouse Ledger/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('combobox', { name: 'Removal method' })).toHaveValue('ignore');
+  await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByRole('row', { name: /The Lighthouse Ledger/ })).toBeHidden();
+
+  await page.getByRole('checkbox', { name: /^Select Orbit of Sparrows/ }).check();
+  await page.getByRole('checkbox', { name: /^Select Copper Valley/ }).check();
+  await page.getByRole('button', { name: 'Remove selected (2)' }).click();
+  await dialog.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByText('The queue is empty.')).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Instance' }).selectOption('radarr');
+  await expect(page.getByRole('row', { name: /Paper Comet \(2018\)/ })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Status' }).selectOption('delay');
+  await expect(page.getByRole('row', { name: /Seven Winters of Salt/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Paper Comet/ })).toBeHidden();
+});
+
+test('the queue is sorted, filtered and paged, with any API version', async ({ page }) => {
+  for (const column of ['Size', 'Protocol', 'Download client']) {
+    await page.getByText('Columns', { exact: true }).click();
+    await page.getByRole('checkbox', { name: column }).check();
+    await page.getByText('Columns', { exact: true }).click();
+  }
+  await expect(page.getByRole('cell', { name: 'Demo client' }).first()).toBeVisible();
+  await page.getByRole('combobox', { name: 'Sort by' }).selectOption('size');
+  await page.getByRole('combobox', { name: 'Order' }).selectOption('descending');
+  await page.getByRole('combobox', { name: 'Protocol' }).selectOption('torrent');
+  await page.getByRole('checkbox', { name: 'Show unknown items' }).uncheck();
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+
+  const box = page.getByRole('checkbox', { name: /^Select Copper Valley/ });
+  await box.check();
+  await box.uncheck();
+  await box.check();
+  await page.getByRole('button', { name: 'Download selected (1)' }).click();
+  await page.getByRole('checkbox', { name: /^Select Orbit of Sparrows/ }).check();
+  await page.route('**/queue/grab/bulk', (route) => route.fulfill({ json: {} }));
+  await box.check();
+  await page.route('**/api/instances/sonarr/api/v3/queue?*', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const held = { ...body.records[0], id: 9, status: 'delay', trackedDownloadStatus: 'error' };
+    await route.fulfill({ json: { totalRecords: 45, records: [held, { ...held, id: 10 }] } });
+  });
+  await page.getByRole('combobox', { name: 'Sort by' }).selectOption('added');
+  await expect(page.getByText('Page 1 of 3')).toBeVisible();
+  for (const row of await page.getByRole('row', { name: /✗/ }).all()) {
+    await row.getByRole('checkbox').check();
+  }
+  await page.getByRole('button', { name: 'Download selected (2)' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Page 2 of 3')).toBeVisible();
+
+  // Sonarr v5, and the columns chosen before are kept.
+  await page.route('**/api/unified/health', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.instances[0].apiVersion = 'v5';
+    await route.fulfill({ json: body });
+  });
+  await page.route('**/api/instances/sonarr/api/v5/**', (route) =>
+    route.fulfill({ json: { totalRecords: 0, records: [] } }),
+  );
+  await page.getByRole('link', { name: 'System status' }).click();
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.getByRole('link', { name: /^Activity/ }).click();
+  await expect(page.getByText('The queue is empty.')).toBeVisible();
+});

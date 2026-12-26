@@ -101,7 +101,7 @@ func New() *Upstream {
 	}
 	series := titles("The Lighthouse Ledger", "Orbit of Sparrows", "Copper Valley", "Night Shift at Pier Nine")
 	list, files := episodes(series, time.Now())
-	return &Upstream{servers: map[string]*server{
+	upstream := &Upstream{servers: map[string]*server{
 		"sonarr.demo.invalid": {
 			kind: config.Sonarr, version: "4.0.0-demo",
 			collections: map[string][]item{
@@ -129,6 +129,12 @@ func New() *Upstream {
 			},
 		},
 	}}
+	for _, app := range upstream.servers {
+		if app.kind != config.Prowlarr {
+			app.downloads()
+		}
+	}
+	return upstream
 }
 
 // RoundTrip implements http.RoundTripper.
@@ -206,6 +212,8 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		app.files(w, r, strings.TrimSuffix(route, "/bulk"))
 	case route == "rename":
 		answer(w, http.StatusOK, app.renames(r.URL.Query()))
+	case app.kind != config.Prowlarr && (route == "queue" || strings.HasPrefix(route, "queue/")):
+		app.queue(w, r, route)
 	case route == "health":
 		answer(w, http.StatusOK, append([]item{}, app.health...))
 	default:

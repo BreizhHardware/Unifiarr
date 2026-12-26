@@ -189,7 +189,7 @@ describe('layout', () => {
     const menu = await screen.findByRole('button', { name: 'Menu' });
     fireEvent.click(menu);
     expect(menu.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(screen.getByRole('link', { name: 'Activity' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Indexers' }));
     expect(menu.getAttribute('aria-expanded')).toBe('false');
     expect(screen.getByText('This section arrives in a later version.')).toBeTruthy();
 
