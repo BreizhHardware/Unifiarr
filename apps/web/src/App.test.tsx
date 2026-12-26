@@ -191,7 +191,7 @@ describe('layout', () => {
     expect(menu.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(screen.getByRole('link', { name: 'Indexers' }));
     expect(menu.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.getByText('This section arrives in a later version.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Indexers' })).toBeTruthy();
 
     const theme = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Theme' });
     fireEvent.change(theme, { target: { value: 'dark' } });

@@ -16,6 +16,7 @@ func search(w http.ResponseWriter, r *http.Request) {
 			"quality":   item{"quality": item{"name": quality}},
 			"languages": []item{{"name": "English"}}, "customFormatScore": 0,
 			"downloadAllowed": allowed, "rejections": rejections,
+			"categories": []item{{"id": 5040, "name": "TV/HD"}},
 		}
 	}
 	answer(w, http.StatusOK, []item{

@@ -124,13 +124,14 @@ func New() *Upstream {
 				"message": "This warning is part of the demonstration.",
 			}},
 			collections: map[string][]item{
-				"indexer": {{"id": 1, "name": "Demo Indexer", "enable": true}},
-				"tag":     tags(),
+				"tag": tags(),
 			},
 		},
 	}}
 	for _, app := range upstream.servers {
-		if app.kind != config.Prowlarr {
+		if app.kind == config.Prowlarr {
+			app.prowlarrData(time.Now())
+		} else {
 			app.downloads()
 			app.events(time.Now())
 			app.blocked(time.Now())
@@ -180,6 +181,7 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, item{"current": version})
 	case !found:
 		w.WriteHeader(http.StatusNotFound)
+	case app.kind == config.Prowlarr && app.prowlarr(w, r, route):
 	case route == "system/status":
 		answer(w, http.StatusOK, item{"version": app.version})
 	case route == "series/lookup", route == "movie/lookup":

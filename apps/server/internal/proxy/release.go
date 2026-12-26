@@ -20,10 +20,11 @@ const (
 	substitutePrefix = "unifiarr-release-"
 	// The applications forget what they found after 30 minutes.
 	releaseLifetime = time.Hour
-	maxGrabBody     = 64 << 10
+	maxGrabBody     = 1 << 20
 )
 
-var releasePath = regexp.MustCompile(`(?i)^api/v\d+/release/?$`)
+// Sonarr and Radarr call them releases, Prowlarr a search.
+var releasePath = regexp.MustCompile(`(?i)^api/v\d+/(release|search(/bulk)?)/?$`)
 
 type original struct {
 	guid    string
@@ -96,20 +97,34 @@ func (a *API) hide(instance string, response *http.Response) error {
 	return nil
 }
 
-// restore puts the identifier back in the request that grabs a release.
+// restore puts the identifiers back in the request that grabs releases: one, or
+// a list of them.
 func (a *API) restore(r *http.Request) error {
 	data, err := io.ReadAll(io.LimitReader(r.Body, maxGrabBody))
 	if err != nil {
 		return err
 	}
-	var grab map[string]any
+	var grab any
 	if decode(data, &grab) == nil {
-		if guid, ok := grab["guid"].(string); ok && strings.HasPrefix(guid, substitutePrefix) {
-			// An unknown substitute is left: the instance asks to search again.
-			if value, found := a.releases.find(guid); found {
-				grab["guid"] = value
-				data, _ = json.Marshal(grab)
+		found := []any{grab}
+		if list, ok := grab.([]any); ok {
+			found = list
+		}
+		changed := false
+		for _, entry := range found {
+			release, _ := entry.(map[string]any)
+			guid, ok := release["guid"].(string)
+			if !ok || !strings.HasPrefix(guid, substitutePrefix) {
+				continue
 			}
+			// An unknown substitute is left: the instance asks to search again.
+			if value, known := a.releases.find(guid); known {
+				release["guid"] = value
+				changed = true
+			}
+		}
+		if changed {
+			data, _ = json.Marshal(grab)
 		}
 	}
 	r.Body = io.NopCloser(bytes.NewReader(data))

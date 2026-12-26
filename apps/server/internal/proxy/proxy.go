@@ -114,6 +114,13 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if instance.Type == config.Prowlarr && providerPath.MatchString(target) &&
+		(r.Method == http.MethodPut || r.Method == http.MethodPost) {
+		if err := a.unmask(instance, r); err != nil {
+			writeError(w, http.StatusBadGateway, "upstream_failed")
+			return
+		}
+	}
 	// What an instance answers must never run in our origin.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	proxy := &httputil.ReverseProxy{
