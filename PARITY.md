@@ -48,7 +48,7 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | S    | Interactive search (season, episode) and grab                               | GET /release, POST /release                                               |
 | [x]  | S    | Preview rename and rename                                                   | GET /rename, POST /command `RenameFiles`                                  |
 | [x]  | S    | Manage episode files: edit quality, languages, release group, flags; delete | PUT /episodeFile/bulk, DELETE /episodeFile/{id}, DELETE /episodeFile/bulk |
-| [ ]  | S    | History of series, season, episode; mark as failed                          | GET /history/series, GET /history, POST /history/failed/{id}              |
+| [x]  | S    | History of series, season, episode; mark as failed                          | GET /history/series, GET /history, POST /history/failed/{id}              |
 | [x]  | S    | Edit series, move folder                                                    | PUT /series/{id}, GET /series/{id}/folder                                 |
 | [x]  | S    | Delete series                                                               | DELETE /series/{id}                                                       |
 | [ ]  | S    | Expand or collapse seasons, episode details modal                           | client side                                                               |
@@ -65,7 +65,7 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | R    | Interactive search and grab                                                  | GET /release, POST /release                                         |
 | [x]  | R    | Preview rename and rename                                                    | GET /rename, POST /command `RenameFiles`                            |
 | [x]  | R    | Manage files: edit quality, languages, release group, edition, flags; delete | PUT /movieFile/bulk, DELETE /movieFile/{id}, DELETE /movieFile/bulk |
-| [ ]  | R    | History; mark as failed                                                      | GET /history/movie, POST /history/failed/{id}                       |
+| [x]  | R    | History; mark as failed                                                      | GET /history/movie, POST /history/failed/{id}                       |
 | [x]  | R    | Edit movie, move folder                                                      | PUT /movie/{id}, GET /movie/{id}/folder                             |
 | [x]  | R    | Delete movie                                                                 | DELETE /movie/{id}                                                  |
 
@@ -107,7 +107,7 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | SR   | Queue: grab pending items                                                | POST /queue/grab/{id}, POST /queue/grab/bulk                   |
 | [x]  | SR   | Queue: remove (from client, blocklist, skip redownload, change category) | DELETE /queue/{id}, DELETE /queue/bulk                         |
 | [x]  | SR   | Queue: refresh monitored downloads                                       | POST /command `RefreshMonitoredDownloads`                      |
-| [ ]  | SR   | History: list, filter, details, mark as failed                           | GET /history, POST /history/failed/{id}                        |
+| [x]  | SR   | History: list, filter, details, mark as failed                           | GET /history, POST /history/failed/{id}                        |
 | [ ]  | SR   | Blocklist: list, remove, remove selected                                 | GET /blocklist, DELETE /blocklist/{id}, DELETE /blocklist/bulk |
 | [ ]  | SR   | Blocklist: clear                                                         | POST /command `ClearBlocklist`                                 |
 

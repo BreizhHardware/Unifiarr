@@ -10,6 +10,7 @@ import type { Image } from './details';
 import { InteractiveSearch } from './InteractiveSearch';
 import { ManageFiles } from './ManageFiles';
 import { RenameFiles } from './RenameFiles';
+import { TitleHistory } from './TitleHistory';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -168,6 +169,12 @@ export function MoviePage({ base, instance, id }: Props) {
             onChanged={() => Promise.all([movie.reload(), files.reload()])}
           />
           <RenameFiles base={base} route="movie" id={id} />
+          <TitleHistory
+            base={base}
+            version={instance.apiVersion!}
+            target={{ movieId: movieIds[0]! }}
+            label={translate('history')}
+          />
         </>
       }
     >

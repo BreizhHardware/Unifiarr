@@ -50,4 +50,20 @@ func TestUpstream(t *testing.T) {
 	do("GET", sonarr+"movie", "", 404, "")
 	do("GET", "http://sonarr.demo.invalid/api/v9/series", "", 404, "")
 	do("GET", "http://elsewhere.example/api", "", 404, "")
+
+	do("GET", sonarr+"queue?page=1&pageSize=10", "", 200, `"totalRecords":3`)
+	do("GET", sonarr+"queue?page=1&pageSize=10&status=delay&protocol=torrent", "", 200, `"totalRecords":1`)
+	do("GET", sonarr+"queue/status", "", 200, `"warnings":true`)
+	do("POST", sonarr+"queue/grab/3", "", 200, "")
+	do("POST", sonarr+"queue/grab/bulk", `{"ids":[3]}`, 200, "")
+	do("DELETE", sonarr+"queue/1", "", 200, "")
+	do("DELETE", sonarr+"queue/bulk", `{"ids":[2,3]}`, 200, "")
+	do("GET", sonarr+"queue/status", "", 200, `"totalCount":0`)
+	do("GET", sonarr+"queue/unknown", "", 404, "")
+
+	do("GET", sonarr+"history?page=1&pageSize=50&eventType=1", "", 200, `"totalRecords":4`)
+	do("GET", sonarr+"history/series?seriesId=2&seasonNumber=1", "", 200, "Orbit of Sparrows")
+	do("GET", sonarr+"history/series?seriesId=2&seasonNumber=2", "", 200, "[]")
+	do("POST", sonarr+"history/failed/2", "", 200, "")
+	do("GET", sonarr+"history?page=1&pageSize=50&eventType=4", "", 200, `"totalRecords":1`)
 }

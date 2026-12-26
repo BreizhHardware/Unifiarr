@@ -117,3 +117,61 @@ test('the queue is sorted, filtered and paged, with any API version', async ({ p
   await page.getByRole('link', { name: /^Activity/ }).click();
   await expect(page.getByText('The queue is empty.')).toBeVisible();
 });
+
+test('the history of the instances and of the titles can mark releases as failed', async ({
+  page,
+}) => {
+  await page.getByRole('link', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('cell', { name: '✓ Imported' }).first()).toBeVisible();
+  await page.getByText('Details').first().click();
+  await expect(page.getByText('Demo Indexer').first()).toBeVisible();
+
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.getByRole('button', { name: /^Mark The Lighthouse Ledger/ }).click();
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: /^Mark The Lighthouse Ledger/ }).click();
+  await expect(page.getByText('✓ Request sent.')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Event' }).selectOption({ label: 'Download failed' });
+  await expect(page.getByRole('row', { name: /The Lighthouse Ledger/ })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Library' }).click();
+  await page.getByRole('listitem', { name: 'Copper Valley' }).click({ position: { x: 20, y: 20 } });
+  const dialog = page.getByRole('dialog');
+  await page.getByText(/Season 1 · 5 of 5 episodes/).click();
+  for (const name of ['History', 'History of season 1', 'History of episode 1']) {
+    await page.getByRole('button', { name, exact: true }).last().click();
+    await expect(dialog.getByRole('cell', { name: '✓ Imported' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+  }
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await dialog.getByRole('button', { name: /^Mark/ }).click();
+  await expect(dialog.getByText('✓ Request sent.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('link', { name: 'Back to the library' }).click();
+  await page.getByRole('link', { name: 'Seven Winters of Salt' }).click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(dialog.getByRole('cell', { name: '✓ Imported' })).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Close' }).click();
+
+  // Radarr, then Sonarr v5.
+  await page.getByRole('link', { name: /^Activity/ }).click();
+  await page.getByRole('link', { name: 'History', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Instance' }).selectOption('radarr');
+  await expect(page.getByRole('row', { name: /Paper Comet/ }).first()).toBeVisible();
+  await page.route('**/api/unified/health', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.instances[0].apiVersion = 'v5';
+    await route.fulfill({ json: body });
+  });
+  await page.route('**/api/instances/sonarr/api/v5/**', (route) =>
+    route.fulfill({ json: { totalRecords: 0, records: [] } }),
+  );
+  await page.getByRole('link', { name: 'System status' }).click();
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.getByRole('link', { name: /^Activity/ }).click();
+  await page.getByRole('link', { name: 'History', exact: true }).click();
+  await expect(page.getByText('Nothing has happened yet.')).toBeVisible();
+});

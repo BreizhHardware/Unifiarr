@@ -70,7 +70,9 @@ export function status(item: QueueItem): { symbol: string; label: TranslationKey
 export const isPending = (item: QueueItem) =>
   item.status === 'delay' || item.status === 'downloadClientUnavailable';
 
-export function name(item: QueueItem): string {
+type Named = Pick<QueueItem, 'title' | 'movie' | 'series' | 'episode' | 'episodes'>;
+
+export function name(item: Named): string {
   if (item.movie) return `${item.movie.title} (${item.movie.year})`;
   if (!item.series) return item.title;
   const episodes = item.episodes ?? (item.episode ? [item.episode] : []);
