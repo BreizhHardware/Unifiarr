@@ -25,8 +25,12 @@
 .section {
   margin-bottom: 12px;
   border: 1px solid var(--hairline);
-  border-radius: 8px;
-  padding: 8px 12px;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.section > summary ~ * {
+  margin-top: 12px;
 }
 
 .section summary,
@@ -37,32 +41,73 @@
 }
 
 .scroll {
+  margin-bottom: 16px;
   overflow-x: auto;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th,
 .table td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--hairline);
-  text-align: left;
   vertical-align: top;
 }
 
+/* Rows of controls: the same spacing, height and alignment on every page. */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.actions label {
+/* Those that choose or fill something are framed, as one bar. */
+.actions:has(select, input:not([type='checkbox'])):not(:has(> label:only-child)) {
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--paperCard);
+}
+
+.actions label,
+.fields label {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--inkMuted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.actions label:has(> input[type='checkbox']),
+.fields label:has(> input[type='checkbox']) {
+  flex-direction: row;
   align-items: center;
+  gap: 8px;
+  min-height: var(--controlHeight);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.actions summary {
+  min-height: var(--controlHeight);
+  line-height: var(--controlHeight);
+  cursor: pointer;
+}
+
+.actions > label {
+  margin: 0;
+}
+
+.actions > p,
+.actions > span {
+  margin: 0;
+  align-self: center;
+}
+
+/* In a table, the controls of a row stay compact. */
+td .actions {
+  flex-wrap: nowrap;
   gap: 6px;
+  margin: 0;
 }
 
 ul.actions,
@@ -78,19 +123,28 @@ ul.actions,
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 24px;
+  margin-bottom: 20px;
   border-bottom: 1px solid var(--hairline);
 }
 
 .tabs a {
-  padding: 4px 0 8px;
+  padding: 0 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--inkMuted);
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--ink);
 }
 
 /* Marked by its weight and its underline, not by colour alone. */
 .tabs a:global(.active) {
-  border-bottom: 3px solid currentcolor;
+  border-bottom-color: var(--accent);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -99,12 +153,6 @@ ul.actions,
   gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   margin-bottom: 12px;
-}
-
-.fields label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
 .history {

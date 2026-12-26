@@ -1,3 +1,24 @@
+/* The large search of the add page, as in Sonarr. */
+.searchBar {
+  display: flex;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto 24px;
+}
+
+.searchBar input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.searchBar button {
+  min-height: 46px;
+  padding: 0 24px;
+}
+
 .results {
   display: grid;
   gap: 12px;
@@ -8,9 +29,9 @@
 .result {
   display: flex;
   gap: 16px;
-  padding: 12px;
+  padding: 16px;
   border: 1px solid var(--hairline);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .result img {

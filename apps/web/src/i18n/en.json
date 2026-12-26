@@ -484,5 +484,10 @@
   "seriesSearch": "Search",
   "seriesRss": "RSS",
   "seriesAuth": "Authentication",
-  "other": "Other"
+  "other": "Other",
+  "findTitle": "Find a title",
+  "existingTitles": "In the library",
+  "addNewTitle": "Add new",
+  "searchFor": "Search for “{term}”",
+  "searchToAdd": "Search for “{term}” to add it"
 }
