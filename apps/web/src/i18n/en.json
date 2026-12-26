@@ -336,5 +336,12 @@
   "columnDate": "Date",
   "markFailed": "Mark as failed",
   "markFailedRelease": "Mark {title} as failed",
-  "confirmMarkFailed": "Mark {title} as failed? The release is blocklisted and the application may search for another."
+  "confirmMarkFailed": "Mark {title} as failed? The release is blocklisted and the application may search for another.",
+  "tabBlocklist": "Blocklist",
+  "blocklistEmpty": "The blocklist is empty.",
+  "clearBlocklist": "Clear the blocklist",
+  "unblockRelease": "Remove {title} from the blocklist",
+  "confirmUnblock": "Remove {title} from the blocklist? It can be downloaded again.",
+  "confirmUnblockSelected": "Remove {count} releases from the blocklist?",
+  "confirmClearBlocklist": "Clear the whole blocklist? This cannot be undone."
 }
