@@ -52,6 +52,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/instances", a.list)
+	mux.HandleFunc("GET /api/instances/{id}/download/{token}", a.download)
 	mux.HandleFunc("/api/instances/{id}/{path...}", a.relay)
 	mux.HandleFunc("GET /api/unified/health", a.health)
 	mux.HandleFunc("GET /api/unified/library", a.library)
@@ -114,6 +115,13 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if instance.Type == config.Prowlarr && providerPath.MatchString(target) &&
+		(r.Method == http.MethodPut || r.Method == http.MethodPost) {
+		if err := a.unmask(instance, r); err != nil {
+			writeError(w, http.StatusBadGateway, "upstream_failed")
+			return
+		}
+	}
 	// What an instance answers must never run in our origin.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	proxy := &httputil.ReverseProxy{
@@ -143,7 +151,7 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 			// A compressed answer is refused by sanitize.
 			if searched && r.Method == http.MethodGet && response.StatusCode == http.StatusOK &&
 				response.Header.Get("Content-Encoding") == "" {
-				if err := a.hide(instance.ID, response); err != nil {
+				if err := a.hide(instance, response); err != nil {
 					return err
 				}
 			}

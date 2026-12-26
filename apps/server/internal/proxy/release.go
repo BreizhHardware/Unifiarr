@@ -10,24 +10,29 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 )
 
 const (
 	substitutePrefix = "unifiarr-release-"
 	// The applications forget what they found after 30 minutes.
 	releaseLifetime = time.Hour
-	maxGrabBody     = 64 << 10
+	maxGrabBody     = 1 << 20
 )
 
-var releasePath = regexp.MustCompile(`(?i)^api/v\d+/release/?$`)
+// Sonarr and Radarr call them releases, Prowlarr a search.
+var releasePath = regexp.MustCompile(`(?i)^api/v\d+/(release|search(/bulk)?)/?$`)
 
 type original struct {
-	guid    string
-	expires time.Time
+	instance string
+	guid     string
+	expires  time.Time
 }
 
 // releases remembers what the substitutes stand for.
@@ -52,15 +57,15 @@ func (s *releases) keep(instance, guid string) string {
 			delete(s.known, name)
 		}
 	}
-	s.known[substitute] = original{guid: guid, expires: now.Add(releaseLifetime)}
+	s.known[substitute] = original{instance: instance, guid: guid, expires: now.Add(releaseLifetime)}
 	return substitute
 }
 
-func (s *releases) find(substitute string) (string, bool) {
+func (s *releases) find(substitute string) (original, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	entry, found := s.known[substitute]
-	return entry.guid, found && !s.now().After(entry.expires)
+	return entry, found && !s.now().After(entry.expires)
 }
 
 // decode reads a JSON document without losing the precision of its numbers.
@@ -72,7 +77,7 @@ func decode(data []byte, document any) error {
 
 // hide substitutes, in the releases an instance found, the identifiers that
 // masking would otherwise damage.
-func (a *API) hide(instance string, response *http.Response) error {
+func (a *API) hide(instance config.Instance, response *http.Response) error {
 	data, err := io.ReadAll(io.LimitReader(response.Body, maxBody+1))
 	_ = response.Body.Close()
 	if err != nil {
@@ -86,7 +91,16 @@ func (a *API) hide(instance string, response *http.Response) error {
 				item = nested
 			}
 			if guid, ok := item["guid"].(string); ok && a.masker.text(guid) != guid {
-				item["guid"] = a.releases.keep(instance, guid)
+				item["guid"] = a.releases.keep(instance.ID, guid)
+			}
+			if instance.Type != config.Prowlarr {
+				continue
+			}
+			for _, name := range []string{"downloadUrl", "magnetUrl"} {
+				if link, ok := item[name].(string); ok && link != "" {
+					item[name] = "/api/instances/" + url.PathEscape(instance.ID) + "/download/" +
+						a.releases.keep(instance.ID, link)
+				}
 			}
 		}
 		// Decoded JSON can always be encoded.
@@ -96,20 +110,34 @@ func (a *API) hide(instance string, response *http.Response) error {
 	return nil
 }
 
-// restore puts the identifier back in the request that grabs a release.
+// restore puts the identifiers back in the request that grabs releases: one, or
+// a list of them.
 func (a *API) restore(r *http.Request) error {
 	data, err := io.ReadAll(io.LimitReader(r.Body, maxGrabBody))
 	if err != nil {
 		return err
 	}
-	var grab map[string]any
+	var grab any
 	if decode(data, &grab) == nil {
-		if guid, ok := grab["guid"].(string); ok && strings.HasPrefix(guid, substitutePrefix) {
-			// An unknown substitute is left: the instance asks to search again.
-			if value, found := a.releases.find(guid); found {
-				grab["guid"] = value
-				data, _ = json.Marshal(grab)
+		found := []any{grab}
+		if list, ok := grab.([]any); ok {
+			found = list
+		}
+		changed := false
+		for _, entry := range found {
+			release, _ := entry.(map[string]any)
+			guid, ok := release["guid"].(string)
+			if !ok || !strings.HasPrefix(guid, substitutePrefix) {
+				continue
 			}
+			// An unknown substitute is left: the instance asks to search again.
+			if value, known := a.releases.find(guid); known {
+				release["guid"] = value.guid
+				changed = true
+			}
+		}
+		if changed {
+			data, _ = json.Marshal(grab)
 		}
 	}
 	r.Body = io.NopCloser(bytes.NewReader(data))

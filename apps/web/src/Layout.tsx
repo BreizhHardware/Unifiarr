@@ -10,10 +10,10 @@ import { DetailsRoute } from './DetailsPage';
 import { DiscoverPage } from './DiscoverPage';
 import { ImportPage } from './ImportPage';
 import { translate, type TranslationKey } from './i18n';
+import { IndexersPage } from './IndexersPage';
 import { LibraryPage } from './LibraryPage';
 import styles from './Layout.module.css';
 import { MoviePage } from './MoviePage';
-import { PageContent } from './PageContent';
 import { RootFoldersPage } from './RootFoldersPage';
 import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
@@ -22,9 +22,6 @@ import { SignedOut } from './useApi';
 import { useHealth } from './useHealth';
 import { useQueueStatus } from './useQueueStatus';
 import { WantedPage } from './WantedPage';
-
-// Sections still to be built, in the order of the upstream sidebars.
-const upcoming: [string, TranslationKey][] = [['indexers', 'navIndexers']];
 
 const themeLabels: Record<Theme, TranslationKey> = {
   auto: 'themeAuto',
@@ -105,11 +102,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               )
             )}
           </NavLink>
-          {upcoming.map(([path, label]) => (
-            <NavLink key={path} to={`/${path}`}>
-              {translate(label)}
-            </NavLink>
-          ))}
+          <NavLink to="/indexers">{translate('navIndexers')}</NavLink>
           <NavLink to="/settings">{translate('navSettings')}</NavLink>
           <NavLink to="/system/status">{translate('navSystem')}</NavLink>
         </nav>
@@ -161,17 +154,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
                 />
               }
             />
-            {upcoming.map(([path, label]) => (
-              <Route
-                key={path}
-                path={`/${path}`}
-                element={
-                  <PageContent title={translate(label)}>
-                    <p>{translate('notAvailableYet')}</p>
-                  </PageContent>
-                }
-              />
-            ))}
+            <Route path="/indexers/:tab?" element={<IndexersPage instances={instances} />} />
             <Route path="*" element={<Navigate to="/library" replace />} />
           </Routes>
         </main>

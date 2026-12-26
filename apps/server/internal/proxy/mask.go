@@ -19,7 +19,7 @@ var (
 	secretNames = map[string]bool{
 		"apikey": true, "password": true, "passwordconfirmation": true, "passkey": true,
 		"proxypassword": true, "sslcertpassword": true, "oidcclientsecret": true,
-		"accesstoken": true, "refreshtoken": true,
+		"accesstoken": true, "refreshtoken": true, "cookie": true,
 	}
 	secretParameter = regexp.MustCompile(`(?i)((?:apikey|api_key|passkey|torrent_pass|access_token)=)[^&\s"'<>\\]+`)
 )
@@ -74,8 +74,10 @@ func (m masker) value(document any) any {
 		name, _ := node["name"].(string)
 		privacy, _ := node["privacy"].(string)
 		privacy = strings.ToLower(privacy)
+		// Definition based indexers of Prowlarr only give the type of a field.
+		kind, _ := node["type"].(string)
 		if value, ok := node["value"]; ok && value != nil && value != "" &&
-			(privacy == "password" || privacy == "apikey" || secretNames[strings.ToLower(name)]) {
+			(privacy == "password" || privacy == "apikey" || kind == "password" || secretNames[strings.ToLower(name)]) {
 			node["value"] = masked
 		}
 	}

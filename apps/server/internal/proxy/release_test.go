@@ -38,6 +38,11 @@ func TestReleaseIdentifiersAreSubstituted(t *testing.T) {
 		if !strings.Contains(grabbed, `apikey=not-a-real-indexer-key"`) || !strings.Contains(grabbed, `"indexerId":2`) {
 			t.Fatalf("grabbed: %s", grabbed)
 		}
+		// Prowlarr grabs several at once.
+		call(api, "POST", "/api/instances/a/api/v1/search/bulk", `[{"guid":"`+substitute+`"},{"guid":"plain"}]`)
+		if !strings.Contains(grabbed, "not-a-real-indexer-key") || !strings.Contains(grabbed, `"plain"`) {
+			t.Fatalf("grabbed: %s", grabbed)
+		}
 		// Forgotten substitutes and what is not JSON are passed on as they are.
 		api.releases.now = func() time.Time { return time.Now().Add(2 * releaseLifetime) }
 		for _, sent := range []string{`{"guid":"` + substitute + `"}`, "not json"} {

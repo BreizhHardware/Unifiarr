@@ -93,3 +93,26 @@ ul.actions,
   border-bottom: 3px solid currentcolor;
   font-weight: 700;
 }
+
+.fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  margin-bottom: 12px;
+}
+
+.fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history {
+  list-style: none;
+  padding: 0;
+}
+
+.history li {
+  border-bottom: 1px solid var(--hairline);
+  padding: 8px 0;
+}

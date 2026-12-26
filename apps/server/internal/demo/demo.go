@@ -124,13 +124,14 @@ func New() *Upstream {
 				"message": "This warning is part of the demonstration.",
 			}},
 			collections: map[string][]item{
-				"indexer": {{"id": 1, "name": "Demo Indexer", "enable": true}},
-				"tag":     tags(),
+				"tag": tags(),
 			},
 		},
 	}}
 	for _, app := range upstream.servers {
-		if app.kind != config.Prowlarr {
+		if app.kind == config.Prowlarr {
+			app.prowlarrData(time.Now())
+		} else {
 			app.downloads()
 			app.events(time.Now())
 			app.blocked(time.Now())
@@ -168,6 +169,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	if app.kind == config.Prowlarr {
 		version = "v1"
 	}
+	if app.kind == config.Prowlarr && strings.HasSuffix(r.URL.Path, "/download") {
+		_, _ = w.Write([]byte("Fictional release file of the demonstration."))
+		return
+	}
 	route, found := strings.CutPrefix(r.URL.Path, "/api/"+version+"/")
 	if choice, known := fileChoices(route); found && known {
 		answer(w, http.StatusOK, choice)
@@ -180,6 +185,7 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		answer(w, http.StatusOK, item{"current": version})
 	case !found:
 		w.WriteHeader(http.StatusNotFound)
+	case app.kind == config.Prowlarr && app.prowlarr(w, r, route):
 	case route == "system/status":
 		answer(w, http.StatusOK, item{"version": app.version})
 	case route == "series/lookup", route == "movie/lookup":

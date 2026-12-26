@@ -8,7 +8,11 @@ export interface Session {
 }
 
 export class ApiError extends Error {
-  constructor(readonly code: string) {
+  constructor(
+    readonly code: string,
+    // What the server, or an instance through it, explained.
+    readonly body?: unknown,
+  ) {
     super(code);
   }
 }
@@ -29,7 +33,7 @@ export async function request<T>(path: string, body?: object, method?: string): 
   );
   if (!response.ok) {
     const error = (await response.json().catch(() => ({}))) as { error?: string };
-    throw new ApiError(error.error ?? 'internal');
+    throw new ApiError(error.error ?? 'internal', error);
   }
   // Sonarr and Radarr answer some writes, deletions among them, with nothing.
   const text = await response.text();

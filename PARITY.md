@@ -138,28 +138,28 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                         | Endpoint                                |
 | ---- | ---- | -------------------------------------------------------- | --------------------------------------- |
-| [ ]  | P    | List indexers                                            | GET /indexer                            |
-| [ ]  | P    | indexers: available implementations and presets          | GET /indexer/schema                     |
-| [ ]  | P    | indexers: add, edit, clone                               | POST /indexer, PUT /indexer/{id}        |
-| [ ]  | P    | indexers: delete                                         | DELETE /indexer/{id}                    |
-| [ ]  | P    | indexers: test                                           | POST /indexer/test                      |
-| [ ]  | P    | indexers: test all                                       | POST /indexer/testall                   |
-| [ ]  | P    | indexers: bulk edit and tags                             | PUT /indexer/bulk                       |
-| [ ]  | P    | indexers: bulk delete                                    | DELETE /indexer/bulk                    |
-| [ ]  | P    | Indexer info: details, categories, capabilities, history | GET /indexer/{id}, GET /history/indexer |
-| [ ]  | P    | Indexer status (failures)                                | GET /indexerStatus                      |
-| [ ]  | P    | Standard categories                                      | GET /indexer/categories                 |
-| [ ]  | P    | Sync indexers to applications                            | POST /command `ApplicationIndexerSync`  |
-| [ ]  | P    | Statistics with filters                                  | GET /indexerStats                       |
+| [x]  | P    | List indexers                                            | GET /indexer                            |
+| [x]  | P    | indexers: available implementations and presets          | GET /indexer/schema                     |
+| [x]  | P    | indexers: add, edit, clone                               | POST /indexer, PUT /indexer/{id}        |
+| [x]  | P    | indexers: delete                                         | DELETE /indexer/{id}                    |
+| [x]  | P    | indexers: test                                           | POST /indexer/test                      |
+| [x]  | P    | indexers: test all                                       | POST /indexer/testall                   |
+| [x]  | P    | indexers: bulk edit and tags                             | PUT /indexer/bulk                       |
+| [x]  | P    | indexers: bulk delete                                    | DELETE /indexer/bulk                    |
+| [x]  | P    | Indexer info: details, categories, capabilities, history | GET /indexer/{id}, GET /history/indexer |
+| [x]  | P    | Indexer status (failures)                                | GET /indexerStatus                      |
+| [x]  | P    | Standard categories                                      | GET /indexer/categories                 |
+| [x]  | P    | Sync indexers to applications                            | POST /command `ApplicationIndexerSync`  |
+| [x]  | P    | Statistics with filters                                  | GET /indexerStats                       |
 
 ## Prowlarr search and history (`/search`, `/history`)
 
 | Done | Apps | Screen or action                                   | Endpoint                        |
 | ---- | ---- | -------------------------------------------------- | ------------------------------- |
-| [ ]  | P    | Manual search by query, indexers, categories, type | GET /search                     |
-| [ ]  | P    | Grab one or several releases; download links       | POST /search, POST /search/bulk |
-| [ ]  | P    | History: list, filter, details, repeat search      | GET /history                    |
-| [ ]  | P    | History: clear                                     | POST /command `ClearHistory`    |
+| [x]  | P    | Manual search by query, indexers, categories, type | GET /search                     |
+| [x]  | P    | Grab one or several releases; download links       | POST /search, POST /search/bulk |
+| [x]  | P    | History: list, filter, details, repeat search      | GET /history                    |
+| [x]  | P    | History: clear                                     | POST /command `ClearHistory`    |
 
 ## Settings: media management
 

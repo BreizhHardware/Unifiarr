@@ -1,0 +1,81 @@
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.chart {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--paperCard);
+}
+
+.chart figcaption {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The categorical colors, in their fixed order. */
+.series0,
+.legend li:nth-child(1) .key {
+  background: light-dark(#2a78d6, #3987e5);
+}
+
+.series1,
+.legend li:nth-child(2) .key {
+  background: light-dark(#1baf7a, #199e70);
+}
+
+.series2,
+.legend li:nth-child(3) .key {
+  background: light-dark(#eda100, #c98500);
+}
+
+.key {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) 1fr max-content;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.row > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+
+.track span:last-child {
+  border-radius: 0 4px 4px 0;
+}
