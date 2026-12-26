@@ -16,7 +16,7 @@ func search(w http.ResponseWriter, r *http.Request) {
 			"quality":   item{"quality": item{"name": quality}},
 			"languages": []item{{"name": "English"}}, "customFormatScore": 0,
 			"downloadAllowed": allowed, "rejections": rejections,
-			"downloadUrl": "http://prowlarr.demo.invalid/1/download?link=demo",
+			"downloadUrl": "https://prowlarr.demo.invalid/1/download?link=demo",
 			"magnetUrl":   "magnet:?xt=urn:btih:0000000000000000000000000000000000000000",
 			"categories":  []item{{"id": 5040, "name": "TV/HD"}},
 		}
