@@ -1,8 +1,5 @@
 .filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
+  composes: actions from './DetailsPage.module.css';
 }
 
 .month,

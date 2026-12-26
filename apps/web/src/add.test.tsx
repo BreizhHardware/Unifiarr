@@ -86,7 +86,10 @@ describe('adding', () => {
       { type: 'official', name: 'Aired' },
     ];
     const sent = open('/add', reads('series', 'tv', [{ tvdbId: 5, title: 'Show', seasonTypes }]));
-    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: ' show ' } });
+    fireEvent.change(
+      await screen.findByRole('searchbox', { name: 'Search for a series or a movie' }),
+      { target: { value: ' show ' } },
+    );
     await click('Search');
     expect(await screen.findByText(/UHD/, { selector: 'p[role="alert"]' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '✓ In HD' }).getAttribute('href')).toBe('/movie/hd/3');
@@ -166,7 +169,9 @@ describe('adding', () => {
     cleanup();
     open('/add?term=x', { 'unified/search': { results: [], unavailable: [] } });
     expect(await screen.findByText('Nothing found.')).toBeTruthy();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search for a series or a movie' }), {
+      target: { value: '' },
+    });
     await click('Search');
     await waitFor(() => expect(screen.queryByText('Nothing found.')).toBeNull());
     cleanup();

@@ -1,4 +1,5 @@
 // Chooses which instance a page shows.
+import styles from './InstanceSelect.module.css';
 import { translate } from './i18n';
 import type { Health } from './useHealth';
 
@@ -11,7 +12,7 @@ interface Props {
 export function InstanceSelect({ instances, value, onChange }: Props) {
   if (instances.length < 2) return null;
   return (
-    <label>
+    <label className={styles.instance}>
       {translate('filterInstance')}{' '}
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         {instances.map((instance) => (

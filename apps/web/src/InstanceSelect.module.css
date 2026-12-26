@@ -1,0 +1,17 @@
+/* The instance a page shows: the same line above every page that has one. */
+.instance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--inkMuted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Alone in its row, it stays on one line. */
+div > .instance:only-child {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 0;
+}
