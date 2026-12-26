@@ -2,6 +2,7 @@
 import { useState } from 'react';
 
 import styles from './DetailsPage.module.css';
+import { IndexerCharts } from './IndexerCharts';
 import { translate, type TranslationKey } from './i18n';
 import type { Indexer, Named } from './indexers';
 import { useApi } from './useApi';
@@ -64,6 +65,7 @@ function Counts({ path }: { path: string }) {
   ];
   return (
     <>
+      <IndexerCharts {...data} />
       <Table title="tabIndexers" columns={indexerColumns} rows={data.indexers} />
       <Table
         title="userAgents"

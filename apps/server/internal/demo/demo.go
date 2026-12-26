@@ -169,6 +169,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	if app.kind == config.Prowlarr {
 		version = "v1"
 	}
+	if app.kind == config.Prowlarr && strings.HasSuffix(r.URL.Path, "/download") {
+		_, _ = w.Write([]byte("Fictional release file of the demonstration."))
+		return
+	}
 	route, found := strings.CutPrefix(r.URL.Path, "/api/"+version+"/")
 	if choice, known := fileChoices(route); found && known {
 		answer(w, http.StatusOK, choice)

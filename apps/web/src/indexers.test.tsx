@@ -268,8 +268,11 @@ describe('indexers', () => {
         return route.includes('protocols=usenet')
           ? { indexers: [], userAgents: [], hosts: [] }
           : {
-              indexers: [{ indexerName: 'Alpha', numberOfQueries: 3 }],
-              userAgents: [{ userAgent: 'Sonarr' }],
+              indexers: [
+                { indexerName: 'Alpha', numberOfQueries: 3, numberOfFailedQueries: 1 },
+                { indexerName: 'Beta', numberOfQueries: 8, averageResponseTime: 20 },
+              ],
+              userAgents: [{ userAgent: '', numberOfQueries: 2 }],
               hosts: [{ host: 'box' }],
             };
       }
@@ -277,6 +280,9 @@ describe('indexers', () => {
     });
     expect(await screen.findByRole('cell', { name: 'box' })).toBeTruthy();
     await screen.findByRole('option', { name: 'demo' });
+    expect(screen.getByTitle('Search: 8')).toBeTruthy();
+    expect(screen.getByTitle('33.3 %')).toBeTruthy();
+    expect(screen.getByText('Other')).toBeTruthy();
     choose('Period', '7');
     choose('Indexer', '1');
     choose('Tag', 'demo');
@@ -290,7 +296,10 @@ describe('indexers', () => {
     const { sent, read } = open('/indexers/search', (route, method) => {
       if (route.startsWith('search?')) {
         if (route.includes('none')) return [];
-        return [release, { ...release, guid: 'g2', title: 'Other', protocol: 'usenet' }];
+        return [
+          { ...release, downloadUrl: '/api/file', magnetUrl: '/api/magnet' },
+          { ...release, guid: 'g2', title: 'Other', protocol: 'usenet', downloadUrl: '/api/nzb' },
+        ];
       }
       if (route.startsWith('search') && method === 'POST') {
         return refused ? [500, { message: 'No client' }] : {};
@@ -310,6 +319,9 @@ describe('indexers', () => {
     await search('film');
     await click('Download Some.Release');
     await screen.findByText('✓ Request sent.');
+    const file = screen.getByRole('link', { name: 'Save the file of Some.Release' });
+    expect(file.getAttribute('download')).toBe('Some.Release.torrent');
+    expect(screen.getByRole('link', { name: 'Magnet link of Some.Release' })).toBeTruthy();
     expect(read).toContain('search?query=film&type=search&indexerIds=1&categories=2040&limit=100');
     expect(sent.at(-1)).toEqual(['POST', 'search', { guid: 'g1', indexerId: 1 }]);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select Other' }));

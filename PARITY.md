@@ -157,7 +157,7 @@ Tick a line only once it is implemented **and tested**.
 | Done | Apps | Screen or action                                   | Endpoint                        |
 | ---- | ---- | -------------------------------------------------- | ------------------------------- |
 | [x]  | P    | Manual search by query, indexers, categories, type | GET /search                     |
-| [ ]  | P    | Grab one or several releases; download links       | POST /search, POST /search/bulk |
+| [x]  | P    | Grab one or several releases; download links       | POST /search, POST /search/bulk |
 | [x]  | P    | History: list, filter, details, repeat search      | GET /history                    |
 | [x]  | P    | History: clear                                     | POST /command `ClearHistory`    |
 

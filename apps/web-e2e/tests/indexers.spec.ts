@@ -123,6 +123,7 @@ test('the statistics can be filtered', async ({ page }) => {
   await page.getByRole('link', { name: 'Statistics' }).click();
   await expect(page.getByRole('cell', { name: 'Demo Usenet', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'sonarr.demo.invalid' })).toBeVisible();
+  await expect(page.getByRole('figure').filter({ hasText: 'Failure rate' })).toContainText('%');
   await page.getByRole('combobox', { name: 'Period' }).selectOption('7');
   await page.getByRole('combobox', { name: 'Protocol' }).selectOption('torrent');
   await expect(page.getByRole('cell', { name: 'Demo Usenet', exact: true })).toBeHidden();
@@ -138,6 +139,9 @@ test('releases are searched and downloaded, and the history is kept', async ({ p
   await page.getByRole('listbox', { name: 'Indexers' }).selectOption('All torrent indexers');
   await page.getByRole('listbox', { name: 'Categories' }).selectOption('TV/HD');
   await page.locator('form').getByRole('button', { name: 'Search' }).click();
+  const saved = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Save the file of Demo.Release.1080p.WEB-DL' }).click();
+  expect((await saved).suggestedFilename()).toBe('Demo.Release.1080p.WEB-DL.torrent');
   await page.getByRole('button', { name: 'Download Demo.Release.1080p.WEB-DL' }).click();
   await expect(page.getByText('✓ Request sent.')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Select Demo.Release.480p.HDTV' }).check();

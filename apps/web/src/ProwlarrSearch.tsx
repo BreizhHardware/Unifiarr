@@ -23,6 +23,9 @@ interface Release {
   seeders?: number;
   leechers?: number;
   categories?: Category[];
+  // Addresses of this server, which fetches the file.
+  downloadUrl?: string;
+  magnetUrl?: string;
 }
 
 const types: [string, TranslationKey][] = [
@@ -116,6 +119,23 @@ function Results({ base, path }: { base: string; path: string }) {
               >
                 {translate('grab')}
               </button>
+              {release.downloadUrl && (
+                <a
+                  href={release.downloadUrl}
+                  download={`${release.title}.${release.protocol === 'torrent' ? 'torrent' : 'nzb'}`}
+                  aria-label={translate('saveName', { name: release.title })}
+                >
+                  {translate('saveFile')}
+                </a>
+              )}
+              {release.magnetUrl && (
+                <a
+                  href={release.magnetUrl}
+                  aria-label={translate('magnetName', { name: release.title })}
+                >
+                  {translate('magnet')}
+                </a>
+              )}
             </td>
           </tr>
         ))}

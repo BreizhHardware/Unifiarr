@@ -14,7 +14,6 @@ import { IndexersPage } from './IndexersPage';
 import { LibraryPage } from './LibraryPage';
 import styles from './Layout.module.css';
 import { MoviePage } from './MoviePage';
-import { PageContent } from './PageContent';
 import { RootFoldersPage } from './RootFoldersPage';
 import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
