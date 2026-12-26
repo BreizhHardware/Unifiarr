@@ -2,6 +2,8 @@
  * Colors and dimensions taken from Sonarr v5 (frontend/src/Styles),
  * Copyright (C) Sonarr contributors, licensed under GPL-3.0.
  * https://github.com/Sonarr/Sonarr
+ *
+ * The accent differs: violet, for the union of the three applications.
  */
 :root {
   color-scheme: light dark;
@@ -11,11 +13,17 @@
   --hairline: light-dark(oklch(84% 0.012 260), oklch(36% 0.016 260));
   --ink: light-dark(oklch(18% 0.014 260), oklch(90% 0.007 260));
   --textColor: light-dark(oklch(32% 0.012 260), oklch(90% 0.007 260));
-  --accent: light-dark(oklch(78% 0.13 215), oklch(82% 0.115 215));
+  --accent: light-dark(oklch(58% 0.17 300), oklch(78% 0.13 300));
+  --focusRing: color-mix(in oklch, var(--accent) 35%, transparent);
+  --primaryBackground: light-dark(oklch(52% 0.17 300), oklch(56% 0.15 300));
+  --primaryHoverBackground: light-dark(oklch(46% 0.17 300), oklch(62% 0.15 300));
+  --primaryColor: oklch(100% 0 0);
+  --inkMuted: light-dark(oklch(45% 0.012 260), oklch(72% 0.01 260));
+  --inputBorderColor: light-dark(oklch(76% 0.014 260), oklch(45% 0.017 260));
   --successColor: light-dark(oklch(47% 0.085 148), oklch(66% 0.115 148));
   --warningColor: light-dark(oklch(52% 0.095 65), oklch(82% 0.15 80));
   --dangerColor: light-dark(oklch(44% 0.13 28), oklch(70% 0.15 28));
-  --headerBackground: oklch(61.5% 0.108 227);
+  --headerBackground: oklch(48% 0.14 300);
   --headerColor: oklch(100% 0 0);
   --sidebarBackground: light-dark(oklch(86% 0.013 260), oklch(21% 0.014 260));
   --sidebarActiveBackground: light-dark(oklch(95% 0.008 250), oklch(29% 0.015 260));
