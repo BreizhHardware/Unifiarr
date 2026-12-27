@@ -49,6 +49,7 @@ func (app *server) forget(name string, value item) {
 		for _, holder := range app.collections[holders] {
 			if match(holder) {
 				holder["hasFile"] = false
+				delete(holder, "movieFile")
 			}
 		}
 	}

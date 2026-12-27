@@ -427,7 +427,7 @@ func films(movies, tags []item) map[string][]item {
 	for index, movie := range movies {
 		movie["studio"], movie["runtime"] = "Demo Studio", 100+index
 		if movie["hasFile"] == true {
-			movie["movieFile"] = item{"size": 2_000_000_000, "dateAdded": time.Now().AddDate(0, 0, -300).UTC().Format(time.RFC3339)}
+			movie["movieFile"] = item{"id": (index + 1) * 100, "size": 2_000_000_000, "dateAdded": time.Now().AddDate(0, 0, -300).UTC().Format(time.RFC3339)}
 		}
 		// Releases around today, so that the calendar has something to show.
 		today := time.Now().UTC().Truncate(24 * time.Hour)

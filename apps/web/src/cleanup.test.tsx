@@ -31,6 +31,8 @@ const rules = {
   protectFavourites: true,
   excludedTags: [],
   excludedCollections: [],
+  after: 'unmonitor',
+  maxPerRun: 2,
 };
 
 function serve(routes: Record<string, unknown>) {
@@ -112,8 +114,77 @@ describe('cleanup', () => {
     click('Run the dry run');
     await screen.findByText('3 to delete, 3.0 KiB');
     screen.getByText(/2 kept because/);
-    expect(screen.getByRole('link', { name: 'Film' }).getAttribute('href')).toBe('/movie/r/1');
-    expect(screen.getByRole('link', { name: 'Show' }).getAttribute('href')).toBe('/series/s/2');
+    expect(screen.getByRole('link', { name: 'Film (2020)' }).getAttribute('href')).toBe(
+      '/movie/r/1',
+    );
+    expect(screen.getByRole('link', { name: 'Show · Season 1' }).getAttribute('href')).toBe(
+      '/series/s/2',
+    );
+  });
+
+  it('deletes what is chosen once confirmed, and shows the log', async () => {
+    const candidate = (id: number, season?: number) => ({
+      instanceId: 'r',
+      id,
+      title: `T${id}`,
+      season,
+      size: 1024,
+      watched: true,
+      since: '2026-01-01T00:00:00Z',
+    });
+    const entry = (id: number, outcome: string) => ({
+      ...candidate(id, id),
+      id,
+      at: '2026-02-01T00:00:00Z',
+      outcome,
+    });
+    serve({
+      'cleanup/rules': { rules, mediaServers: 1 },
+      'cleanup/preview': {
+        size: 3072,
+        unmatched: 0,
+        candidates: [candidate(1), candidate(2, 1), candidate(3)],
+      },
+      'cleanup/log': [entry(5, 'deleted'), entry(6, 'failed')],
+    });
+    const sent: unknown[] = [];
+    let refuse = false;
+    const get = globalThis.fetch;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      if (url !== '/api/cleanup/delete') return get(url, init);
+      sent.push(JSON.parse(init!.body as string));
+      if (refuse) return answer({ error: 'too_many' }, 400);
+      return answer({ items: [{ outcome: 'deleted' }, { outcome: 'kept' }] });
+    });
+    const confirm = vi.fn(() => false);
+    vi.stubGlobal('confirm', confirm);
+    page();
+    await screen.findByText('Failed', { exact: false });
+    click('Run the dry run');
+    const box = (title: string) => screen.findByRole('checkbox', { name: new RegExp(title) });
+    fireEvent.click(await box('T1'));
+    fireEvent.click(await box('T2'));
+    fireEvent.click(await box('T3'));
+    // Over the limit.
+    const button = () => screen.getByRole('button', { name: /Delete selected/ });
+    expect(button()).toHaveProperty('disabled', true);
+    fireEvent.click(await box('T3'));
+    fireEvent.click(button());
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('2 titles (2.0 KiB)'));
+    expect(sent).toEqual([]);
+    confirm.mockReturnValue(true);
+    refuse = true;
+    fireEvent.click(button());
+    await screen.findByText(/Too many titles/);
+    refuse = false;
+    fireEvent.click(button());
+    await screen.findByText('1 of 2 deleted.');
+    expect(sent[1]).toEqual({
+      items: [
+        { instanceId: 'r', id: 1 },
+        { instanceId: 'r', id: 2, season: 1 },
+      ],
+    });
   });
 
   it('says why nothing is judged', async () => {

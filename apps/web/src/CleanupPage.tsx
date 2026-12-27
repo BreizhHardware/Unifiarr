@@ -21,6 +21,8 @@ interface Rules {
   protectFavourites: boolean;
   excludedTags: string[];
   excludedCollections: string[];
+  after: 'unmonitor' | 'exclude' | 'keep';
+  maxPerRun: number;
 }
 
 interface Candidate {
@@ -32,6 +34,12 @@ interface Candidate {
   size: number;
   watched: boolean;
   since: string;
+}
+
+interface Deletion extends Omit<Candidate, 'id' | 'year'> {
+  id: number;
+  at: string;
+  outcome: string;
 }
 
 interface Result {
@@ -84,6 +92,8 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
       protectFavourites: data.has('protectFavourites'),
       excludedTags: names(data.get('excludedTags')),
       excludedCollections: names(data.get('excludedCollections')),
+      after: data.get('after') as Rules['after'],
+      maxPerRun: Number(data.get('maxPerRun')),
     };
     void run(async () => {
       await request('cleanup/rules', next, 'PUT');
@@ -92,7 +102,7 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
   };
 
   const number = (
-    name: 'watchedDays' | 'unwatchedDays',
+    name: 'watchedDays' | 'unwatchedDays' | 'maxPerRun',
     label: TranslationKey,
     help: TranslationKey,
     min: number,
@@ -158,6 +168,14 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
             <option value="series">{translate('cleanupBySeries')}</option>
           </select>
         </Row>
+        <Row name="cleanupAfter" id={`${id}after`} help="cleanupAfterHelp">
+          <select id={`${id}after`} name="after" defaultValue={rules.after}>
+            <option value="unmonitor">{translate('cleanupUnmonitor')}</option>
+            <option value="exclude">{translate('cleanupExclude')}</option>
+            <option value="keep">{translate('cleanupKeepMonitored')}</option>
+          </select>
+        </Row>
+        {number('maxPerRun', 'cleanupMaxPerRun', 'cleanupMaxPerRunHelp', 1)}
       </section>
       <section className={layout.card}>
         <h2>{translate('cleanupKeep')}</h2>
@@ -178,15 +196,27 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
   );
 }
 
-function DryRun({ instances }: { instances: Health[] }) {
+const reason = ({ watched, since }: { watched: boolean; since: string }) =>
+  translate(watched ? 'cleanupLastPlayed' : 'cleanupNeverPlayed', {
+    date: new Date(since).toLocaleDateString(),
+  });
+
+const keyOf = (found: { instanceId: string; id: number; season?: number }) =>
+  `${found.instanceId} ${found.id} ${found.season ?? ''}`;
+
+function DryRun({ instances, max }: { instances: Health[]; max: number }) {
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState<TranslationKey>();
   const [running, setRunning] = useState(false);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [outcome, setOutcome] = useState<string>();
+  const log = useApi<Deletion[]>('cleanup/log');
 
   async function preview() {
     setRunning(true);
     setResult(undefined);
     setError(undefined);
+    setChosen([]);
     try {
       setResult(await request<Result>('cleanup/preview'));
     } catch (cause) {
@@ -195,6 +225,39 @@ function DryRun({ instances }: { instances: Health[] }) {
     }
     setRunning(false);
   }
+
+  async function remove() {
+    const items = result!.candidates.filter((found) => chosen.includes(keyOf(found)));
+    const size = formatSize(items.reduce((sum, found) => sum + found.size, 0));
+    const question = translate('cleanupConfirm', { count: String(items.length), size });
+    if (!window.confirm(question)) return;
+    setRunning(true);
+    setError(undefined);
+    setOutcome(undefined);
+    try {
+      const answer = await request<{ items: { outcome: string }[] }>('cleanup/delete', {
+        items: items.map(({ instanceId, id, season }) => ({ instanceId, id, season })),
+      });
+      const done = answer.items.filter((item) => item.outcome === 'deleted').length;
+      setOutcome(
+        translate('cleanupDone', { done: String(done), count: String(answer.items.length) }),
+      );
+      setResult(undefined);
+      await log.reload();
+    } catch (cause) {
+      const key = `cleanupError_${cause instanceof ApiError ? cause.code : ''}`;
+      setError(isKey(key) ? (key as TranslationKey) : 'errorUnexpected');
+    }
+    setRunning(false);
+  }
+
+  const named = (found: { title: string; year?: number; season?: number }) =>
+    [
+      found.title + (found.year ? ` (${found.year})` : ''),
+      found.season !== undefined && translate('season', { number: String(found.season) }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
 
   const name = (id: string) => instances.find((instance) => instance.id === id)?.name ?? id;
   return (
@@ -206,6 +269,7 @@ function DryRun({ instances }: { instances: Health[] }) {
       </button>
       {running && <p>{translate('loading')}</p>}
       {error && <p role="alert">✗ {translate(error)}</p>}
+      {outcome && <p aria-live="polite">{outcome}</p>}
       {result && (
         <>
           <p>
@@ -222,6 +286,7 @@ function DryRun({ instances }: { instances: Health[] }) {
               <table className={styles.table}>
                 <thead>
                   <tr>
+                    <th>{translate('cleanupChoose')}</th>
                     <th>{translate('columnTitle')}</th>
                     <th>{translate('columnInstances')}</th>
                     <th>{translate('sortSize')}</th>
@@ -233,20 +298,31 @@ function DryRun({ instances }: { instances: Health[] }) {
                     const series = instances.find((i) => i.id === found.instanceId)?.type;
                     const page = series === 'sonarr' ? 'series' : 'movie';
                     return (
-                      <tr key={`${found.instanceId} ${found.id} ${found.season}`}>
+                      <tr key={keyOf(found)}>
                         <td>
-                          <Link to={`/${page}/${found.instanceId}/${found.id}`}>{found.title}</Link>
-                          {found.year ? ` (${found.year})` : ''}
-                          {found.season !== undefined &&
-                            ` · ${translate('season', { number: String(found.season) })}`}
+                          <input
+                            type="checkbox"
+                            aria-label={translate('select', {
+                              name: `${named(found)} · ${name(found.instanceId)}`,
+                            })}
+                            checked={chosen.includes(keyOf(found))}
+                            onChange={(event) =>
+                              setChosen(
+                                event.target.checked
+                                  ? [...chosen, keyOf(found)]
+                                  : chosen.filter((key) => key !== keyOf(found)),
+                              )
+                            }
+                          />
+                        </td>
+                        <td>
+                          <Link to={`/${page}/${found.instanceId}/${found.id}`}>
+                            {named(found)}
+                          </Link>
                         </td>
                         <td>{name(found.instanceId)}</td>
                         <td>{formatSize(found.size)}</td>
-                        <td>
-                          {translate(found.watched ? 'cleanupLastPlayed' : 'cleanupNeverPlayed', {
-                            date: new Date(found.since).toLocaleDateString(),
-                          })}
-                        </td>
+                        <td>{reason(found)}</td>
                       </tr>
                     );
                   })}
@@ -254,6 +330,52 @@ function DryRun({ instances }: { instances: Health[] }) {
               </table>
             </div>
           )}
+          {result.candidates.length > 0 && (
+            <>
+              <p>{translate('cleanupIrreversible', { max: String(max) })}</p>
+              <button
+                type="button"
+                disabled={running || chosen.length === 0 || chosen.length > max}
+                onClick={() => void remove()}
+              >
+                {translate('cleanupDeleteSelected', { count: String(chosen.length) })}
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {log.data && log.data.length > 0 && (
+        <>
+          <h2>{translate('cleanupLog')}</h2>
+          <div className={styles.scroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>{translate('cleanupDate')}</th>
+                  <th>{translate('columnTitle')}</th>
+                  <th>{translate('columnInstances')}</th>
+                  <th>{translate('sortSize')}</th>
+                  <th>{translate('cleanupReason')}</th>
+                  <th>{translate('cleanupOutcome')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {log.data.map((entry) => (
+                  <tr key={entry.id}>
+                    <td>{new Date(entry.at).toLocaleString()}</td>
+                    <td>{named(entry)}</td>
+                    <td>{name(entry.instanceId)}</td>
+                    <td>{formatSize(entry.size)}</td>
+                    <td>{reason(entry)}</td>
+                    <td>
+                      {entry.outcome === 'deleted' ? '✓' : '✗'}{' '}
+                      {translate(`cleanupOutcome_${entry.outcome}` as TranslationKey)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </section>
@@ -271,7 +393,9 @@ export function CleanupPage({ instances }: { instances: Health[] | undefined }) 
         <div className={layout.column}>
           {settings.data.mediaServers === 0 && <p>{translate('cleanupNoMediaServer')}</p>}
           <RulesForm rules={settings.data.rules} instances={holders} onSaved={settings.reload} />
-          {settings.data.rules.enabled && <DryRun instances={holders} />}
+          {settings.data.rules.enabled && (
+            <DryRun instances={holders} max={settings.data.rules.maxPerRun} />
+          )}
         </div>
       )}
     </PageContent>

@@ -22,6 +22,8 @@ func (a *API) cleanupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/cleanup/rules", a.cleanupRules)
 	mux.HandleFunc("PUT /api/cleanup/rules", a.saveCleanupRules)
 	mux.HandleFunc("GET /api/cleanup/preview", a.cleanupPreview)
+	mux.HandleFunc("POST /api/cleanup/delete", a.cleanupDelete)
+	mux.HandleFunc("GET /api/cleanup/log", a.cleanupLog)
 	mux.HandleFunc("GET /api/favourites", a.listFavourites)
 	mux.HandleFunc("PUT /api/favourites/{kind}/{id}", a.heart)
 	mux.HandleFunc("DELETE /api/favourites/{kind}/{id}", a.heart)
@@ -154,6 +156,7 @@ func (a *API) media(ctx context.Context, instance config.Instance) ([]cleanup.Me
 			Title string `json:"title"`
 		} `json:"collection"`
 		MovieFile *struct {
+			ID    int       `json:"id"`
 			Size  int64     `json:"size"`
 			Added time.Time `json:"dateAdded"`
 		} `json:"movieFile"`
@@ -177,10 +180,13 @@ func (a *API) media(ctx context.Context, instance config.Instance) ([]cleanup.Me
 			}
 		}
 		if !series && title.MovieFile != nil {
-			media.Files = []cleanup.Files{{Count: 1, Size: title.MovieFile.Size, Added: title.MovieFile.Added}}
+			media.Files = []cleanup.Files{{
+				Count: 1, Size: title.MovieFile.Size, Added: title.MovieFile.Added, IDs: []int{title.MovieFile.ID},
+			}}
 		}
 		if series && title.Statistics.Files > 0 {
 			var files []struct {
+				ID     int       `json:"id"`
 				Season int       `json:"seasonNumber"`
 				Size   int64     `json:"size"`
 				Added  time.Time `json:"dateAdded"`
@@ -193,6 +199,7 @@ func (a *API) media(ctx context.Context, instance config.Instance) ([]cleanup.Me
 			for _, file := range files {
 				held := seasons[file.Season]
 				held.Season, held.Count, held.Size = file.Season, held.Count+1, held.Size+file.Size
+				held.IDs = append(held.IDs, file.ID)
 				if file.Added.After(held.Added) {
 					held.Added = file.Added
 				}
@@ -208,11 +215,13 @@ func (a *API) media(ctx context.Context, instance config.Instance) ([]cleanup.Me
 	return result, nil
 }
 
-// cleanupPreview is the dry run: what the rules would delete. It deletes nothing,
-// and answers nothing when an instance or the media server cannot be read whole.
-func (a *API) cleanupPreview(w http.ResponseWriter, r *http.Request) {
-	ctx, cancel := context.WithTimeout(r.Context(), cleanupTimeout)
-	defer cancel()
+// errUnjudged is why nothing could be judged, already told to the client.
+var errUnjudged = errors.New("nothing is judged")
+
+// judge applies the rules to what the instances and the media servers hold now.
+// It answers the request itself when something cannot be read whole.
+func (a *API) judge(ctx context.Context, w http.ResponseWriter) (cleanup.Rules, cleanup.Result, error) {
+	var result cleanup.Result
 	rules, err := a.rules(ctx)
 	hearted := []favourite{}
 	if err == nil {
@@ -220,11 +229,11 @@ func (a *API) cleanupPreview(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		internalError(w, err)
-		return
+		return rules, result, errUnjudged
 	}
 	if !rules.Enabled || len(a.mediaServers) == 0 {
 		writeError(w, http.StatusConflict, "cleanup_disabled")
-		return
+		return rules, result, errUnjudged
 	}
 	now := time.Now()
 	// The histories of several media servers add up.
@@ -233,12 +242,12 @@ func (a *API) cleanupPreview(w http.ResponseWriter, r *http.Request) {
 		found, err := cleanup.Jellyfin(ctx, a.client, server.URL, server.APIKey.Reveal(), now)
 		if errors.Is(err, cleanup.ErrNoHistory) {
 			writeError(w, http.StatusConflict, "history_empty")
-			return
+			return rules, result, errUnjudged
 		}
 		if err != nil {
 			slog.Warn("the media server cannot be read", "server", server.ID, "error", a.masker.text(err.Error()))
 			writeError(w, http.StatusBadGateway, "media_server_unavailable")
-			return
+			return rules, result, errUnjudged
 		}
 		history.Merge(found)
 	}
@@ -251,7 +260,7 @@ func (a *API) cleanupPreview(w http.ResponseWriter, r *http.Request) {
 		media, err := a.media(ctx, instance)
 		if err != nil {
 			a.failed(w, instance, err)
-			return
+			return rules, result, errUnjudged
 		}
 		library = append(library, media...)
 	}
@@ -262,5 +271,15 @@ func (a *API) cleanupPreview(w http.ResponseWriter, r *http.Request) {
 		}
 		library[index].Favourite = slices.Contains(hearted, favourite{kind, external})
 	}
-	writeJSON(w, http.StatusOK, cleanup.Evaluate(rules, library, history, now))
+	return rules, cleanup.Evaluate(rules, library, history, now), nil
+}
+
+// cleanupPreview is the dry run: what the rules would delete. It deletes nothing,
+// and answers nothing when an instance or the media server cannot be read whole.
+func (a *API) cleanupPreview(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), cleanupTimeout)
+	defer cancel()
+	if _, result, err := a.judge(ctx, w); err == nil {
+		writeJSON(w, http.StatusOK, result)
+	}
 }

@@ -75,3 +75,26 @@ test('a dry run says why nothing is judged', async ({ page }) => {
   await page.getByRole('button', { name: 'Run the dry run' }).click();
   await expect(page.getByText(/Nothing was ever played/)).toBeVisible();
 });
+
+test('a chosen candidate is deleted once confirmed, and logged', async ({ page }) => {
+  await page.request.put(`${url}/api/cleanup/rules`, {
+    data: { enabled: true, instances: ['sonarr'] },
+  });
+  await page.goto(`${url}/cleanup`);
+  await page.getByRole('button', { name: 'Run the dry run' }).click();
+  const orbit = page.getByRole('checkbox', { name: /Select Orbit of Sparrows/ });
+  await orbit.check();
+  await orbit.uncheck();
+  await orbit.check();
+  await page.request.delete(`${url}/api/instances/sonarr/api/v3/queue/2`);
+  page.on('dialog', (confirm) => void confirm.accept());
+  const remove = page.getByRole('button', { name: 'Delete selected (1)' });
+  await page.route('**/api/cleanup/delete', (route) => route.fulfill({ status: 502, json: {} }), {
+    times: 1,
+  });
+  await remove.click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await remove.click();
+  await expect(page.getByText('1 of 1 deleted.')).toBeVisible();
+  await expect(page.getByRole('cell', { name: '✓ Deleted' })).toBeVisible();
+});
