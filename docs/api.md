@@ -42,3 +42,16 @@ Messages are those of the instance, plus `unifiarr/connection` with `{connected}
 ## Search
 
 `GET /api/unified/search?term=` looks titles up through every Sonarr and Radarr and answers `{results, unavailable}`. A result is a library title with `externalId` (TVDB or TMDB); `copies` lists the instances that already hold it.
+
+## TRaSH Guides
+
+For a Sonarr or Radarr instance:
+
+| Route                                             | Description                                                           |
+| ------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET /api/trash/{id}/profiles`                    | Profiles of the guides, what was applied, and when it can be restored |
+| `POST /api/trash/{id}/profiles/{profile}/preview` | What applying would change: `{options}`, or `{}` for the last ones    |
+| `POST /api/trash/{id}/profiles/{profile}/apply`   | Applies `{options, overwrite}`; `409` names what needs confirmation   |
+| `POST /api/trash/{id}/rollback`                   | Restores what the last application replaced                           |
+
+`options` is `{formats, scores, sizes, naming}`.

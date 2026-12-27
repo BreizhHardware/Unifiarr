@@ -157,6 +157,10 @@ func (u *Upstream) RoundTrip(request *http.Request) (*http.Response, error) {
 func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
+	if r.URL.Host == guidesHost {
+		_, _ = w.Write(guidesArchive())
+		return
+	}
 	app, found := u.servers[r.URL.Host]
 	if !found {
 		w.WriteHeader(http.StatusNotFound)

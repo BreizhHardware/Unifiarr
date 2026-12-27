@@ -43,8 +43,8 @@ export function QualityDefinitions({ base, v5 }: { base: string; v5: boolean }) 
     });
     void run(async () => {
       // Sonarr v5 writes the list where it reads it.
+      // Not read again: the application answers the old values for a few seconds.
       await request(`${base}/qualitydefinition${v5 ? '' : '/update'}`, body, 'PUT');
-      await definitions.reload();
     });
   }
 

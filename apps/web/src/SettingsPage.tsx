@@ -16,6 +16,7 @@ import { kinds, RuleList } from './RuleList';
 import { sections, type Section } from './providers';
 import { RootFolders } from './RootFoldersPage';
 import { TagList } from './TagList';
+import { TrashGuides } from './TrashGuides';
 import type { Health } from './useHealth';
 
 // The tabs that are neither providers nor options, and who has them.
@@ -25,6 +26,7 @@ const own: Record<string, TranslationKey> = {
   qualities: 'qualityDefinitions',
   formats: 'customFormats',
   autotagging: 'autoTagging',
+  trash: 'trashGuides',
   ...Object.fromEntries(Object.entries(resourceTabs).map(([path, { title }]) => [path, title])),
 };
 
@@ -37,6 +39,7 @@ const holds = (tab: string, instance: Health) => {
 function Content({ tab, instance, base }: { tab: string; instance: Health; base: string }) {
   const v5 = instance.apiVersion === 'v5';
   if (tab === 'tags') return <TagList base={base} />;
+  if (tab === 'trash') return <TrashGuides instance={instance.id} />;
   if (tab === 'profiles')
     return <QualityProfiles base={base} radarr={instance.type === 'radarr'} />;
   if (tab === 'qualities') return <QualityDefinitions base={base} v5={v5} />;

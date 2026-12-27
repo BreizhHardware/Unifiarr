@@ -33,6 +33,7 @@ type API struct {
 	client    *http.Client
 	handler   http.Handler
 	releases  *releases
+	guides    guides
 }
 
 // New returns the API. signedIn tells whether a long lived request may go on.
@@ -58,6 +59,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	mux.HandleFunc("GET /api/unified/library", a.library)
 	mux.HandleFunc("GET /api/unified/calendar", a.calendar)
 	mux.HandleFunc("GET /api/unified/search", a.search)
+	a.trashRoutes(mux)
 	mux.HandleFunc("GET /api/events", a.events(signedIn))
 	a.handler = mux
 	return a

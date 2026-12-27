@@ -104,6 +104,16 @@ func (app *server) profile(w http.ResponseWriter, r *http.Request, route string)
 		}
 		answer(w, http.StatusOK, list)
 	case route == "qualitydefinition/update":
+		var definitions []item
+		if r.Method == http.MethodPut && json.NewDecoder(io.LimitReader(r.Body, maxBody)).Decode(&definitions) == nil {
+			for _, definition := range definitions {
+				// The identifiers stay those of the demonstration.
+				if id, ok := definition["id"].(float64); ok {
+					definition["id"] = int(id)
+				}
+			}
+			app.collections["qualitydefinition"] = definitions
+		}
 		answer(w, http.StatusOK, app.collections["qualitydefinition"])
 	default:
 		return false
