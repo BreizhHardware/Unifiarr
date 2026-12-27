@@ -17,6 +17,8 @@ export default defineConfig({
     proxy: {
       '/api': { target: 'http://localhost:8080', ws: true },
       '/feed': { target: 'http://localhost:8080' },
+      // Not the MCP settings page, under /settings/mcp.
+      '^/mcp$': { target: 'http://localhost:8080' },
     },
   },
   test: {

@@ -875,5 +875,22 @@
   "bazarrForced": "Forced",
   "bazarrProviders": "Providers",
   "bazarrAddProvider": "Add a provider",
-  "removeNamed": "Remove {name}"
+  "removeNamed": "Remove {name}",
+  "mcp": "MCP server",
+  "mcpExplanation": "Lets an assistant see and manage the library through Unifiarr. It only reads until you allow more. Whoever has the token can do all that is allowed.",
+  "mcpOn": "✓ The server is on.",
+  "mcpOff": "The server is off.",
+  "mcpAddress": "Address",
+  "mcpToken": "Token",
+  "mcpTokenOnce": "Copy the token now: it is not shown again.",
+  "mcpEnable": "Turn on",
+  "mcpNewToken": "New token",
+  "mcpDisable": "Turn off",
+  "mcpConfirmReplace": "Make a new token? The current one stops working.",
+  "mcpConfirmDisable": "Turn the MCP server off? Its token stops working.",
+  "mcpAccess": "What it may do",
+  "mcpAccessRead": "Read only",
+  "mcpAccessWrite": "Read and change",
+  "mcpAccessDelete": "Read, change and delete",
+  "mcpConfirmDelete": "Allow deletions? An assistant can be wrong, or misled by a release name, and deleted files do not come back without a recycle bin."
 }

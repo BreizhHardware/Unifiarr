@@ -21,6 +21,7 @@ import (
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/connections"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/demo"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/feed"
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/mcp"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/proxy"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/server"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/store"
@@ -124,7 +125,7 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 		return err
 	}
 	slog.Info("listening", "address", listener.Addr().String())
-	return run(ctx, listener, server.New(web.FS(), accounts, api, feed.New(db, api.Feed)))
+	return run(ctx, listener, server.New(web.FS(), accounts, api, feed.New(db, api.Feed), mcp.New(db, api)))
 }
 
 // load returns the configuration and how to reach the instances. The demo has its
