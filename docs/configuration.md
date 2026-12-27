@@ -56,6 +56,20 @@ A Bazarr entry needs `sonarr`, `radarr` or both:
 
 Set exactly one of `apiKeyEnv` and `apiKeyFile`. The server refuses to start on an unknown field or an invalid instance, and lists every problem.
 
+## Media servers
+
+The [cleanup](guide/cleanup.md) reads the watch history of Jellyfin:
+
+```yaml
+mediaServers:
+  - id: jellyfin
+    type: jellyfin
+    url: http://jellyfin:8096
+    apiKeyEnv: JELLYFIN_API_KEY
+```
+
+`id`, `url`, `apiKeyEnv` and `apiKeyFile` work as for instances. `type` is `jellyfin`. The key is one created in the Jellyfin dashboard, under API keys.
+
 ## Signing in
 
 Unifiarr always requires an account. At the first start, the logs show a setup code:

@@ -84,6 +84,7 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 	monitor := proxy.NewMonitor(cfg.Instances)
 	api := proxy.New(cfg.Instances, monitor, accounts.SignedIn, transport)
 	api.UseStore(db)
+	api.UseMediaServers(cfg.MediaServers)
 
 	listener, err := net.Listen("tcp", cmp.Or(getenv("UNIFIARR_ADDR"), ":8080"))
 	if err != nil {
@@ -122,7 +123,7 @@ func load(getenv func(string) string) (*config.Config, http.RoundTripper, *auth.
 		return nil, nil, nil, errors.New("UNIFIARR_DEMO and UNIFIARR_CONFIG cannot be used together")
 	}
 	slog.Warn("demonstration mode: fictional data, nothing is saved", "username", demo.Username)
-	return &config.Config{Instances: demo.Instances()}, demo.New(),
+	return &config.Config{Instances: demo.Instances(), MediaServers: demo.MediaServers()}, demo.New(),
 		&auth.Account{Username: demo.Username, Password: demo.Password}, nil
 }
 

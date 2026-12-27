@@ -6,7 +6,7 @@ The features are documented here as they land.
 
 After signing in, **System status** shows every configured instance: whether it answers, its own health warnings, and whether live updates are connected. An instance that does not answer is named in a banner on every page; the others keep working. **Details** gives its version and API version.
 
-[Settings and System](settings.md), [TRaSH Guides profiles](trash.md) and [Subtitles](subtitles.md) have their own pages. The other sections of the sidebar arrive in later versions.
+[Settings and System](settings.md), [TRaSH Guides profiles](trash.md), [Subtitles](subtitles.md) and [Media cleanup](cleanup.md) have their own pages. The other sections of the sidebar arrive in later versions.
 
 ## Appearance and language
 

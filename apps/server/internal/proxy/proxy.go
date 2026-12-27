@@ -34,6 +34,16 @@ type API struct {
 	handler   http.Handler
 	releases  *releases
 	guides    guides
+	// Where the watch history comes from.
+	mediaServers []config.MediaServer
+}
+
+// UseMediaServers gives the cleanup the servers whose history it reads.
+func (a *API) UseMediaServers(servers []config.MediaServer) {
+	a.mediaServers = servers
+	for _, server := range servers {
+		a.masker.keys = append(a.masker.keys, server.APIKey.Reveal())
+	}
 }
 
 // New returns the API. signedIn tells whether a long lived request may go on.
@@ -60,6 +70,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	mux.HandleFunc("GET /api/unified/calendar", a.calendar)
 	mux.HandleFunc("GET /api/unified/search", a.search)
 	a.trashRoutes(mux)
+	a.cleanupRoutes(mux)
 	mux.HandleFunc("GET /api/events", a.events(signedIn))
 	a.handler = mux
 	return a

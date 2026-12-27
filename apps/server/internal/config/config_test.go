@@ -153,3 +153,14 @@ func TestBazarrNamesTheInstancesItHandles(t *testing.T) {
 		t.Error("accepted a sonarr handling radarr")
 	}
 }
+
+func TestMediaServers(t *testing.T) {
+	getenv := func(string) string { return "key" }
+	cfg, err := parse([]byte("mediaServers:\n  - {id: j, type: jellyfin, url: http://j, apiKeyEnv: K}\n"), getenv)
+	if err != nil || len(cfg.MediaServers) != 1 {
+		t.Fatal(err)
+	}
+	if _, err := parse([]byte("mediaServers:\n  - {id: J, type: plex, url: nope}\n"), getenv); err == nil {
+		t.Error("accepted")
+	}
+}

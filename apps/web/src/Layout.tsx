@@ -5,6 +5,7 @@ import { ActivityPage } from './ActivityPage';
 import { AddPage } from './AddPage';
 import { BulkEditPage } from './BulkEditPage';
 import { CalendarPage } from './CalendarPage';
+import { CleanupPage } from './CleanupPage';
 import { CollectionsPage } from './CollectionsPage';
 import { DetailsRoute } from './DetailsPage';
 import { DiscoverPage } from './DiscoverPage';
@@ -104,6 +105,10 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
             <Icon name="collections" />
             {translate('navCollections')}
           </NavLink>
+          <NavLink to="/cleanup">
+            <Icon name="cleanup" />
+            {translate('navCleanup')}
+          </NavLink>
           <NavLink to="/calendar">
             <Icon name="calendar" />
             {translate('navCalendar')}
@@ -162,6 +167,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
             <Route path="/activity/:tab?" element={<ActivityPage instances={instances} />} />
             <Route path="/settings/:section?" element={<SettingsPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
+            <Route path="/cleanup" element={<CleanupPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />
             <Route
               path="/series/:instanceId/:id"
