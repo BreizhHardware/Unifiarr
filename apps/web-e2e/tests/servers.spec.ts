@@ -81,5 +81,6 @@ test('what is wrong with a server is told', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Test' }).click();
   await expect(dialog.getByRole('status')).toContainText('✗');
   await dialog.getByRole('button', { name: 'Close' }).click();
-  await expect(dialog).toHaveCount(0);
+  // A closed dialog has no role: wait for it to leave the page.
+  await expect(page.locator('dialog')).toHaveCount(0);
 });

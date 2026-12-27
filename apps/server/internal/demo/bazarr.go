@@ -57,6 +57,24 @@ func (v *video) described(entry item) item {
 
 // bazarr answers as Bazarr does.
 func (u *Upstream) bazarr(w http.ResponseWriter, r *http.Request) {
+	switch r.URL.Path {
+	case "/api/system/settings":
+		u.bazarrSettings(w, r)
+		return
+	case "/api/system/languages":
+		answer(w, http.StatusOK, []item{
+			{"name": "English", "code2": "en", "enabled": true}, {"name": "French", "code2": "fr", "enabled": true}, {"name": "German", "code2": "de", "enabled": false},
+		})
+		return
+	case "/api/system/languages/profiles":
+		answer(w, http.StatusOK, []item{
+			{"profileId": 1, "name": "English", "cutoff": nil, "profileType": "basic", "items": []item{
+				{"id": 1, "language": "en", "hi": "False", "forced": "False", "audio_exclude": "False"},
+			}},
+			{"profileId": 2, "name": "Grouped", "profileType": "enhanced", "items": []item{}, "groups": []item{{"id": 1}}},
+		})
+		return
+	}
 	query := r.URL.Query()
 	number := func(name string) int {
 		value, _ := strconv.Atoi(query.Get(name))
@@ -120,4 +138,21 @@ func (u *Upstream) bazarr(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(http.StatusNotFound)
 	}
+}
+
+// bazarrSettings reads the settings of the demonstration. A save is accepted and
+// forgotten.
+func (u *Upstream) bazarrSettings(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	answer(w, http.StatusOK, item{
+		"general": item{
+			"enabled_providers": []string{"opensubtitlescom"}, "serie_default_enabled": true,
+			"serie_default_profile": 1, "movie_default_enabled": false, "movie_default_profile": "",
+		},
+		"opensubtitlescom": item{"username": "demo", "password": "demo-subtitle-secret", "use_hash": true},
+		"auth":             item{"password": "never-relayed"},
+	})
 }

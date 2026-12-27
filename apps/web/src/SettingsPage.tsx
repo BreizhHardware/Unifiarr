@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { NavLink, useParams } from 'react-router';
 
+import { BazarrSettings } from './BazarrSettings';
 import styles from './DetailsPage.module.css';
 import { translate, type TranslationKey } from './i18n';
 import { InstanceSelect } from './InstanceSelect';
@@ -28,11 +29,13 @@ const own: Record<string, TranslationKey> = {
   formats: 'customFormats',
   autotagging: 'autoTagging',
   trash: 'trashGuides',
+  subtitles: 'subtitles',
   ...Object.fromEntries(Object.entries(resourceTabs).map(([path, { title }]) => [path, title])),
 };
 
 const holds = (tab: string, instance: Health) => {
   if (tab === 'tags') return true;
+  if (tab === 'subtitles') return instance.type === 'bazarr';
   if (tab === 'sync') return instance.type === 'prowlarr';
   return holdsTitles(instance);
 };
@@ -55,7 +58,8 @@ function PerInstance(props: { instances: Health[]; section?: Section; tab: strin
   const { instances, section, tab } = props;
   const holders = instances.filter(
     (instance) =>
-      instance.apiVersion &&
+      // Bazarr has no API version, and only its own tab.
+      (tab === 'subtitles' ? instance.reachable : instance.apiVersion) &&
       (section ? section.types.includes(instance.type) : !own[tab] || holds(tab, instance)),
   );
   const [picked, setPicked] = useState<string>();
@@ -65,7 +69,9 @@ function PerInstance(props: { instances: Health[]; section?: Section; tab: strin
   return (
     <>
       <InstanceSelect instances={holders} value={instance.id} onChange={setPicked} />
-      {optionTabs[tab] ? (
+      {tab === 'subtitles' ? (
+        <BazarrSettings key={instance.id} instance={instance.id} />
+      ) : optionTabs[tab] ? (
         <OptionTab key={instance.id} tab={tab} instance={instance} />
       ) : section ? (
         <ProviderList

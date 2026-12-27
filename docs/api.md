@@ -16,6 +16,8 @@ Every route but the health check and the sign-in ones needs a session cookie. Re
 | `PUT /api/connections/{id}`        | Changes one; the key is needed again when the address changes     |
 | `DELETE /api/connections/{id}`     | Removes one that was added from the interface                     |
 | `POST /api/connections/test`       | Tries one without saving it                                       |
+| `GET /api/bazarr/{id}/settings`    | Languages, profiles and providers of a Bazarr, secrets hidden     |
+| `POST /api/bazarr/{id}/settings`   | Saves the parts sent                                              |
 | `GET /api/instances`               | `{instances: [{id, name, type}]}`                                 |
 | `/api/instances/{id}/api/…`        | Relays to the API of the instance, any method                     |
 | `/api/instances/{id}/MediaCover/…` | Relays artwork                                                    |

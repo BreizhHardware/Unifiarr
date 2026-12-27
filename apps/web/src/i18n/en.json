@@ -861,5 +861,19 @@
   "serverError_invalid_url": "The address must start with http:// or https://, without a password or a query.",
   "serverError_key_required": "Enter the API key.",
   "serverError_bazarr_handles": "Choose the Sonarr, the Radarr or both that this Bazarr handles.",
-  "serverError_in_use": "A Bazarr uses this server: change the Bazarr first."
+  "serverError_in_use": "A Bazarr uses this server: change the Bazarr first.",
+  "bazarrLanguages": "Languages",
+  "bazarrLanguagesHelp": "The languages offered to the profiles. At least one stays.",
+  "bazarrAddLanguage": "Add a language",
+  "bazarrProfiles": "Language profiles",
+  "bazarrAddProfile": "Add a profile",
+  "bazarrEnhanced": "Grouped profile: change it in Bazarr",
+  "bazarrConfirmProfile": "Delete the profile {name}? Titles using it will get no subtitles until you give them another.",
+  "bazarrSeriesDefault": "Profile of new series",
+  "bazarrMoviesDefault": "Profile of new movies",
+  "bazarrHi": "Hearing impaired",
+  "bazarrForced": "Forced",
+  "bazarrProviders": "Providers",
+  "bazarrAddProvider": "Add a provider",
+  "removeNamed": "Remove {name}"
 }

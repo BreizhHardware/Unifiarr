@@ -19,6 +19,8 @@
 - Their API keys are stored in the database of the data directory, unencrypted, as Sonarr and Radarr store theirs: protect that directory and its backups. Keys are never sent back to the browser, and must be entered again when an address changes.
 - Servers declared in the configuration file are listed but only change there. They win over a server of the same identifier.
 
+**Settings → Subtitles** changes the languages, language profiles and providers of a Bazarr. Provider passwords and tokens are never sent to the browser. Grouped profiles, and every other setting, stay in Bazarr.
+
 ## Instances
 
 Declare any number of instances per application in the configuration file:
