@@ -325,3 +325,17 @@ describe('tags', () => {
     await screen.findByRole('alert');
   });
 });
+
+describe('the servers tab', () => {
+  it('reads the health again once a server is added', async () => {
+    serve({ 'GET /api/connections': { connections: [] } }, [sonarr]);
+    open('/settings/servers');
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a server' }));
+    // Closed without saving, as with Escape.
+    fireEvent(screen.getByRole('dialog'), new Event('close'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    click('Add a server');
+    fireEvent.submit(dialog().getByRole('button', { name: 'Save' }).closest('form')!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});

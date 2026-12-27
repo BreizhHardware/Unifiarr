@@ -11,6 +11,11 @@ Every route but the health check and the sign-in ones needs a session cookie. Re
 | `POST /api/auth/logout`            | Closes the session                                                |
 | `GET /api/auth/oidc/login`         | Redirects to the single sign-on provider                          |
 | `GET /api/auth/oidc/callback`      | Return from the provider                                          |
+| `GET /api/connections`             | The servers, without their keys                                   |
+| `POST /api/connections`            | Adds `{type, name, url, apiKey, sonarr?, radarr?}`                |
+| `PUT /api/connections/{id}`        | Changes one; the key is needed again when the address changes     |
+| `DELETE /api/connections/{id}`     | Removes one that was added from the interface                     |
+| `POST /api/connections/test`       | Tries one without saving it                                       |
 | `GET /api/instances`               | `{instances: [{id, name, type}]}`                                 |
 | `/api/instances/{id}/api/…`        | Relays to the API of the instance, any method                     |
 | `/api/instances/{id}/MediaCover/…` | Relays artwork                                                    |

@@ -102,6 +102,16 @@ func (m *Monitor) publish(event Event) {
 	}
 }
 
+// Close ends the browser connections, which then come back to the next monitor.
+func (m *Monitor) Close() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for subscriber := range m.subscribers {
+		delete(m.subscribers, subscriber)
+		close(subscriber)
+	}
+}
+
 func (m *Monitor) subscribe() (chan []byte, func()) {
 	subscriber := make(chan []byte, backlog)
 	m.mu.Lock()

@@ -12,6 +12,8 @@ const jellyfinHost = "jellyfin.demo.invalid"
 // jellyfin answers as Jellyfin does.
 func (u *Upstream) jellyfin(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
+	case "/System/Info":
+		answer(w, http.StatusOK, item{"Version": "10.11.0"})
 	case "/Users":
 		answer(w, http.StatusOK, []item{{"Id": "demo"}, {"Id": "guest"}})
 	case "/Items":

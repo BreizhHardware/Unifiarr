@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/cleanup"
@@ -24,6 +25,9 @@ const (
 	// Written before the deletion starts: left so if the server stops in between.
 	started = "started"
 )
+
+// One cleanup deletes at a time, even across a change of the connections.
+var deleting sync.Mutex
 
 // selection names a candidate of the dry run.
 type selection struct {
@@ -57,8 +61,8 @@ func (a *API) cleanupDelete(w http.ResponseWriter, r *http.Request) {
 	// Once started, leaving the page does not stop a deletion halfway.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), cleanupTimeout)
 	defer cancel()
-	a.deleting.Lock()
-	defer a.deleting.Unlock()
+	deleting.Lock()
+	defer deleting.Unlock()
 	rules, result, err := a.judge(ctx, w)
 	if err != nil {
 		return

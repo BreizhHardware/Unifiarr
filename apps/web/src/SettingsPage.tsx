@@ -15,6 +15,7 @@ import { resourceTabs } from './resources';
 import { kinds, RuleList } from './RuleList';
 import { sections, type Section } from './providers';
 import { RootFolders } from './RootFoldersPage';
+import { ServersPage } from './ServersPage';
 import { TagList } from './TagList';
 import { TrashGuides } from './TrashGuides';
 import { holdsTitles, type Health } from './useHealth';
@@ -80,13 +81,22 @@ function PerInstance(props: { instances: Health[]; section?: Section; tab: strin
   );
 }
 
-export function SettingsPage({ instances }: { instances: Health[] | undefined }) {
+interface Props {
+  instances: Health[] | undefined;
+  onServersChange: () => void;
+}
+
+export function SettingsPage({ instances, onServersChange }: Props) {
   const name = useParams().section ?? '';
   const section = sections[name];
   const options = optionTabs[name];
-  const title: TranslationKey = section?.title ?? options?.title ?? own[name] ?? 'rootFolders';
+  const servers = name === 'servers';
+  const title: TranslationKey = servers
+    ? 'servers'
+    : (section?.title ?? options?.title ?? own[name] ?? 'rootFolders');
   const links: [string, TranslationKey][] = [
     ['', 'rootFolders'],
+    ['servers', 'servers'],
     ...Object.entries(sections).map(([path, { title }]): [string, TranslationKey] => [path, title]),
     ...Object.entries(own),
     ...Object.entries(optionTabs).map(([path, { title }]): [string, TranslationKey] => [
@@ -103,8 +113,10 @@ export function SettingsPage({ instances }: { instances: Health[] | undefined })
           </NavLink>
         ))}
       </nav>
-      {!instances && <p>{translate('loading')}</p>}
-      {instances &&
+      {servers && <ServersPage onChange={onServersChange} />}
+      {!servers && !instances && <p>{translate('loading')}</p>}
+      {!servers &&
+        instances &&
         (section || options || own[name] ? (
           <PerInstance key={name} instances={instances} section={section} tab={name} />
         ) : (

@@ -15,7 +15,6 @@ import (
 	"path"
 	"strconv"
 	"strings"
-	"sync"
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 )
@@ -37,8 +36,6 @@ type API struct {
 	guides    guides
 	// Where the watch history comes from.
 	mediaServers []config.MediaServer
-	// One cleanup deletes at a time.
-	deleting sync.Mutex
 }
 
 // UseMediaServers gives the cleanup the servers whose history it reads.

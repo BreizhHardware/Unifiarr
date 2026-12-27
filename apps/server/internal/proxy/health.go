@@ -74,7 +74,12 @@ func (a *API) query(
 	}
 	request.Header.Set("X-Api-Key", instance.APIKey.Reveal())
 	request.Header.Set("Accept", "application/json")
-	response, err := a.client.Do(request)
+	return answered(a.client, request, result)
+}
+
+// answered sends a request and reads its JSON answer.
+func answered(client *http.Client, request *http.Request, result any) error {
+	response, err := client.Do(request)
 	if err != nil {
 		return errUnreachable
 	}
