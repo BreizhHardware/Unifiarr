@@ -24,7 +24,10 @@ export function Modal({ title, onClose, children, wide }: Props) {
       ref={dialog}
       className={wide ? `${styles.modal} ${styles.wide}` : styles.modal}
       aria-labelledby={heading}
-      onClose={onClose}
+      // A dialog opened from this one closes on its own.
+      onClose={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <h2 id={heading}>{title}</h2>
       {children}

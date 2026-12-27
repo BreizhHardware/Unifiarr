@@ -5,17 +5,54 @@ import { NavLink, useParams } from 'react-router';
 import styles from './DetailsPage.module.css';
 import { translate, type TranslationKey } from './i18n';
 import { InstanceSelect } from './InstanceSelect';
+import { OptionTab, optionTabs } from './OptionTabs';
 import { PageContent } from './PageContent';
 import { ProviderList } from './ProviderList';
+import { QualityDefinitions } from './QualityDefinitions';
+import { QualityProfiles } from './QualityProfiles';
+import { ResourceList } from './ResourceList';
+import { resourceTabs } from './resources';
+import { kinds, RuleList } from './RuleList';
 import { sections, type Section } from './providers';
 import { RootFolders } from './RootFoldersPage';
 import { TagList } from './TagList';
 import type { Health } from './useHealth';
 
+// The tabs that are neither providers nor options, and who has them.
+const own: Record<string, TranslationKey> = {
+  tags: 'tags',
+  profiles: 'qualityProfiles',
+  qualities: 'qualityDefinitions',
+  formats: 'customFormats',
+  autotagging: 'autoTagging',
+  ...Object.fromEntries(Object.entries(resourceTabs).map(([path, { title }]) => [path, title])),
+};
+
+const holds = (tab: string, instance: Health) => {
+  if (tab === 'tags') return true;
+  if (tab === 'sync') return instance.type === 'prowlarr';
+  return instance.type !== 'prowlarr';
+};
+
+function Content({ tab, instance, base }: { tab: string; instance: Health; base: string }) {
+  const v5 = instance.apiVersion === 'v5';
+  if (tab === 'tags') return <TagList base={base} />;
+  if (tab === 'profiles')
+    return <QualityProfiles base={base} radarr={instance.type === 'radarr'} />;
+  if (tab === 'qualities') return <QualityDefinitions base={base} v5={v5} />;
+  if (kinds[tab]) return <RuleList base={base} kind={kinds[tab]} />;
+  return resourceTabs[tab]!.resources(instance).map((resource) => (
+    <ResourceList key={resource.path} base={base} resource={resource} />
+  ));
+}
+
 // The settings of one instance, shown for the instance the user picks.
-function PerInstance({ instances, section }: { instances: Health[]; section?: Section }) {
+function PerInstance(props: { instances: Health[]; section?: Section; tab: string }) {
+  const { instances, section, tab } = props;
   const holders = instances.filter(
-    (instance) => instance.apiVersion && (section?.types.includes(instance.type) ?? true),
+    (instance) =>
+      instance.apiVersion &&
+      (section ? section.types.includes(instance.type) : !own[tab] || holds(tab, instance)),
   );
   const [picked, setPicked] = useState<string>();
   const instance = holders.find((candidate) => candidate.id === picked) ?? holders[0];
@@ -24,7 +61,9 @@ function PerInstance({ instances, section }: { instances: Health[]; section?: Se
   return (
     <>
       <InstanceSelect instances={holders} value={instance.id} onChange={setPicked} />
-      {section ? (
+      {optionTabs[tab] ? (
+        <OptionTab key={instance.id} tab={tab} instance={instance} />
+      ) : section ? (
         <ProviderList
           key={instance.id}
           base={base}
@@ -32,7 +71,7 @@ function PerInstance({ instances, section }: { instances: Health[]; section?: Se
           section={section}
         />
       ) : (
-        <TagList key={instance.id} base={base} />
+        <Content key={instance.id} tab={tab} instance={instance} base={base} />
       )}
     </>
   );
@@ -41,11 +80,16 @@ function PerInstance({ instances, section }: { instances: Health[]; section?: Se
 export function SettingsPage({ instances }: { instances: Health[] | undefined }) {
   const name = useParams().section ?? '';
   const section = sections[name];
-  const title: TranslationKey = section?.title ?? (name === 'tags' ? 'tags' : 'rootFolders');
+  const options = optionTabs[name];
+  const title: TranslationKey = section?.title ?? options?.title ?? own[name] ?? 'rootFolders';
   const links: [string, TranslationKey][] = [
     ['', 'rootFolders'],
     ...Object.entries(sections).map(([path, { title }]): [string, TranslationKey] => [path, title]),
-    ['tags', 'tags'],
+    ...Object.entries(own),
+    ...Object.entries(optionTabs).map(([path, { title }]): [string, TranslationKey] => [
+      path,
+      title,
+    ]),
   ];
   return (
     <PageContent title={translate(title)}>
@@ -58,8 +102,8 @@ export function SettingsPage({ instances }: { instances: Health[] | undefined })
       </nav>
       {!instances && <p>{translate('loading')}</p>}
       {instances &&
-        (section || name === 'tags' ? (
-          <PerInstance key={name} instances={instances} section={section} />
+        (section || options || own[name] ? (
+          <PerInstance key={name} instances={instances} section={section} tab={name} />
         ) : (
           <RootFolders instances={instances} />
         ))}

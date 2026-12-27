@@ -18,7 +18,8 @@ func fileChoices(route string) (any, bool) {
 		"qualityprofile/schema": item{"items": []item{
 			quality(1, "SDTV"),
 			{"name": "WEB 1080p", "items": []item{quality(3, "WEBDL-1080p"), quality(7, "Bluray-1080p")}},
-		}},
+		}, "name": "", "cutoff": 3, "upgradeAllowed": false, "minFormatScore": 0, "cutoffFormatScore": 0,
+			"minUpgradeFormatScore": 1, "formatItems": []item{}},
 		"language":    []item{{"id": -2, "name": "Original"}, {"id": 1, "name": "English"}, {"id": 2, "name": "French"}},
 		"indexerflag": []item{{"id": 1, "name": "Freeleech"}, {"id": 2, "name": "Halfleech"}},
 	}

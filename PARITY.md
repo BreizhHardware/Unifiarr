@@ -165,41 +165,41 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                | Endpoint                                                      |
 | ---- | ---- | ------------------------------- | ------------------------------------------------------------- |
-| [ ]  | SR   | Media management: read and save | GET /config/mediamanagement, PUT /config/mediamanagement/{id} |
-| [ ]  | SR   | Naming: read and save           | GET /config/naming, PUT /config/naming/{id}                   |
-| [ ]  | SR   | Naming examples                 | GET /config/naming/examples                                   |
+| [x]  | SR   | Media management: read and save | GET /config/mediamanagement, PUT /config/mediamanagement/{id} |
+| [x]  | SR   | Naming: read and save           | GET /config/naming, PUT /config/naming/{id}                   |
+| [x]  | SR   | Naming examples                 | GET /config/naming/examples                                   |
 | [x]  | SR   | Root folders: list, add, remove | GET, POST /rootFolder, DELETE /rootFolder/{id}                |
 
 ## Settings: profiles and quality
 
 | Done | Apps | Screen or action                                        | Endpoint                                              |
 | ---- | ---- | ------------------------------------------------------- | ----------------------------------------------------- |
-| [ ]  | SR   | List quality profiles                                   | GET /qualityprofile                                   |
-| [ ]  | SR   | quality profiles: available implementations and presets | GET /qualityprofile/schema                            |
-| [ ]  | SR   | quality profiles: add, edit, clone                      | POST /qualityprofile, PUT /qualityprofile/{id}        |
-| [ ]  | SR   | quality profiles: delete                                | DELETE /qualityprofile/{id}                           |
-| [ ]  | SR   | List delay profiles                                     | GET /delayprofile                                     |
-| [ ]  | SR   | delay profiles: add, edit, clone                        | POST /delayprofile, PUT /delayprofile/{id}            |
-| [ ]  | SR   | delay profiles: delete                                  | DELETE /delayprofile/{id}                             |
-| [ ]  | SR   | List release profiles                                   | GET /releaseprofile                                   |
-| [ ]  | SR   | release profiles: add, edit, clone                      | POST /releaseprofile, PUT /releaseprofile/{id}        |
-| [ ]  | SR   | release profiles: delete                                | DELETE /releaseprofile/{id}                           |
-| [ ]  | SR   | Reorder delay profiles                                  | PUT /delayprofile/reorder/{id}                        |
-| [ ]  | SR   | Languages                                               | GET /language                                         |
-| [ ]  | SR   | Quality definitions: read, save                         | GET /qualitydefinition, PUT /qualitydefinition/update |
-| [ ]  | SR   | Reset quality definitions                               | POST /command `ResetQualityDefinitions`               |
+| [x]  | SR   | List quality profiles                                   | GET /qualityprofile                                   |
+| [x]  | SR   | quality profiles: available implementations and presets | GET /qualityprofile/schema                            |
+| [x]  | SR   | quality profiles: add, edit, clone                      | POST /qualityprofile, PUT /qualityprofile/{id}        |
+| [x]  | SR   | quality profiles: delete                                | DELETE /qualityprofile/{id}                           |
+| [x]  | SR   | List delay profiles                                     | GET /delayprofile                                     |
+| [x]  | SR   | delay profiles: add, edit, clone                        | POST /delayprofile, PUT /delayprofile/{id}            |
+| [x]  | SR   | delay profiles: delete                                  | DELETE /delayprofile/{id}                             |
+| [x]  | SR   | List release profiles                                   | GET /releaseprofile                                   |
+| [x]  | SR   | release profiles: add, edit, clone                      | POST /releaseprofile, PUT /releaseprofile/{id}        |
+| [x]  | SR   | release profiles: delete                                | DELETE /releaseprofile/{id}                           |
+| [x]  | SR   | Reorder delay profiles                                  | PUT /delayprofile/reorder/{id}                        |
+| [x]  | SR   | Languages                                               | GET /language                                         |
+| [x]  | SR   | Quality definitions: read, save                         | GET /qualitydefinition, PUT /qualitydefinition/update |
+| [x]  | SR   | Reset quality definitions                               | POST /command `ResetQualityDefinitions`               |
 
 ## Settings: custom formats
 
 | Done | Apps | Screen or action                                            | Endpoint                                   |
 | ---- | ---- | ----------------------------------------------------------- | ------------------------------------------ |
-| [ ]  | SR   | List custom formats                                         | GET /customformat                          |
-| [ ]  | SR   | custom formats: available implementations and presets       | GET /customformat/schema                   |
-| [ ]  | SR   | custom formats: add, edit, clone                            | POST /customformat, PUT /customformat/{id} |
-| [ ]  | SR   | custom formats: delete                                      | DELETE /customformat/{id}                  |
-| [ ]  | SR   | custom formats: bulk edit and tags                          | PUT /customformat/bulk                     |
-| [ ]  | SR   | custom formats: bulk delete                                 | DELETE /customformat/bulk                  |
-| [ ]  | SR   | Import and export a custom format as JSON; clone conditions | client side, POST /customformat            |
+| [x]  | SR   | List custom formats                                         | GET /customformat                          |
+| [x]  | SR   | custom formats: available implementations and presets       | GET /customformat/schema                   |
+| [x]  | SR   | custom formats: add, edit, clone                            | POST /customformat, PUT /customformat/{id} |
+| [x]  | SR   | custom formats: delete                                      | DELETE /customformat/{id}                  |
+| [x]  | SR   | custom formats: bulk edit and tags                          | PUT /customformat/bulk                     |
+| [x]  | SR   | custom formats: bulk delete                                 | DELETE /customformat/bulk                  |
+| [x]  | SR   | Import and export a custom format as JSON; clone conditions | client side, POST /customformat            |
 
 ## Settings: indexers
 
@@ -213,17 +213,17 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | SR   | indexers: test all                                     | POST /indexer/testall                         |
 | [x]  | SR   | indexers: bulk edit and tags                           | PUT /indexer/bulk                             |
 | [x]  | SR   | indexers: bulk delete                                  | DELETE /indexer/bulk                          |
-| [ ]  | SR   | Indexer options: read and save                         | GET /config/indexer, PUT /config/indexer/{id} |
-| [ ]  | SR   | Indexer flags                                          | GET /indexerFlag                              |
+| [x]  | SR   | Indexer options: read and save                         | GET /config/indexer, PUT /config/indexer/{id} |
+| [x]  | SR   | Indexer flags                                          | GET /indexerFlag                              |
 | [x]  | P    | List indexer proxies                                   | GET /indexerProxy                             |
 | [x]  | P    | indexer proxies: available implementations and presets | GET /indexerProxy/schema                      |
 | [x]  | P    | indexer proxies: add, edit, clone                      | POST /indexerProxy, PUT /indexerProxy/{id}    |
 | [x]  | P    | indexer proxies: delete                                | DELETE /indexerProxy/{id}                     |
 | [x]  | P    | indexer proxies: test                                  | POST /indexerProxy/test                       |
-| [ ]  | P    | List sync profiles                                     | GET /appprofile                               |
-| [ ]  | P    | sync profiles: available implementations and presets   | GET /appprofile/schema                        |
-| [ ]  | P    | sync profiles: add, edit, clone                        | POST /appprofile, PUT /appprofile/{id}        |
-| [ ]  | P    | sync profiles: delete                                  | DELETE /appprofile/{id}                       |
+| [x]  | P    | List sync profiles                                     | GET /appprofile                               |
+| [x]  | P    | sync profiles: available implementations and presets   | GET /appprofile/schema                        |
+| [x]  | P    | sync profiles: add, edit, clone                        | POST /appprofile, PUT /appprofile/{id}        |
+| [x]  | P    | sync profiles: delete                                  | DELETE /appprofile/{id}                       |
 
 ## Settings: applications (Prowlarr)
 
@@ -250,10 +250,10 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | SRP  | download clients: test all                              | POST /downloadclient/testall                                |
 | [x]  | SRP  | download clients: bulk edit and tags                    | PUT /downloadclient/bulk                                    |
 | [x]  | SRP  | download clients: bulk delete                           | DELETE /downloadclient/bulk                                 |
-| [ ]  | SR   | Download client options: read and save                  | GET /config/downloadclient, PUT /config/downloadclient/{id} |
-| [ ]  | SR   | List remote path mappings                               | GET /remotepathmapping                                      |
-| [ ]  | SR   | remote path mappings: add, edit, clone                  | POST /remotepathmapping, PUT /remotepathmapping/{id}        |
-| [ ]  | SR   | remote path mappings: delete                            | DELETE /remotepathmapping/{id}                              |
+| [x]  | SR   | Download client options: read and save                  | GET /config/downloadclient, PUT /config/downloadclient/{id} |
+| [x]  | SR   | List remote path mappings                               | GET /remotepathmapping                                      |
+| [x]  | SR   | remote path mappings: add, edit, clone                  | POST /remotepathmapping, PUT /remotepathmapping/{id}        |
+| [x]  | SR   | remote path mappings: delete                            | DELETE /remotepathmapping/{id}                              |
 
 ## Settings: import lists
 
@@ -267,9 +267,9 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | SR   | import lists: test all                                       | POST /importlist/testall                                                                                      |
 | [x]  | SR   | import lists: bulk edit and tags                             | PUT /importlist/bulk                                                                                          |
 | [x]  | SR   | import lists: bulk delete                                    | DELETE /importlist/bulk                                                                                       |
-| [ ]  | SR   | Import list options: read and save                           | GET /config/importlist, PUT /config/importlist/{id}                                                           |
-| [ ]  | S    | Import list exclusions: list, add, edit, delete, bulk delete | GET /importlistexclusion/paged, POST, PUT, DELETE /importlistexclusion/{id}, DELETE /importlistexclusion/bulk |
-| [ ]  | R    | Import list exclusions: list, add, edit, delete, bulk delete | GET /exclusions/paged, POST, PUT, DELETE /exclusions/{id}, DELETE /exclusions/bulk                            |
+| [x]  | SR   | Import list options: read and save                           | GET /config/importlist, PUT /config/importlist/{id}                                                           |
+| [x]  | S    | Import list exclusions: list, add, edit, delete, bulk delete | GET /importlistexclusion/paged, POST, PUT, DELETE /importlistexclusion/{id}, DELETE /importlistexclusion/bulk |
+| [x]  | R    | Import list exclusions: list, add, edit, delete, bulk delete | GET /exclusions/paged, POST, PUT, DELETE /exclusions/{id}, DELETE /exclusions/bulk                            |
 
 ## Settings: connections, metadata, tags
 
@@ -280,36 +280,36 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | SRP  | connections: add, edit, clone                             | POST /notification, PUT /notification/{id}        |
 | [x]  | SRP  | connections: delete                                       | DELETE /notification/{id}                         |
 | [x]  | SRP  | connections: test                                         | POST /notification/test                           |
-| [ ]  | SR   | Metadata consumers: list, edit                            | GET /metadata, PUT /metadata/{id}                 |
-| [ ]  | R    | Metadata options (certification country): read and save   | GET /config/metadata, PUT /config/metadata/{id}   |
+| [x]  | SR   | Metadata consumers: list, edit                            | GET /metadata, PUT /metadata/{id}                 |
+| [x]  | R    | Metadata options (certification country): read and save   | GET /config/metadata, PUT /config/metadata/{id}   |
 | [x]  | SRP  | Tags: list, add, delete, usage details                    | GET, POST /tag, DELETE /tag/{id}, GET /tag/detail |
-| [ ]  | SR   | List auto tagging rules                                   | GET /autoTagging                                  |
-| [ ]  | SR   | auto tagging rules: available implementations and presets | GET /autoTagging/schema                           |
-| [ ]  | SR   | auto tagging rules: add, edit, clone                      | POST /autoTagging, PUT /autoTagging/{id}          |
-| [ ]  | SR   | auto tagging rules: delete                                | DELETE /autoTagging/{id}                          |
+| [x]  | SR   | List auto tagging rules                                   | GET /autoTagging                                  |
+| [x]  | SR   | auto tagging rules: available implementations and presets | GET /autoTagging/schema                           |
+| [x]  | SR   | auto tagging rules: add, edit, clone                      | POST /autoTagging, PUT /autoTagging/{id}          |
+| [x]  | SR   | auto tagging rules: delete                                | DELETE /autoTagging/{id}                          |
 
 ## Settings: general and UI
 
 | Done | Apps | Screen or action                                                          | Endpoint                                                       |
 | ---- | ---- | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| [ ]  | SRP  | General (host, security, proxy, logging, updates, backups): read and save | GET /config/host, PUT /config/host/{id}                        |
-| [ ]  | SRP  | UI: read and save                                                         | GET /config/ui, PUT /config/ui/{id}                            |
-| [ ]  | SRP  | Reset API key                                                             | POST /command `ResetApiKey`                                    |
-| [ ]  | SRP  | UI languages                                                              | GET /localization/language (SR), GET /localization/options (P) |
-| [ ]  | P    | Development (hidden screen): read and save                                | GET /config/development, PUT /config/development/{id}          |
+| [x]  | SRP  | General (host, security, proxy, logging, updates, backups): read and save | GET /config/host, PUT /config/host/{id}                        |
+| [x]  | SRP  | UI: read and save                                                         | GET /config/ui, PUT /config/ui/{id}                            |
+| [x]  | SRP  | Reset API key                                                             | POST /command `ResetApiKey`                                    |
+| [x]  | SRP  | UI languages                                                              | GET /localization/language (SR), GET /localization/options (P) |
+| [x]  | P    | Development (hidden screen): read and save                                | GET /config/development, PUT /config/development/{id}          |
 
 ## System (`/system/*`)
 
 | Done | Apps | Screen or action                                   | Endpoint                                                             |
 | ---- | ---- | -------------------------------------------------- | -------------------------------------------------------------------- |
-| [ ]  | SRP  | Status: health, about                              | GET /health, GET /system/status                                      |
-| [ ]  | SR   | Status: disk space                                 | GET /diskspace                                                       |
-| [ ]  | SRP  | Test all from health messages                      | POST /{indexer,downloadclient,...}/testall                           |
-| [ ]  | SRP  | Tasks: scheduled list, run now, queue              | GET /system/task, GET, POST /command                                 |
+| [x]  | SRP  | Status: health, about                              | GET /health, GET /system/status                                      |
+| [x]  | SR   | Status: disk space                                 | GET /diskspace                                                       |
+| [x]  | SRP  | Test all from health messages                      | POST /{indexer,downloadclient,...}/testall                           |
+| [x]  | SRP  | Tasks: scheduled list, run now, queue              | GET /system/task, GET, POST /command                                 |
 | [ ]  | SRP  | Backups: list, download, delete                    | GET /system/backup, DELETE /system/backup/{id}                       |
-| [ ]  | SRP  | Back up now                                        | POST /command `Backup`                                               |
-| [ ]  | SRP  | Restore a backup or an uploaded file               | POST /system/backup/restore/{id}, POST /system/backup/restore/upload |
-| [ ]  | SRP  | Updates: list, install                             | GET /update, POST /command `ApplicationUpdate`                       |
-| [ ]  | SRP  | Events: list, filter, clear                        | GET /log, POST /command `ClearLog`                                   |
-| [ ]  | SRP  | Log files: application and updater; view, download | GET /log/file, GET /log/file/update                                  |
-| [ ]  | SRP  | Delete log files                                   | POST /command `DeleteLogFiles`, `DeleteUpdateLogFiles`               |
+| [x]  | SRP  | Back up now                                        | POST /command `Backup`                                               |
+| [x]  | SRP  | Restore a backup or an uploaded file               | POST /system/backup/restore/{id}, POST /system/backup/restore/upload |
+| [x]  | SRP  | Updates: list, install                             | GET /update, POST /command `ApplicationUpdate`                       |
+| [x]  | SRP  | Events: list, filter, clear                        | GET /log, POST /command `ClearLog`                                   |
+| [x]  | SRP  | Log files: application and updater; view, download | GET /log/file, GET /log/file/update                                  |
+| [x]  | SRP  | Delete log files                                   | POST /command `DeleteLogFiles`, `DeleteUpdateLogFiles`               |
