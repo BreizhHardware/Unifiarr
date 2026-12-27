@@ -46,6 +46,13 @@ type Instance struct {
 	Radarr string
 }
 
+// MediaServer is where the watch history comes from, for the cleanup.
+type MediaServer struct {
+	ID     string
+	URL    *url.URL
+	APIKey Secret
+}
+
 // OIDC is the optional single sign-on provider.
 type OIDC struct {
 	Issuer       string
@@ -60,7 +67,8 @@ type OIDC struct {
 
 // Config is the content of the configuration file.
 type Config struct {
-	Instances []Instance
+	Instances    []Instance
+	MediaServers []MediaServer
 	// OIDC is nil when single sign-on is not configured.
 	OIDC *OIDC
 }
@@ -76,6 +84,13 @@ type file struct {
 		Sonarr     string `yaml:"sonarr"`
 		Radarr     string `yaml:"radarr"`
 	} `yaml:"instances"`
+	MediaServers []struct {
+		ID         string `yaml:"id"`
+		Type       string `yaml:"type"`
+		URL        string `yaml:"url"`
+		APIKeyEnv  string `yaml:"apiKeyEnv"`
+		APIKeyFile string `yaml:"apiKeyFile"`
+	} `yaml:"mediaServers"`
 	OIDC *oidcFile `yaml:"oidc"`
 }
 
@@ -178,6 +193,26 @@ func parse(content []byte, getenv func(string) string) (*Config, error) {
 				problems = append(problems, fmt.Errorf("instance %q: %q is no %s instance", instance.ID, handled.id, handled.kind))
 			}
 		}
+	}
+	for index, entry := range raw.MediaServers {
+		fail := func(format string, args ...any) {
+			problems = append(problems, fmt.Errorf("mediaServers[%d] %q: "+format, append([]any{index, entry.ID}, args...)...))
+		}
+		if !idPattern.MatchString(entry.ID) {
+			fail("id must be 1 to 40 lowercase letters, digits or dashes")
+		}
+		if entry.Type != "jellyfin" {
+			fail("type must be jellyfin")
+		}
+		address, err := parseURL(entry.URL)
+		if err != nil {
+			fail("%w", err)
+		}
+		key, err := readSecret("apiKey", entry.APIKeyEnv, entry.APIKeyFile, getenv)
+		if err != nil {
+			fail("API key: %w", err)
+		}
+		cfg.MediaServers = append(cfg.MediaServers, MediaServer{ID: entry.ID, URL: address, APIKey: key})
 	}
 	if raw.OIDC != nil {
 		oidc, err := parseOIDC(*raw.OIDC, getenv)

@@ -4,6 +4,7 @@ const paths = {
   add: 'M12 5v14M5 12h14',
   discover: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
   collections: 'M4 8h16v12H4zM6 5h12M8 2h8',
+  cleanup: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5',
   calendar: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',
   wanted: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v6M12 16.5v.5',
   activity: 'M3 12h4l3-8 4 16 3-8h4',

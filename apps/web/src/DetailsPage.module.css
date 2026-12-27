@@ -178,3 +178,8 @@ ul.actions,
   align-items: center;
   gap: 0.5rem;
 }
+
+/* What follows the title of a section does not stick to it. */
+.section > h2 + * {
+  margin-top: 12px;
+}

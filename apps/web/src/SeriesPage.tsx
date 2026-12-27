@@ -10,12 +10,14 @@ import { ManageFiles } from './ManageFiles';
 import { RenameFiles } from './RenameFiles';
 import { TitleHistory } from './TitleHistory';
 import { SeriesSubtitles } from './Subtitles';
+import { Favourite } from './Favourite';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
 import type { Health } from './useHealth';
 
 interface Series extends Editable {
+  tvdbId: number;
   title: string;
   year: number;
   overview?: string;
@@ -120,6 +122,7 @@ export function SeriesPage({ base, instance, id, bazarr }: Props) {
       facts={[summary?.network, summary && monitoring(summary.monitored)]}
       actions={
         <>
+          {summary && <Favourite type="series" externalId={summary.tvdbId} />}
           <button type="button" onClick={() => void monitorSeries()}>
             {toggle(summary?.monitored ?? false)}
           </button>

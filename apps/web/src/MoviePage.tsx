@@ -12,12 +12,14 @@ import { ManageFiles } from './ManageFiles';
 import { RenameFiles } from './RenameFiles';
 import { TitleHistory } from './TitleHistory';
 import { MovieSubtitles } from './Subtitles';
+import { Favourite } from './Favourite';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
 import type { Health } from './useHealth';
 
 interface Movie extends Editable {
+  tmdbId: number;
   title: string;
   year: number;
   overview?: string;
@@ -144,6 +146,7 @@ export function MoviePage({ base, instance, id, bazarr }: Props) {
       ]}
       actions={
         <>
+          {summary && <Favourite type="movie" externalId={summary.tmdbId} />}
           <button type="button" onClick={() => void monitorMovie()}>
             {translate(summary?.monitored ? 'unmonitor' : 'monitor')}
           </button>

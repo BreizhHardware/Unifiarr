@@ -59,3 +59,13 @@ For a Sonarr or Radarr instance:
 ## Bazarr
 
 `/api/instances/{id}` relays to a Bazarr only these routes, and answers `404` to the others: `GET api/movies`, `api/episodes`, their `wanted` lists and `api/providers/{movies,episodes}`; `PATCH api/movies`, `api/series` and the `subtitles` of movies and episodes; `POST api/providers/{movies,episodes}`; `DELETE` of subtitles.
+
+## Cleanup
+
+| Route                                               | Description                                                                       |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GET /api/cleanup/rules`                            | The rules and the number of media servers                                         |
+| `PUT /api/cleanup/rules`                            | Saves the rules                                                                   |
+| `GET /api/cleanup/preview`                          | Dry run: the candidates and their size. `409` or `502` when nothing can be judged |
+| `GET /api/favourites`                               | Hearted titles, as `{type, externalId}`                                           |
+| `PUT`, `DELETE /api/favourites/{type}/{externalId}` | Hearts or unhearts: TMDB id of a movie, TVDB id of a series                       |

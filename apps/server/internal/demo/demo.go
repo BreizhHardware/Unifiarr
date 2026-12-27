@@ -53,6 +53,14 @@ type Upstream struct {
 	subtitles map[string]*video
 }
 
+// MediaServers are the demo Jellyfin.
+func MediaServers() []config.MediaServer {
+	return []config.MediaServer{{
+		ID: "jellyfin", APIKey: "demo-key-not-a-secret",
+		URL: &url.URL{Scheme: "http", Host: jellyfinHost},
+	}}
+}
+
 // Instances are the declarations of the demo instances. Their host names do not exist.
 func Instances() []config.Instance {
 	declare := func(id, name string, kind config.Type) config.Instance {
@@ -164,6 +172,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	defer u.mu.Unlock()
 	if r.URL.Host == guidesHost {
 		_, _ = w.Write(guidesArchive())
+		return
+	}
+	if r.URL.Host == jellyfinHost {
+		u.jellyfin(w, r)
 		return
 	}
 	if r.URL.Host == bazarrHost {
@@ -382,6 +394,7 @@ func episodes(series []item, now time.Time) (list, files []item) {
 				episode["episodeFileId"] = id
 				files = append(files, item{
 					"id": id, "seriesId": show["id"], "size": 900_000_000,
+					"seasonNumber": n/5 + 1, "dateAdded": now.AddDate(0, 0, -300).UTC().Format(time.RFC3339),
 					"relativePath": fmt.Sprintf("Season %d/Episode %d.mkv", n/5+1, n%5+1),
 					"quality":      item{"quality": item{"name": "WEBDL-1080p"}},
 				})
@@ -413,6 +426,9 @@ func films(movies, tags []item) map[string][]item {
 	}
 	for index, movie := range movies {
 		movie["studio"], movie["runtime"] = "Demo Studio", 100+index
+		if movie["hasFile"] == true {
+			movie["movieFile"] = item{"size": 2_000_000_000, "dateAdded": time.Now().AddDate(0, 0, -300).UTC().Format(time.RFC3339)}
+		}
 		// Releases around today, so that the calendar has something to show.
 		today := time.Now().UTC().Truncate(24 * time.Hour)
 		movie["inCinemas"] = today.AddDate(0, 0, index*5-6).Format(time.RFC3339)
@@ -448,3 +464,5 @@ func poster(w http.ResponseWriter, seed string) {
 		`<rect width="250" height="375" fill="hsl(%d 40%% 35%%)"/><circle cx="125" cy="150" r="60" fill="#fff3"/></svg>`,
 		sum.Sum32()%360)
 }
+
+func toString(value any) string { return fmt.Sprint(value) }

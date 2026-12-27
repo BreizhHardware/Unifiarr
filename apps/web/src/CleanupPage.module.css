@@ -1,0 +1,103 @@
+/* A settings screen after Sonarr: one readable column of cards, one setting a row. */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.column form {
+  display: contents;
+}
+
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.card h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 6px 20px;
+  align-items: start;
+  padding: 12px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--hairline);
+}
+
+/* The name of the setting, level with its control. */
+.name {
+  padding-top: 7px;
+  font-weight: 600;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.control input[type='number'] {
+  width: 110px;
+}
+
+.control input:not([type='number'], [type='checkbox']) {
+  width: 100%;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.control label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+}
+
+.help {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer p,
+.card > p {
+  margin: 0;
+}
+
+.card > * + p,
+.card > * + button,
+.card > p + * {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .name {
+    padding-top: 0;
+  }
+}
