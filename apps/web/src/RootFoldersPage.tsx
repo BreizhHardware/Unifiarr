@@ -7,7 +7,6 @@ import styles from './DetailsPage.module.css';
 import { FolderBrowser } from './FolderBrowser';
 import { translate } from './i18n';
 import { formatSize } from './library';
-import { PageContent } from './PageContent';
 import { useApi } from './useApi';
 import type { Health } from './useHealth';
 
@@ -89,15 +88,14 @@ function InstanceFolders({ instance }: { instance: Health }) {
   );
 }
 
-export function RootFoldersPage({ instances }: { instances: Health[] | undefined }) {
-  const holders = instances?.filter((instance) => instance.type !== 'prowlarr');
+export function RootFolders({ instances }: { instances: Health[] }) {
+  const holders = instances.filter((instance) => instance.type !== 'prowlarr');
   return (
-    <PageContent title={translate('rootFolders')}>
-      {!holders && <p>{translate('loading')}</p>}
-      {holders?.length === 0 && <p>{translate('noInstance')}</p>}
-      {holders?.map((instance) => (
+    <>
+      {holders.length === 0 && <p>{translate('noInstance')}</p>}
+      {holders.map((instance) => (
         <InstanceFolders key={instance.id} instance={instance} />
       ))}
-    </PageContent>
+    </>
   );
 }

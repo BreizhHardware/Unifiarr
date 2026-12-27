@@ -115,9 +115,9 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if instance.Type == config.Prowlarr && providerPath.MatchString(target) &&
+	if provider := providerPath.FindStringSubmatch(target); provider != nil &&
 		(r.Method == http.MethodPut || r.Method == http.MethodPost) {
-		if err := a.unmask(instance, r); err != nil {
+		if err := a.unmask(instance, provider[1], r); err != nil {
 			writeError(w, http.StatusBadGateway, "upstream_failed")
 			return
 		}

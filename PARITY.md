@@ -205,21 +205,21 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                       | Endpoint                                      |
 | ---- | ---- | ------------------------------------------------------ | --------------------------------------------- |
-| [ ]  | SR   | List indexers                                          | GET /indexer                                  |
-| [ ]  | SR   | indexers: available implementations and presets        | GET /indexer/schema                           |
-| [ ]  | SR   | indexers: add, edit, clone                             | POST /indexer, PUT /indexer/{id}              |
-| [ ]  | SR   | indexers: delete                                       | DELETE /indexer/{id}                          |
-| [ ]  | SR   | indexers: test                                         | POST /indexer/test                            |
-| [ ]  | SR   | indexers: test all                                     | POST /indexer/testall                         |
-| [ ]  | SR   | indexers: bulk edit and tags                           | PUT /indexer/bulk                             |
-| [ ]  | SR   | indexers: bulk delete                                  | DELETE /indexer/bulk                          |
+| [x]  | SR   | List indexers                                          | GET /indexer                                  |
+| [x]  | SR   | indexers: available implementations and presets        | GET /indexer/schema                           |
+| [x]  | SR   | indexers: add, edit, clone                             | POST /indexer, PUT /indexer/{id}              |
+| [x]  | SR   | indexers: delete                                       | DELETE /indexer/{id}                          |
+| [x]  | SR   | indexers: test                                         | POST /indexer/test                            |
+| [x]  | SR   | indexers: test all                                     | POST /indexer/testall                         |
+| [x]  | SR   | indexers: bulk edit and tags                           | PUT /indexer/bulk                             |
+| [x]  | SR   | indexers: bulk delete                                  | DELETE /indexer/bulk                          |
 | [ ]  | SR   | Indexer options: read and save                         | GET /config/indexer, PUT /config/indexer/{id} |
 | [ ]  | SR   | Indexer flags                                          | GET /indexerFlag                              |
-| [ ]  | P    | List indexer proxies                                   | GET /indexerProxy                             |
-| [ ]  | P    | indexer proxies: available implementations and presets | GET /indexerProxy/schema                      |
-| [ ]  | P    | indexer proxies: add, edit, clone                      | POST /indexerProxy, PUT /indexerProxy/{id}    |
-| [ ]  | P    | indexer proxies: delete                                | DELETE /indexerProxy/{id}                     |
-| [ ]  | P    | indexer proxies: test                                  | POST /indexerProxy/test                       |
+| [x]  | P    | List indexer proxies                                   | GET /indexerProxy                             |
+| [x]  | P    | indexer proxies: available implementations and presets | GET /indexerProxy/schema                      |
+| [x]  | P    | indexer proxies: add, edit, clone                      | POST /indexerProxy, PUT /indexerProxy/{id}    |
+| [x]  | P    | indexer proxies: delete                                | DELETE /indexerProxy/{id}                     |
+| [x]  | P    | indexer proxies: test                                  | POST /indexerProxy/test                       |
 | [ ]  | P    | List sync profiles                                     | GET /appprofile                               |
 | [ ]  | P    | sync profiles: available implementations and presets   | GET /appprofile/schema                        |
 | [ ]  | P    | sync profiles: add, edit, clone                        | POST /appprofile, PUT /appprofile/{id}        |
@@ -229,27 +229,27 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                    | Endpoint                                   |
 | ---- | ---- | --------------------------------------------------- | ------------------------------------------ |
-| [ ]  | P    | List applications                                   | GET /applications                          |
-| [ ]  | P    | applications: available implementations and presets | GET /applications/schema                   |
-| [ ]  | P    | applications: add, edit, clone                      | POST /applications, PUT /applications/{id} |
-| [ ]  | P    | applications: delete                                | DELETE /applications/{id}                  |
-| [ ]  | P    | applications: test                                  | POST /applications/test                    |
-| [ ]  | P    | applications: test all                              | POST /applications/testall                 |
-| [ ]  | P    | applications: bulk edit and tags                    | PUT /applications/bulk                     |
-| [ ]  | P    | applications: bulk delete                           | DELETE /applications/bulk                  |
+| [x]  | P    | List applications                                   | GET /applications                          |
+| [x]  | P    | applications: available implementations and presets | GET /applications/schema                   |
+| [x]  | P    | applications: add, edit, clone                      | POST /applications, PUT /applications/{id} |
+| [x]  | P    | applications: delete                                | DELETE /applications/{id}                  |
+| [x]  | P    | applications: test                                  | POST /applications/test                    |
+| [x]  | P    | applications: test all                              | POST /applications/testall                 |
+| [x]  | P    | applications: bulk edit and tags                    | PUT /applications/bulk                     |
+| [x]  | P    | applications: bulk delete                           | DELETE /applications/bulk                  |
 
 ## Settings: download clients
 
 | Done | Apps | Screen or action                                        | Endpoint                                                    |
 | ---- | ---- | ------------------------------------------------------- | ----------------------------------------------------------- |
-| [ ]  | SRP  | List download clients                                   | GET /downloadclient                                         |
-| [ ]  | SRP  | download clients: available implementations and presets | GET /downloadclient/schema                                  |
-| [ ]  | SRP  | download clients: add, edit, clone                      | POST /downloadclient, PUT /downloadclient/{id}              |
-| [ ]  | SRP  | download clients: delete                                | DELETE /downloadclient/{id}                                 |
-| [ ]  | SRP  | download clients: test                                  | POST /downloadclient/test                                   |
-| [ ]  | SRP  | download clients: test all                              | POST /downloadclient/testall                                |
-| [ ]  | SRP  | download clients: bulk edit and tags                    | PUT /downloadclient/bulk                                    |
-| [ ]  | SRP  | download clients: bulk delete                           | DELETE /downloadclient/bulk                                 |
+| [x]  | SRP  | List download clients                                   | GET /downloadclient                                         |
+| [x]  | SRP  | download clients: available implementations and presets | GET /downloadclient/schema                                  |
+| [x]  | SRP  | download clients: add, edit, clone                      | POST /downloadclient, PUT /downloadclient/{id}              |
+| [x]  | SRP  | download clients: delete                                | DELETE /downloadclient/{id}                                 |
+| [x]  | SRP  | download clients: test                                  | POST /downloadclient/test                                   |
+| [x]  | SRP  | download clients: test all                              | POST /downloadclient/testall                                |
+| [x]  | SRP  | download clients: bulk edit and tags                    | PUT /downloadclient/bulk                                    |
+| [x]  | SRP  | download clients: bulk delete                           | DELETE /downloadclient/bulk                                 |
 | [ ]  | SR   | Download client options: read and save                  | GET /config/downloadclient, PUT /config/downloadclient/{id} |
 | [ ]  | SR   | List remote path mappings                               | GET /remotepathmapping                                      |
 | [ ]  | SR   | remote path mappings: add, edit, clone                  | POST /remotepathmapping, PUT /remotepathmapping/{id}        |
@@ -259,14 +259,14 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                             | Endpoint                                                                                                      |
 | ---- | ---- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| [ ]  | SR   | List import lists                                            | GET /importlist                                                                                               |
-| [ ]  | SR   | import lists: available implementations and presets          | GET /importlist/schema                                                                                        |
-| [ ]  | SR   | import lists: add, edit, clone                               | POST /importlist, PUT /importlist/{id}                                                                        |
-| [ ]  | SR   | import lists: delete                                         | DELETE /importlist/{id}                                                                                       |
-| [ ]  | SR   | import lists: test                                           | POST /importlist/test                                                                                         |
-| [ ]  | SR   | import lists: test all                                       | POST /importlist/testall                                                                                      |
-| [ ]  | SR   | import lists: bulk edit and tags                             | PUT /importlist/bulk                                                                                          |
-| [ ]  | SR   | import lists: bulk delete                                    | DELETE /importlist/bulk                                                                                       |
+| [x]  | SR   | List import lists                                            | GET /importlist                                                                                               |
+| [x]  | SR   | import lists: available implementations and presets          | GET /importlist/schema                                                                                        |
+| [x]  | SR   | import lists: add, edit, clone                               | POST /importlist, PUT /importlist/{id}                                                                        |
+| [x]  | SR   | import lists: delete                                         | DELETE /importlist/{id}                                                                                       |
+| [x]  | SR   | import lists: test                                           | POST /importlist/test                                                                                         |
+| [x]  | SR   | import lists: test all                                       | POST /importlist/testall                                                                                      |
+| [x]  | SR   | import lists: bulk edit and tags                             | PUT /importlist/bulk                                                                                          |
+| [x]  | SR   | import lists: bulk delete                                    | DELETE /importlist/bulk                                                                                       |
 | [ ]  | SR   | Import list options: read and save                           | GET /config/importlist, PUT /config/importlist/{id}                                                           |
 | [ ]  | S    | Import list exclusions: list, add, edit, delete, bulk delete | GET /importlistexclusion/paged, POST, PUT, DELETE /importlistexclusion/{id}, DELETE /importlistexclusion/bulk |
 | [ ]  | R    | Import list exclusions: list, add, edit, delete, bulk delete | GET /exclusions/paged, POST, PUT, DELETE /exclusions/{id}, DELETE /exclusions/bulk                            |
@@ -275,14 +275,14 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                                          | Endpoint                                          |
 | ---- | ---- | --------------------------------------------------------- | ------------------------------------------------- |
-| [ ]  | SRP  | List connections                                          | GET /notification                                 |
-| [ ]  | SRP  | connections: available implementations and presets        | GET /notification/schema                          |
-| [ ]  | SRP  | connections: add, edit, clone                             | POST /notification, PUT /notification/{id}        |
-| [ ]  | SRP  | connections: delete                                       | DELETE /notification/{id}                         |
-| [ ]  | SRP  | connections: test                                         | POST /notification/test                           |
+| [x]  | SRP  | List connections                                          | GET /notification                                 |
+| [x]  | SRP  | connections: available implementations and presets        | GET /notification/schema                          |
+| [x]  | SRP  | connections: add, edit, clone                             | POST /notification, PUT /notification/{id}        |
+| [x]  | SRP  | connections: delete                                       | DELETE /notification/{id}                         |
+| [x]  | SRP  | connections: test                                         | POST /notification/test                           |
 | [ ]  | SR   | Metadata consumers: list, edit                            | GET /metadata, PUT /metadata/{id}                 |
 | [ ]  | R    | Metadata options (certification country): read and save   | GET /config/metadata, PUT /config/metadata/{id}   |
-| [ ]  | SRP  | Tags: list, add, delete, usage details                    | GET, POST /tag, DELETE /tag/{id}, GET /tag/detail |
+| [x]  | SRP  | Tags: list, add, delete, usage details                    | GET, POST /tag, DELETE /tag/{id}, GET /tag/detail |
 | [ ]  | SR   | List auto tagging rules                                   | GET /autoTagging                                  |
 | [ ]  | SR   | auto tagging rules: available implementations and presets | GET /autoTagging/schema                           |
 | [ ]  | SR   | auto tagging rules: add, edit, clone                      | POST /autoTagging, PUT /autoTagging/{id}          |
