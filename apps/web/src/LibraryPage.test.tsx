@@ -77,7 +77,7 @@ const item = (name: string) => within(screen.getByRole('listitem', { name }));
 async function open(library?: object) {
   const fetch = serve(routes(library));
   render(<App />);
-  await screen.findByRole('searchbox');
+  await screen.findByRole('searchbox', { name: 'Search' });
   await screen.findByRole('option', { name: 'UHD' });
   return fetch;
 }
@@ -101,10 +101,38 @@ describe('library', () => {
     expect(screen.queryByRole('option', { name: 'Find' })).toBeNull();
   });
 
+  it('searches from the header, and offers to add what is missing', async () => {
+    await open();
+    const header = within(screen.getByRole('search', { name: 'Find a title' }));
+    const box = header.getByRole('searchbox');
+    const type = (value: string) => fireEvent.change(box, { target: { value } });
+
+    fireEvent.submit(screen.getByRole('search', { name: 'Find a title' }));
+    expect(window.location.pathname).toBe('/library');
+    type('a');
+    fireEvent.keyDown(box, { key: 'a' });
+    expect(await header.findByRole('link', { name: 'Alpha (2000)' })).toBeTruthy();
+    fireEvent.keyDown(box, { key: 'Escape' });
+    expect(header.queryByRole('link')).toBeNull();
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
+      target: { value: 'Captain' },
+    });
+    const offer = screen.getByRole('link', { name: 'Search for “Captain” to add it' });
+    expect(offer.getAttribute('href')).toBe('/add?term=Captain');
+
+    type('Captain');
+    fireEvent.click(header.getByRole('link', { name: 'Search for “Captain”' }));
+    expect(window.location.search).toBe('?term=Captain');
+    type('Kirk & co');
+    fireEvent.submit(screen.getByRole('search', { name: 'Find a title' }));
+    expect(window.location.search).toBe('?term=Kirk%20%26%20co');
+  });
+
   it('searches, filters and sorts', async () => {
     await open();
     await screen.findByRole('listitem', { name: 'Alpha' });
-    const search = screen.getByRole('searchbox');
+    const search = screen.getByRole('searchbox', { name: 'Search' });
     fireEvent.change(search, { target: { value: ' br ' } });
     expect(shown()).toEqual(['Bravo']);
     fireEvent.change(search, { target: { value: 'nothing' } });

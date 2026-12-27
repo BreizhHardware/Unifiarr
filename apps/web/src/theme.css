@@ -28,6 +28,7 @@
   --sidebarBackground: light-dark(oklch(86% 0.013 260), oklch(21% 0.014 260));
   --sidebarActiveBackground: light-dark(oklch(95% 0.008 250), oklch(29% 0.015 260));
   --toolbarBackground: light-dark(oklch(91% 0.012 260), oklch(27% 0.014 260));
+  --controlHeight: 36px;
   --headerHeight: 56px;
   --sidebarWidth: 220px;
 }
@@ -76,4 +77,112 @@ select {
 
 a {
   color: inherit;
+}
+
+button {
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+button:hover:enabled {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+button,
+select,
+input:not([type='checkbox'], [type='radio']) {
+  box-sizing: border-box;
+  min-height: var(--controlHeight);
+}
+
+input,
+select {
+  border-color: var(--inputBorderColor);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 14px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--primaryBackground);
+}
+
+/* Headings and boxes keep the same distances everywhere. */
+h2 {
+  margin: 24px 0 12px;
+  font-size: 18px;
+}
+
+h2:first-child {
+  margin-top: 0;
+}
+
+h3 {
+  font-size: 15px;
+}
+
+dialog {
+  padding: 20px 24px;
+}
+
+td button,
+td a[download] {
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+
+td a[download] {
+  display: inline-block;
+}
+
+td:has(> button) {
+  white-space: nowrap;
+}
+
+/* Tables look like those of Sonarr v5. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th:first-child:empty {
+  width: 32px;
+}
+
+table td {
+  vertical-align: middle;
+}
+
+table th {
+  padding: 12px 10px;
+  color: var(--inkMuted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+table td {
+  padding: 10px;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+tbody tr:hover {
+  background: light-dark(oklch(0% 0 0 / 0.04), oklch(100% 0 0 / 0.04));
 }

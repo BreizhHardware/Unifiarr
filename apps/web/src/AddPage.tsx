@@ -96,7 +96,7 @@ export function AddPage({ instances }: { instances: Health[] }) {
 
   return (
     <PageContent title={translate('navAdd')}>
-      <form role="search" className={styles.instances} onSubmit={search}>
+      <form role="search" className={styles.searchBar} onSubmit={search}>
         <input
           type="search"
           name="term"

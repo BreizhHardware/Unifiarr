@@ -44,11 +44,11 @@ test('the library merges the instances and can be searched, sorted and filtered'
 
   await page.getByRole('button', { name: 'RSS sync' }).click();
   await expect(page.getByText('✓ Request sent.')).toBeVisible();
-  await page.getByRole('searchbox').fill('orbit');
+  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('orbit');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Orbit of Sparrows']);
-  await page.getByRole('searchbox').fill('nothing like this');
+  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('nothing like this');
   await expect(page.getByText('No title matches.')).toBeVisible();
-  await page.getByRole('searchbox').fill('');
+  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('');
 
   const choose = (label: string, value: string) =>
     page.getByRole('combobox', { name: label, exact: true }).selectOption(value);
@@ -130,4 +130,21 @@ test('the library follows changes and survives failures', async ({ page }) => {
       return page.getByText('Something went wrong').count();
     })
     .toBe(1);
+});
+
+test('a missing title is searched for to be added', async ({ page }) => {
+  const header = page.getByRole('search', { name: 'Find a title' });
+  const box = header.getByRole('searchbox');
+  await box.fill('orbit');
+  await expect(header.getByRole('link', { name: /Orbit/ }).first()).toBeVisible();
+  await box.press('Escape');
+  await expect(box).toHaveValue('');
+  await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('Captain');
+  await page.getByRole('link', { name: 'Search for “Captain” to add it' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Search for a series or a movie' })).toHaveValue(
+    'Captain',
+  );
+  await box.fill('Captain');
+  await box.press('Enter');
+  await expect(box).toHaveValue('');
 });

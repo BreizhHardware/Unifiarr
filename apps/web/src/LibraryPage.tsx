@@ -14,6 +14,7 @@ import {
   type Library,
   type Title,
 } from './library';
+import { Icon } from './Icon';
 import styles from './LibraryPage.module.css';
 import { PageContent } from './PageContent';
 import { useApi } from './useApi';
@@ -131,67 +132,73 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
       title={translate('navLibrary')}
       actions={
         <>
-          <Link to="/library/edit">{translate('bulkEdit')}</Link>
+          <label className={styles.field}>
+            {translate('search')}
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+          <Select
+            label="view"
+            value={preferences.view}
+            options={labelled(views)}
+            onChange={(view) => change({ view: view as View })}
+          />
+          <Select
+            label="sortBy"
+            value={preferences.sort}
+            options={labelled([
+              ['title', 'sortTitle'],
+              ['year', 'sortYear'],
+              ['added', 'sortAdded'],
+              ['size', 'sortSize'],
+            ])}
+            onChange={(sort) => change({ sort: sort as Preferences['sort'] })}
+          />
+          <Select
+            label="filterType"
+            value={preferences.type}
+            options={labelled([
+              ['all', 'filterAll'],
+              ['series', 'typeSeries'],
+              ['movie', 'typeMovie'],
+            ])}
+            onChange={(type) => change({ type: type as Preferences['type'] })}
+          />
+          <Select
+            label="filterInstance"
+            value={preferences.instance}
+            options={[
+              ['all', translate('filterAll')],
+              ...holders.map((instance): [string, string] => [instance.id, instance.name]),
+            ]}
+            onChange={(instance) => change({ instance })}
+          />
+          <Select
+            label="filterState"
+            value={preferences.state}
+            options={labelled([
+              ['all', 'filterAll'],
+              ['monitored', 'stateMonitored'],
+              ['unmonitored', 'stateUnmonitored'],
+              ['missing', 'stateMissing'],
+            ])}
+            onChange={(state) => change({ state: state as Preferences['state'] })}
+          />
+          <Link to="/library/edit">
+            <Icon name="edit" />
+            {translate('bulkEdit')}
+          </Link>
           <button type="button" onClick={() => void rssSync()}>
+            <Icon name="rss" />
             {translate('rssSync')}
           </button>
         </>
       }
     >
       {message}
-      <div className={styles.filters}>
-        <label className={styles.field}>
-          {translate('search')}
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-        </label>
-        <Select
-          label="view"
-          value={preferences.view}
-          options={labelled(views)}
-          onChange={(view) => change({ view: view as View })}
-        />
-        <Select
-          label="sortBy"
-          value={preferences.sort}
-          options={labelled([
-            ['title', 'sortTitle'],
-            ['year', 'sortYear'],
-            ['added', 'sortAdded'],
-            ['size', 'sortSize'],
-          ])}
-          onChange={(sort) => change({ sort: sort as Preferences['sort'] })}
-        />
-        <Select
-          label="filterType"
-          value={preferences.type}
-          options={labelled([
-            ['all', 'filterAll'],
-            ['series', 'typeSeries'],
-            ['movie', 'typeMovie'],
-          ])}
-          onChange={(type) => change({ type: type as Preferences['type'] })}
-        />
-        <Select
-          label="filterInstance"
-          value={preferences.instance}
-          options={[
-            ['all', translate('filterAll')],
-            ...holders.map((instance): [string, string] => [instance.id, instance.name]),
-          ]}
-          onChange={(instance) => change({ instance })}
-        />
-        <Select
-          label="filterState"
-          value={preferences.state}
-          options={labelled([
-            ['all', 'filterAll'],
-            ['monitored', 'stateMonitored'],
-            ['unmonitored', 'stateUnmonitored'],
-            ['missing', 'stateMissing'],
-          ])}
-          onChange={(state) => change({ state: state as Preferences['state'] })}
-        />
-      </div>
       {failed && <p role="alert">✗ {translate('errorUnexpected')}</p>}
       {!data && !failed && <p>{translate('loading')}</p>}
       {data && data.unavailable.length > 0 && (
@@ -202,6 +209,13 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
         </p>
       )}
       {data && titles.length === 0 && <p>{translate('noTitle')}</p>}
+      {search.trim() && data && (
+        <p>
+          <Link to={`/add?term=${encodeURIComponent(search.trim())}`}>
+            {translate('searchToAdd', { term: search.trim() })}
+          </Link>
+        </p>
+      )}
       {letters.size > 1 && (
         <nav className={styles.jumpBar} aria-label={translate('jumpBar')}>
           {[...letters].map(([initial, key]) => (

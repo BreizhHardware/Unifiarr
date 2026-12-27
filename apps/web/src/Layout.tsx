@@ -8,10 +8,13 @@ import { CalendarPage } from './CalendarPage';
 import { CollectionsPage } from './CollectionsPage';
 import { DetailsRoute } from './DetailsPage';
 import { DiscoverPage } from './DiscoverPage';
+import { HeaderSearch } from './HeaderSearch';
+import { Icon } from './Icon';
 import { ImportPage } from './ImportPage';
 import { translate, type TranslationKey } from './i18n';
 import { IndexersPage } from './IndexersPage';
 import { LibraryPage } from './LibraryPage';
+import { Logo } from './Logo';
 import styles from './Layout.module.css';
 import { MoviePage } from './MoviePage';
 import { RootFoldersPage } from './RootFoldersPage';
@@ -60,7 +63,11 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
         >
           ☰
         </button>
-        <span className={styles.brand}>{translate('appName')}</span>
+        <span className={styles.brand}>
+          <Logo size={24} />
+          <span>{translate('appName')}</span>
+        </span>
+        <HeaderSearch />
         <span role="status" className={styles.user}>
           {translate('signedInAs', { name: user })}
         </span>
@@ -81,13 +88,32 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
       </header>
       <div className={styles.body}>
         <nav className={styles.sidebar} data-open={menuOpen} onClick={() => setMenuOpen(false)}>
-          <NavLink to="/library">{translate('navLibrary')}</NavLink>
-          <NavLink to="/add">{translate('navAdd')}</NavLink>
-          <NavLink to="/discover">{translate('navDiscover')}</NavLink>
-          <NavLink to="/collections">{translate('navCollections')}</NavLink>
-          <NavLink to="/calendar">{translate('navCalendar')}</NavLink>
-          <NavLink to="/wanted">{translate('navWanted')}</NavLink>
+          <NavLink to="/library">
+            <Icon name="library" />
+            {translate('navLibrary')}
+          </NavLink>
+          <NavLink to="/add">
+            <Icon name="add" />
+            {translate('navAdd')}
+          </NavLink>
+          <NavLink to="/discover">
+            <Icon name="discover" />
+            {translate('navDiscover')}
+          </NavLink>
+          <NavLink to="/collections">
+            <Icon name="collections" />
+            {translate('navCollections')}
+          </NavLink>
+          <NavLink to="/calendar">
+            <Icon name="calendar" />
+            {translate('navCalendar')}
+          </NavLink>
+          <NavLink to="/wanted">
+            <Icon name="wanted" />
+            {translate('navWanted')}
+          </NavLink>
           <NavLink to="/activity">
+            <Icon name="activity" />
             {translate('navActivity')}
             {queue.totalCount > 0 && ` (${queue.totalCount})`}
             {queue.errors ? (
@@ -102,9 +128,18 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               )
             )}
           </NavLink>
-          <NavLink to="/indexers">{translate('navIndexers')}</NavLink>
-          <NavLink to="/settings">{translate('navSettings')}</NavLink>
-          <NavLink to="/system/status">{translate('navSystem')}</NavLink>
+          <NavLink to="/indexers">
+            <Icon name="indexers" />
+            {translate('navIndexers')}
+          </NavLink>
+          <NavLink to="/settings">
+            <Icon name="settings" />
+            {translate('navSettings')}
+          </NavLink>
+          <NavLink to="/system/status">
+            <Icon name="system" />
+            {translate('navSystem')}
+          </NavLink>
         </nav>
         <main className={styles.content}>
           {unreachable.length > 0 && (

@@ -1,14 +1,22 @@
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
+/* The view, the sort and the filters sit in the toolbar, as in Sonarr. */
 .field {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
+  color: var(--inkMuted);
+  font-size: 12px;
+}
+
+.field input,
+.field select {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.field input {
+  width: 9rem;
 }
 
 .jumpBar {
@@ -32,13 +40,13 @@
 }
 
 /* Titles out of sight are not rendered, which keeps large libraries fast. */
-.posters li,
-.overviews li {
+.posters > li,
+.overviews > li {
   content-visibility: auto;
   contain-intrinsic-size: auto 22rem;
 }
 
-.overviews li {
+.overviews > li {
   display: grid;
   grid-template-columns: 8rem 1fr;
   gap: 16px;
@@ -49,7 +57,7 @@
 .posters li[id],
 .overviews li[id] {
   position: relative;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
 }
 
@@ -57,7 +65,7 @@
 .posters li[id]:focus-within,
 .overviews li[id]:hover,
 .overviews li[id]:focus-within {
-  outline: 2px solid var(--textColor);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -86,17 +94,41 @@
 
 .posters h2,
 .overviews h2 {
-  margin: 8px 0 4px;
-  font-size: 15px;
+  margin: 8px 0 2px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.posters h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.posters li p {
+  margin: 0;
+  color: var(--inkMuted);
+  font-size: 11.5px;
+  line-height: 1.8;
 }
 
 .poster {
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
-  border-radius: 8px;
-  background: var(--paperCard);
+  border-radius: 12px;
+  background: var(--paperWarm);
   object-fit: cover;
+  transition:
+    box-shadow 200ms,
+    filter 200ms;
+}
+
+.posters li[id]:hover .poster {
+  box-shadow: 0 16px 36px -12px oklch(0% 0 0 / 0.32);
+  filter: brightness(1.06) saturate(1.04);
 }
 
 .badge {
@@ -108,6 +140,7 @@
 
 .copies {
   margin: 0;
+  color: var(--inkMuted);
   padding: 0;
   list-style: none;
   font-size: 13px;
@@ -115,16 +148,4 @@
 
 .scroll {
   overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th,
-.table td {
-  padding: 8px;
-  border-bottom: 1px solid var(--hairline);
-  text-align: left;
 }
