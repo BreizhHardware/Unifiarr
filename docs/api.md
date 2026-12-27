@@ -18,6 +18,11 @@ Every route but the health check and the sign-in ones needs a session cookie. Re
 | `POST /api/connections/test`       | Tries one without saving it                                       |
 | `GET /api/bazarr/{id}/settings`    | Languages, profiles and providers of a Bazarr, secrets hidden     |
 | `POST /api/bazarr/{id}/settings`   | Saves the parts sent                                              |
+| `GET /api/mcp`                     | Whether the MCP server is on                                      |
+| `POST /api/mcp`                    | Turns it on and answers a new token, shown only then              |
+| `DELETE /api/mcp`                  | Turns it off                                                      |
+| `PUT /api/mcp`                     | `{access}`: `read`, `write` or `delete`                           |
+| `POST /mcp`                        | The MCP server, with `Authorization: Bearer <token>`              |
 | `GET /api/instances`               | `{instances: [{id, name, type}]}`                                 |
 | `/api/instances/{id}/api/…`        | Relays to the API of the instance, any method                     |
 | `/api/instances/{id}/MediaCover/…` | Relays artwork                                                    |

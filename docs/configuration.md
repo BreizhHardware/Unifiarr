@@ -21,6 +21,22 @@
 
 **Settings → Subtitles** changes the languages, language profiles and providers of a Bazarr. Provider passwords and tokens are never sent to the browser. Grouped profiles, and every other setting, stay in Bazarr.
 
+## MCP server
+
+Off by default. **Settings → MCP server** turns it on and shows a token once; point an MCP client at `<your address>/mcp` (Streamable HTTP) with the header `Authorization: Bearer <token>`.
+
+It only reads until you choose otherwise under **What it may do**:
+
+| Level                   | Tools                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Read only (default)     | `list_instances`, `search_library`, `calendar`, `queue`, `cleanup_preview`, `cleanup_log`, `instance_options`, `lookup`, `find_releases`, `list_files` |
+| Read and change         | adds `add_title`, `update_title`, `monitor_season`, `search_downloads`, `grab_release`                                                                 |
+| Read, change and delete | adds `delete_title`, `delete_file`, `remove_from_queue`, `cleanup_delete`                                                                              |
+
+Each deletion also needs `confirm: true`, and files are only deleted when asked. An assistant can be wrong, or misled by a release name: deleted files do not come back without a recycle bin. Every change is written to the server log. Turning the server off brings it back to read only.
+
+No API key is ever in an answer. Whoever holds the token can do all that is allowed: use HTTPS outside your own network, and what an assistant reads goes to its model provider.
+
 ## Instances
 
 Declare any number of instances per application in the configuration file:

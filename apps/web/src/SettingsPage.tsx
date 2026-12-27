@@ -6,6 +6,7 @@ import { BazarrSettings } from './BazarrSettings';
 import styles from './DetailsPage.module.css';
 import { translate, type TranslationKey } from './i18n';
 import { InstanceSelect } from './InstanceSelect';
+import { McpSettings } from './McpSettings';
 import { OptionTab, optionTabs } from './OptionTabs';
 import { PageContent } from './PageContent';
 import { ProviderList } from './ProviderList';
@@ -97,12 +98,18 @@ export function SettingsPage({ instances, onServersChange }: Props) {
   const section = sections[name];
   const options = optionTabs[name];
   const servers = name === 'servers';
+  // The tabs that are about Unifiarr itself, not about one instance.
+  const general = name === 'mcp' ? <McpSettings /> : undefined;
+  const whole = servers ? <ServersPage onChange={onServersChange} /> : general;
   const title: TranslationKey = servers
     ? 'servers'
-    : (section?.title ?? options?.title ?? own[name] ?? 'rootFolders');
+    : general
+      ? 'mcp'
+      : (section?.title ?? options?.title ?? own[name] ?? 'rootFolders');
   const links: [string, TranslationKey][] = [
     ['', 'rootFolders'],
     ['servers', 'servers'],
+    ['mcp', 'mcp'],
     ...Object.entries(sections).map(([path, { title }]): [string, TranslationKey] => [path, title]),
     ...Object.entries(own),
     ...Object.entries(optionTabs).map(([path, { title }]): [string, TranslationKey] => [
@@ -119,9 +126,9 @@ export function SettingsPage({ instances, onServersChange }: Props) {
           </NavLink>
         ))}
       </nav>
-      {servers && <ServersPage onChange={onServersChange} />}
-      {!servers && !instances && <p>{translate('loading')}</p>}
-      {!servers &&
+      {whole}
+      {!whole && !instances && <p>{translate('loading')}</p>}
+      {!whole &&
         instances &&
         (section || options || own[name] ? (
           <PerInstance key={name} instances={instances} section={section} tab={name} />
