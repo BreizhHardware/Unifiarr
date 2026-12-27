@@ -101,3 +101,21 @@
     padding-top: 0;
   }
 }
+
+/* Names with their actions, one a line. */
+.entries {
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.entries li > span:first-child {
+  min-width: 200px;
+}
