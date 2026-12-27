@@ -66,8 +66,10 @@ const actions: Record<Action, TranslationKey> = {
 };
 
 // The guides write their descriptions with a little HTML, which is not run.
+// A parsed document runs nothing and loads nothing.
 const plain = (description: string) =>
-  description.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '');
+  new DOMParser().parseFromString(description.replace(/<br\s*\/?>/gi, '\n'), 'text/html').body
+    .textContent;
 
 const setting = (name: string) =>
   isKey(`option_${name}`) ? translate(`option_${name}` as TranslationKey) : name;
