@@ -48,6 +48,7 @@ func providers(kind config.Type) map[string]item {
 		added = item{"qualityProfileId": 1, "rootFolderPath": "/demo/movies", "enabled": true, "monitor": "movieOnly"}
 	}
 	list["importlist"] = provider(1, "Demo list", "Custom", added)
+	list["metadata"] = provider(1, "Demo metadata", "Kodi", item{"enable": false})
 	return list
 }
 

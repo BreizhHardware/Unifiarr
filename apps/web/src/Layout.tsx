@@ -180,7 +180,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               }
             />
             <Route
-              path="/system/status"
+              path="/system/:tab"
               element={
                 <StatusPage
                   instances={instances}

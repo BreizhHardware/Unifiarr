@@ -35,6 +35,8 @@ export interface Section {
   types: Health['type'][];
   // Whether the applications change and delete several of them at once.
   bulk?: boolean;
+  // The applications ship them all: none is added or deleted.
+  fixed?: boolean;
   settings: Setting[];
 }
 
@@ -182,6 +184,13 @@ export const sections: Record<string, Section> = {
         bulk: true,
       },
     ],
+  },
+  metadata: {
+    title: 'metadata',
+    path: 'metadata',
+    types: ['sonarr', 'radarr'],
+    fixed: true,
+    settings: [flag('enable', 'indexerEnabled')],
   },
   proxies: { title: 'indexerProxies', path: 'indexerproxy', types: ['prowlarr'], settings: [] },
 };

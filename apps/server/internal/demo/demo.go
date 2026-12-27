@@ -41,6 +41,8 @@ type server struct {
 	health  []item
 	// collections holds what can be listed and changed, by route name.
 	collections map[string][]item
+	// options are the settings saved screen by screen.
+	options map[string]item
 }
 
 // Upstream answers the requests of every demo instance.
@@ -130,6 +132,7 @@ func New() *Upstream {
 	}}
 	for _, app := range upstream.servers {
 		app.providerData()
+		app.options = options()
 		if app.kind == config.Prowlarr {
 			app.prowlarrData(time.Now())
 		} else {
@@ -137,6 +140,7 @@ func New() *Upstream {
 			app.events(time.Now())
 			app.blocked(time.Now())
 		}
+		app.profileData()
 	}
 	return upstream
 }
@@ -188,6 +192,9 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	case app.kind == config.Prowlarr && app.prowlarr(w, r, route):
 	case app.settings(w, r, route):
+	case app.system(w, r, route):
+	case app.config(w, r, route):
+	case app.profile(w, r, route):
 	case route == "system/status":
 		answer(w, http.StatusOK, item{"version": app.version})
 	case route == "series/lookup", route == "movie/lookup":

@@ -100,3 +100,45 @@ func TestSecretsOfOtherProvidersAreRestored(t *testing.T) {
 		t.Fatalf("sent: %v", received)
 	}
 }
+
+func TestGeneralSettingsKeepTheirSecrets(t *testing.T) {
+	const stored = `{"id":1,"apiKey":"stored-key","password":"hash","port":1}`
+	var saved []string
+	failing := false
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case failing:
+			w.WriteHeader(http.StatusInternalServerError)
+		case r.Method == http.MethodGet:
+			_, _ = io.WriteString(w, stored)
+		default:
+			body, _ := io.ReadAll(r.Body)
+			saved = append(saved, string(body))
+		}
+	}))
+	defer upstream.Close()
+	address, _ := url.Parse(upstream.URL)
+	api := New([]config.Instance{{ID: "s", Type: config.Sonarr, URL: address}}, nil, nil, nil)
+	send := func(path, body string) int {
+		recorder := httptest.NewRecorder()
+		api.ServeHTTP(recorder, httptest.NewRequest(http.MethodPut, "/api/instances/s/api/"+path, strings.NewReader(body)))
+		return recorder.Code
+	}
+
+	for _, path := range []string{"v3/config/host/1", "v5/settings/general/1"} {
+		send(path, `{"id":1,"apiKey":"********","password":"********","port":2}`)
+	}
+	for _, body := range saved {
+		if !strings.Contains(body, "stored-key") || !strings.Contains(body, "hash") || strings.Contains(body, "*") {
+			t.Fatalf("saved: %s", body)
+		}
+	}
+	if len(saved) != 2 || send("v3/config/host/1", "nope") != http.StatusBadGateway {
+		t.Fatal("saved what cannot be checked")
+	}
+	failing = true
+	if send("v3/config/host/1", "{}") != http.StatusBadGateway || len(saved) != 2 {
+		t.Fatal("saved without the secrets")
+	}
+}

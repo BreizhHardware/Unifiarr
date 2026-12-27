@@ -16,6 +16,9 @@ export function setLanguage(preferred: readonly string[]) {
 }
 
 // Replaces {name} placeholders with the given values.
+// Tells whether a name built at run time has a string.
+export const isKey = (name: string): name is TranslationKey => name in en;
+
 export function translate(key: TranslationKey, values: Record<string, string> = {}): string {
   const text = messages[key] ?? en[key];
   return text.replace(/\{(\w+)\}/g, (placeholder, name) => values[name] ?? placeholder);

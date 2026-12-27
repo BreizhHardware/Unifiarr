@@ -122,6 +122,12 @@ func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if general := generalPath.FindStringSubmatch(target); general != nil && r.Method == http.MethodPut {
+		if err := a.restoreGeneral(instance, general[1], r); err != nil {
+			writeError(w, http.StatusBadGateway, "upstream_failed")
+			return
+		}
+	}
 	// What an instance answers must never run in our origin.
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	proxy := &httputil.ReverseProxy{

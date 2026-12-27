@@ -84,12 +84,16 @@ export function ProviderList(props: { base: string; path: string; section: Secti
   return (
     <>
       <div className={styles.actions}>
-        <button type="button" onClick={() => setDialog({ kind: 'add' })}>
-          {translate('add')}
-        </button>
-        <button type="button" onClick={() => void testAll()}>
-          {translate('testAll')}
-        </button>
+        {!section.fixed && (
+          <>
+            <button type="button" onClick={() => setDialog({ kind: 'add' })}>
+              {translate('add')}
+            </button>
+            <button type="button" onClick={() => void testAll()}>
+              {translate('testAll')}
+            </button>
+          </>
+        )}
         {section.bulk && (
           <>
             <button
@@ -132,7 +136,12 @@ export function ProviderList(props: { base: string; path: string; section: Secti
                     onChange={setSelected}
                   />
                 </td>
-                <td>{name}</td>
+                <td>
+                  {name}
+                  {section.path === 'indexer' && name.endsWith(' (Prowlarr)') && (
+                    <small> {translate('syncedByProwlarr')}</small>
+                  )}
+                </td>
                 <td>{provider.implementationName}</td>
                 <td>{summary(provider)}</td>
                 <td>
@@ -148,22 +157,26 @@ export function ProviderList(props: { base: string; path: string; section: Secti
                   >
                     {translate('edit')}
                   </button>
-                  <button
-                    type="button"
-                    aria-label={translate('cloneName', { name })}
-                    onClick={() => setDialog({ kind: 'edit', provider: copy(provider) })}
-                  >
-                    {translate('clone')}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={translate('deleteName', { name })}
-                    onClick={() =>
-                      remove(translate('confirmDeleteNamed', { name }), `${url}/${provider.id}`)
-                    }
-                  >
-                    {translate('delete')}
-                  </button>
+                  {!section.fixed && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={translate('cloneName', { name })}
+                        onClick={() => setDialog({ kind: 'edit', provider: copy(provider) })}
+                      >
+                        {translate('clone')}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={translate('deleteName', { name })}
+                        onClick={() =>
+                          remove(translate('confirmDeleteNamed', { name }), `${url}/${provider.id}`)
+                        }
+                      >
+                        {translate('delete')}
+                      </button>
+                    </>
+                  )}
                 </td>
               </tr>
             );
