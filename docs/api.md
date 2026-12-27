@@ -67,5 +67,7 @@ For a Sonarr or Radarr instance:
 | `GET /api/cleanup/rules`                            | The rules and the number of media servers                                         |
 | `PUT /api/cleanup/rules`                            | Saves the rules                                                                   |
 | `GET /api/cleanup/preview`                          | Dry run: the candidates and their size. `409` or `502` when nothing can be judged |
+| `POST /api/cleanup/delete`                          | Deletes `{items: [{instanceId, id, season?}]}` among the candidates               |
+| `GET /api/cleanup/log`                              | The latest 200 deletions                                                          |
 | `GET /api/favourites`                               | Hearted titles, as `{type, externalId}`                                           |
 | `PUT`, `DELETE /api/favourites/{type}/{externalId}` | Hearts or unhearts: TMDB id of a movie, TVDB id of a series                       |

@@ -17,6 +17,16 @@ const (
 	BySeries = "series"
 )
 
+// What becomes of a title once its files are deleted.
+const (
+	// Unmonitor it, so that it is not downloaded again.
+	Unmonitor = "unmonitor"
+	// Remove it and keep lists from adding it back. A season is unmonitored.
+	Exclude = "exclude"
+	// Leave it monitored.
+	KeepMonitored = "keep"
+)
+
 // Rules are what the user decides about the cleanup.
 type Rules struct {
 	// The cleanup is off until turned on.
@@ -31,19 +41,24 @@ type Rules struct {
 	ProtectFavourites   bool     `json:"protectFavourites"`
 	ExcludedTags        []string `json:"excludedTags"`
 	ExcludedCollections []string `json:"excludedCollections"`
+	After               string   `json:"after"`
+	// The most deletions in one go.
+	MaxPerRun int `json:"maxPerRun"`
 }
 
 // Defaults are the rules before the user chooses any.
 func Defaults() Rules {
 	return Rules{
 		Instances: []string{}, WatchedDays: 90, SeriesScope: BySeason, ProtectFavourites: true,
-		ExcludedTags: []string{}, ExcludedCollections: []string{},
+		ExcludedTags: []string{}, ExcludedCollections: []string{}, After: Unmonitor, MaxPerRun: 10,
 	}
 }
 
 // Valid tells whether the rules make sense.
 func (r Rules) Valid() bool {
-	return r.WatchedDays > 0 && r.UnwatchedDays >= 0 && (r.SeriesScope == BySeason || r.SeriesScope == BySeries)
+	return r.WatchedDays > 0 && r.UnwatchedDays >= 0 && r.MaxPerRun > 0 &&
+		(r.SeriesScope == BySeason || r.SeriesScope == BySeries) &&
+		(r.After == Unmonitor || r.After == Exclude || r.After == KeepMonitored)
 }
 
 // Files are the files of a movie, or of one season.
@@ -52,6 +67,8 @@ type Files struct {
 	Count  int
 	Size   int64
 	Added  time.Time
+	// The identifiers of the files in the instance.
+	IDs []int
 }
 
 // Media is a title as its instance holds it.
@@ -130,6 +147,9 @@ type Candidate struct {
 	// otherwise the day it was added.
 	Watched bool      `json:"watched"`
 	Since   time.Time `json:"since"`
+	Series  bool      `json:"series"`
+	// The files judged, the only ones a deletion removes.
+	Files []int `json:"-"`
 }
 
 // Result is what a dry run finds.
@@ -182,7 +202,9 @@ func excluded(rules Rules, media Media) bool {
 }
 
 func judge(rules Rules, media Media, watch Watch, now time.Time, unmatched *int) []Candidate {
-	candidate := Candidate{Instance: media.Instance, ID: media.ID, Title: media.Title, Year: media.Year}
+	candidate := Candidate{
+		Instance: media.Instance, ID: media.ID, Title: media.Title, Year: media.Year, Series: media.Series,
+	}
 	// Old tells whether a date is older than a number of days.
 	old := func(date time.Time, days int) bool {
 		return !date.IsZero() && now.Sub(date) > time.Duration(days)*24*time.Hour
@@ -199,7 +221,7 @@ func judge(rules Rules, media Media, watch Watch, now time.Time, unmatched *int)
 	}
 
 	if !media.Series {
-		candidate.Size = media.Files[0].Size
+		candidate.Size, candidate.Files = media.Files[0].Size, media.Files[0].IDs
 		if found, ok := due(candidate, watch.Last, media.Files[0].Added); ok {
 			return []Candidate{found}
 		}
@@ -219,6 +241,7 @@ func judge(rules Rules, media Media, watch Watch, now time.Time, unmatched *int)
 				return nil
 			}
 			candidate.Size += files.Size
+			candidate.Files = append(candidate.Files, files.IDs...)
 			if files.Added.After(added) {
 				added = files.Added
 			}
@@ -248,7 +271,7 @@ func judge(rules Rules, media Media, watch Watch, now time.Time, unmatched *int)
 		}
 		season := candidate
 		number := files.Season
-		season.Season, season.Size = &number, files.Size
+		season.Season, season.Size, season.Files = &number, files.Size, files.IDs
 		if due, ok := due(season, watch.Seasons[number].Last, files.Added); ok {
 			found = append(found, due)
 		}

@@ -55,6 +55,8 @@ func (app *server) queue(w http.ResponseWriter, r *http.Request, route string) {
 	switch {
 	case route == "queue" && r.Method == http.MethodGet:
 		answer(w, http.StatusOK, queuePage(queue, r.URL.Query()))
+	case route == "queue/details":
+		answer(w, http.StatusOK, queue)
 	case route == "queue/status":
 		warnings := slices.ContainsFunc(queue, func(value item) bool { return value["trackedDownloadStatus"] == "warning" })
 		answer(w, http.StatusOK, item{"totalCount": len(queue), "errors": false, "warnings": warnings})

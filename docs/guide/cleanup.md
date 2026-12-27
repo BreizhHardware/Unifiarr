@@ -1,6 +1,6 @@
 # Media cleanup
 
-The cleanup finds what nobody watches any more. **It is off by default, and in this version it only runs dry: nothing is deleted.**
+The cleanup finds what nobody watches any more. **It is off by default, and nothing is deleted before you choose it and confirm.**
 
 It needs a [media server](../configuration.md#media-servers). Jellyfin is supported.
 
@@ -18,3 +18,13 @@ Titles are matched on their TMDB, TVDB or IMDb identifiers, never on their names
 
 - A title Jellyfin does not know, or a season with fewer episodes there than files, is kept.
 - If an instance or Jellyfin cannot be read whole, or nothing was ever played, the dry run lists nothing.
+
+## Deleting
+
+Run the dry run, tick titles, and confirm. **Deleting is irreversible unless Sonarr or Radarr has a recycle bin.**
+
+- The rules are applied again first: what they no longer choose stays, and only the files they judged are removed.
+- A title with anything in the queue of its instance is left alone.
+- Before the files go, the title or season is unmonitored, so that nothing downloads it again. You can instead keep it monitored, or remove the title and keep import lists from adding it back.
+- At most 10 titles at a time by default.
+- Every deletion is logged, including the failed ones.

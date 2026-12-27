@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -91,7 +92,9 @@ func (t target) call(ctx context.Context, method, path string, body, result any)
 		}
 		sent = bytes.NewReader(data)
 	}
+	path, query, _ := strings.Cut(path, "?")
 	address := t.instance.URL.JoinPath("api", t.version, path)
+	address.RawQuery = query
 	request, err := http.NewRequestWithContext(ctx, method, address.String(), sent)
 	if err != nil {
 		return err
