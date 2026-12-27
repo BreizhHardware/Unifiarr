@@ -152,6 +152,13 @@ td:has(> button) {
   white-space: nowrap;
 }
 
+td > button + button,
+td > a + button,
+td > button + a,
+li > button + button {
+  margin-left: 8px;
+}
+
 /* Tables look like those of Sonarr v5. */
 table {
   width: 100%;

@@ -1,6 +1,6 @@
-// Prowlarr keeps a masked secret only for the fields it masks itself. The
-// secrets Unifiarr masks in addition, such as those of definition based
-// indexers, are put back before they reach it.
+// The applications keep a masked secret only for the fields they mask
+// themselves. The secrets Unifiarr masks in addition, such as those of
+// definition based indexers, are put back before they reach them.
 package proxy
 
 import (
@@ -11,17 +11,19 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 )
 
 const maxProviderBody = 1 << 20
 
-var providerPath = regexp.MustCompile(`(?i)^api/v1/indexer(/test|/\d+)?/?$`)
+// The routes that save or test a provider. The first group is its resource.
+var providerPath = regexp.MustCompile(`(?i)^(api/v[135]/(?:indexer|indexerproxy|downloadclient|notification|connection|importlist|applications))(?:/test|/\d+)?/?$`)
 
-// unmask replaces the placeholders of an indexer about to be saved or tested
+// unmask replaces the placeholders of a provider about to be saved or tested
 // with the values the instance holds.
-func (a *API) unmask(instance config.Instance, r *http.Request) error {
+func (a *API) unmask(instance config.Instance, resource string, r *http.Request) error {
 	data, err := io.ReadAll(io.LimitReader(r.Body, maxProviderBody))
 	if err != nil {
 		return err
@@ -41,12 +43,17 @@ func (a *API) unmask(instance config.Instance, r *http.Request) error {
 	if len(hidden) == 0 || id == "" || id == "0" {
 		return nil
 	}
-	stored, err := a.stored(r, instance, "api/v1/indexer/"+url.PathEscape(id.String()))
+	stored, err := a.stored(r, instance, resource+"/"+url.PathEscape(id.String()))
 	if err != nil {
 		return err
 	}
 	for _, field := range hidden {
-		if value, ok := stored[field["name"]]; ok {
+		// Only what still reads as it was shown is put back: an edited value is kept.
+		value, ok := stored[field["name"]]
+		if !ok {
+			continue
+		}
+		if text, isText := value.(string); field["value"] == masked || (isText && a.masker.text(text) == field["value"]) {
 			field["value"] = value
 		}
 	}
@@ -56,11 +63,14 @@ func (a *API) unmask(instance config.Instance, r *http.Request) error {
 	return nil
 }
 
+// hiddenFields are the settings holding a placeholder, alone or within an address.
 func hiddenFields(provider map[string]any) (hidden []map[string]any) {
 	fields, _ := provider["fields"].([]any)
 	for _, entry := range fields {
-		if field, ok := entry.(map[string]any); ok && field["value"] == masked {
-			hidden = append(hidden, field)
+		if field, ok := entry.(map[string]any); ok {
+			if text, isText := field["value"].(string); isText && strings.Contains(text, masked) {
+				hidden = append(hidden, field)
+			}
 		}
 	}
 	return hidden

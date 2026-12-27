@@ -129,6 +129,7 @@ func New() *Upstream {
 		},
 	}}
 	for _, app := range upstream.servers {
+		app.providerData()
 		if app.kind == config.Prowlarr {
 			app.prowlarrData(time.Now())
 		} else {
@@ -186,6 +187,7 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	case !found:
 		w.WriteHeader(http.StatusNotFound)
 	case app.kind == config.Prowlarr && app.prowlarr(w, r, route):
+	case app.settings(w, r, route):
 	case route == "system/status":
 		answer(w, http.StatusOK, item{"version": app.version})
 	case route == "series/lookup", route == "movie/lookup":

@@ -17,7 +17,7 @@ import { LibraryPage } from './LibraryPage';
 import { Logo } from './Logo';
 import styles from './Layout.module.css';
 import { MoviePage } from './MoviePage';
-import { RootFoldersPage } from './RootFoldersPage';
+import { SettingsPage } from './SettingsPage';
 import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
 import { applyTheme, savedTheme, themes, type Theme } from './theme';
@@ -160,7 +160,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
             <Route path="/library/edit" element={<BulkEditPage instances={instances ?? []} />} />
             <Route path="/wanted" element={<WantedPage instances={instances} />} />
             <Route path="/activity/:tab?" element={<ActivityPage instances={instances} />} />
-            <Route path="/settings" element={<RootFoldersPage instances={instances} />} />
+            <Route path="/settings/:section?" element={<SettingsPage instances={instances} />} />
             <Route path="/collections" element={<CollectionsPage instances={instances} />} />
             <Route path="/calendar" element={<CalendarPage instances={instances ?? []} />} />
             <Route
