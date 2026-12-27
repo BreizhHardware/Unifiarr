@@ -8,7 +8,7 @@ import { FolderBrowser } from './FolderBrowser';
 import { translate } from './i18n';
 import { formatSize } from './library';
 import { useApi } from './useApi';
-import type { Health } from './useHealth';
+import { holdsTitles, type Health } from './useHealth';
 
 export interface RootFolder {
   id: number;
@@ -89,7 +89,7 @@ function InstanceFolders({ instance }: { instance: Health }) {
 }
 
 export function RootFolders({ instances }: { instances: Health[] }) {
-  const holders = instances.filter((instance) => instance.type !== 'prowlarr');
+  const holders = instances.filter(holdsTitles);
   return (
     <>
       {holders.length === 0 && <p>{translate('noInstance')}</p>}

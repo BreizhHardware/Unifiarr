@@ -10,7 +10,7 @@ import { InstanceSelect } from './InstanceSelect';
 import { ManualImportPage } from './ManualImportPage';
 import { PageContent } from './PageContent';
 import { QueuePage } from './QueuePage';
-import type { Health } from './useHealth';
+import { holdsTitles, type Health } from './useHealth';
 
 const tabs: Record<string, { label: TranslationKey; page: typeof QueuePage }> = {
   queue: { label: 'tabQueue', page: QueuePage },
@@ -20,7 +20,7 @@ const tabs: Record<string, { label: TranslationKey; page: typeof QueuePage }> = 
 };
 
 export function ActivityPage({ instances }: { instances: Health[] | undefined }) {
-  const holders = instances?.filter((instance) => instance.type !== 'prowlarr') ?? [];
+  const holders = instances?.filter(holdsTitles) ?? [];
   const tab = useParams().tab;
   const Tab = (tabs[tab ?? 'queue'] ?? tabs.queue!).page;
   const [chosen, setChosen] = useState<string>();

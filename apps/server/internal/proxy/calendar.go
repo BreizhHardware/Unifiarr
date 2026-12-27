@@ -142,7 +142,7 @@ func (a *API) calendar(w http.ResponseWriter, r *http.Request) {
 	failures := make([]error, len(a.instances))
 	var requests sync.WaitGroup
 	for index, instance := range a.instances {
-		if instance.Type != config.Prowlarr {
+		if instance.Type.HoldsTitles() {
 			requests.Go(func() { found[index], failures[index] = a.scheduled(r.Context(), instance, start, end) })
 		}
 	}

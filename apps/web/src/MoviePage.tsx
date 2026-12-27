@@ -11,6 +11,7 @@ import { InteractiveSearch } from './InteractiveSearch';
 import { ManageFiles } from './ManageFiles';
 import { RenameFiles } from './RenameFiles';
 import { TitleHistory } from './TitleHistory';
+import { MovieSubtitles } from './Subtitles';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -97,11 +98,13 @@ interface Props {
   base: string;
   instance: Health;
   id: string;
+  // The Bazarr that handles the subtitles of the instance.
+  bazarr?: string;
 }
 
 const onFile = ['moviefile'];
 
-export function MoviePage({ base, instance, id }: Props) {
+export function MoviePage({ base, instance, id, bazarr }: Props) {
   const movie = useApi<Movie>(`${base}/movie/${id}`, ['movie', 'moviefile']);
   const files = useApi<MovieFile[]>(`${base}/moviefile?movieId=${id}`, onFile);
   const extras = useApi<ExtraFile[]>(`${base}/extrafile?movieId=${id}`, onFile);
@@ -185,6 +188,7 @@ export function MoviePage({ base, instance, id }: Props) {
           <DeleteTitle base={base} route="movie" id={id} title={summary.title} />
         </>
       )}
+      {bazarr && <MovieSubtitles bazarr={bazarr} id={id} />}
       <Section
         title={translate('columnFiles')}
         columns={[

@@ -40,7 +40,7 @@ test('the demonstration offers fictional instances and keeps writes in memory', 
 
   const api = page.request;
   const health = await (await api.get(`${url}/api/unified/health`)).json();
-  expect(health.instances).toHaveLength(4);
+  expect(health.instances).toHaveLength(5);
   expect(health.instances.every((i: { reachable: boolean }) => i.reachable)).toBe(true);
 
   const series = await (await api.get(`${url}/api/instances/sonarr/api/v3/series`)).json();

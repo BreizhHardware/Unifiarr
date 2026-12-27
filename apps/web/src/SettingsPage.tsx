@@ -17,7 +17,7 @@ import { sections, type Section } from './providers';
 import { RootFolders } from './RootFoldersPage';
 import { TagList } from './TagList';
 import { TrashGuides } from './TrashGuides';
-import type { Health } from './useHealth';
+import { holdsTitles, type Health } from './useHealth';
 
 // The tabs that are neither providers nor options, and who has them.
 const own: Record<string, TranslationKey> = {
@@ -33,7 +33,7 @@ const own: Record<string, TranslationKey> = {
 const holds = (tab: string, instance: Health) => {
   if (tab === 'tags') return true;
   if (tab === 'sync') return instance.type === 'prowlarr';
-  return instance.type !== 'prowlarr';
+  return holdsTitles(instance);
 };
 
 function Content({ tab, instance, base }: { tab: string; instance: Health; base: string }) {

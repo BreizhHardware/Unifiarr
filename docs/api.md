@@ -55,3 +55,7 @@ For a Sonarr or Radarr instance:
 | `POST /api/trash/{id}/rollback`                   | Restores what the last application replaced                           |
 
 `options` is `{formats, scores, sizes, naming}`.
+
+## Bazarr
+
+`/api/instances/{id}` relays to a Bazarr only these routes, and answers `404` to the others: `GET api/movies`, `api/episodes`, their `wanted` lists and `api/providers/{movies,episodes}`; `PATCH api/movies`, `api/series` and the `subtitles` of movies and episodes; `POST api/providers/{movies,episodes}`; `DELETE` of subtitles.

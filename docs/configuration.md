@@ -34,10 +34,25 @@ instances:
 | ------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `id`         | 1 to 40 lowercase letters, digits or dashes, unique. It identifies the instance in the database: do not change it |
 | `name`       | Name shown in the interface                                                                                       |
-| `type`       | `sonarr`, `radarr` or `prowlarr`                                                                                  |
+| `type`       | `sonarr`, `radarr`, `prowlarr` or `bazarr`                                                                        |
 | `url`        | `http` or `https` address, with the URL base if the application has one                                           |
 | `apiKeyEnv`  | Environment variable holding the API key                                                                          |
 | `apiKeyFile` | File holding the API key, such as a Docker secret                                                                 |
+
+| `sonarr` | Bazarr only: the `id` of the Sonarr instance it handles |
+| `radarr` | Bazarr only: the `id` of the Radarr instance it handles |
+
+A Bazarr entry needs `sonarr`, `radarr` or both:
+
+```yaml
+- id: bazarr
+  name: Bazarr
+  type: bazarr
+  url: http://bazarr:6767
+  apiKeyEnv: BAZARR_API_KEY
+  sonarr: sonarr
+  radarr: radarr
+```
 
 Set exactly one of `apiKeyEnv` and `apiKeyFile`. The server refuses to start on an unknown field or an invalid instance, and lists every problem.
 

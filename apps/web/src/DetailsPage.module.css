@@ -164,3 +164,17 @@ ul.actions,
   border-bottom: 1px solid var(--hairline);
   padding: 8px 0;
 }
+
+/* A video with its subtitles: each language keeps its own button. */
+.subtitled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.language {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

@@ -11,7 +11,8 @@ import { monitoring } from './library';
 import { PageContent } from './PageContent';
 import { Pager } from './Pager';
 import { useApi } from './useApi';
-import type { Health } from './useHealth';
+import { WantedSubtitles } from './Subtitles';
+import { holdsTitles, type Health } from './useHealth';
 
 const pageSize = 20;
 
@@ -154,7 +155,7 @@ function Items({ instance, list, monitored }: Props) {
 }
 
 export function WantedPage({ instances }: { instances: Health[] | undefined }) {
-  const holders = instances?.filter((instance) => instance.type !== 'prowlarr') ?? [];
+  const holders = instances?.filter(holdsTitles) ?? [];
   const [chosen, setChosen] = useState<string>();
   const [list, setList] = useState<List>('missing');
   const [monitored, setMonitored] = useState(true);
@@ -191,6 +192,7 @@ export function WantedPage({ instances }: { instances: Health[] | undefined }) {
           />
         </>
       )}
+      {instances && <WantedSubtitles instances={instances} />}
     </PageContent>
   );
 }

@@ -132,3 +132,24 @@ oidc:
 		}
 	}
 }
+
+func TestBazarrNamesTheInstancesItHandles(t *testing.T) {
+	getenv := func(string) string { return "key" }
+	declare := func(extra string) string {
+		return "instances:\n  - {id: s, name: S, type: sonarr, url: http://s, apiKeyEnv: K}\n" +
+			"  - {id: b, name: B, type: bazarr, url: http://b, apiKeyEnv: K" + extra + "}\n"
+	}
+	cfg, err := parse([]byte(declare(", sonarr: s")), getenv)
+	if err != nil || cfg.Instances[1].Sonarr != "s" || cfg.Instances[1].Type.HoldsTitles() || !cfg.Instances[0].Type.HoldsTitles() {
+		t.Fatal(err, cfg)
+	}
+	for _, extra := range []string{"", ", radarr: s", ", sonarr: absent"} {
+		if _, err := parse([]byte(declare(extra)), getenv); err == nil {
+			t.Error("accepted", extra)
+		}
+	}
+	other := "instances:\n  - {id: s, name: S, type: sonarr, url: http://s, apiKeyEnv: K, radarr: s}\n"
+	if _, err := parse([]byte(other), getenv); err == nil {
+		t.Error("accepted a sonarr handling radarr")
+	}
+}

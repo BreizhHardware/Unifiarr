@@ -12,7 +12,7 @@ import { monitoring } from './library';
 import { PageContent } from './PageContent';
 import type { RootFolder } from './RootFoldersPage';
 import { useApi } from './useApi';
-import type { Health } from './useHealth';
+import { holdsTitles, type Health } from './useHealth';
 
 interface Entry {
   id: number;
@@ -313,7 +313,7 @@ function Titles({ instance }: { instance: Health }) {
 
 export function BulkEditPage({ instances }: { instances: Health[] }) {
   const [chosen, setChosen] = useState('');
-  const holders = instances.filter((instance) => instance.type !== 'prowlarr');
+  const holders = instances.filter(holdsTitles);
   const instance = holders.find((entry) => entry.id === chosen) ?? holders[0];
   return (
     <PageContent title={translate('bulkEdit')}>

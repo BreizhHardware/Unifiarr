@@ -94,6 +94,10 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 	ctx, cancel := context.WithCancel(ctx)
 	var connections sync.WaitGroup
 	for _, instance := range cfg.Instances {
+		// Bazarr has no real-time messages.
+		if instance.Type == config.Bazarr {
+			continue
+		}
 		if account != nil {
 			monitor.Simulate(instance.ID)
 			continue

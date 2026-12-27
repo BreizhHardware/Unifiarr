@@ -54,7 +54,7 @@ func (a *API) search(w http.ResponseWriter, r *http.Request) {
 	versions := make([]string, len(a.instances))
 	var requests sync.WaitGroup
 	for index, instance := range a.instances {
-		if instance.Type != config.Prowlarr {
+		if instance.Type.HoldsTitles() {
 			requests.Go(func() {
 				found[index], versions[index], failures[index] = a.lookup(r.Context(), instance, term)
 			})

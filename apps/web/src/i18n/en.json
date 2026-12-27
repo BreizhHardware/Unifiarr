@@ -775,5 +775,18 @@
   "trashApplied": "Applied",
   "trashOutdated": "Update available",
   "trashPreview": "Preview",
-  "trashPreviewName": "Preview {name}"
+  "trashPreviewName": "Preview {name}",
+  "subtitles": "Subtitles",
+  "forced": "Forced",
+  "hearingImpaired": "Hearing impaired",
+  "searchingProviders": "Asking the subtitle providers…",
+  "downloadName": "Download {name}",
+  "missingName": "Missing: {name}",
+  "searchName": "Search {name}",
+  "manualSearchName": "Interactive search for {name}",
+  "searchMissingSubtitles": "Search all missing subtitles",
+  "subtitlesUnavailable": "Bazarr cannot be read.",
+  "andMore": "And {count} more.",
+  "missingSubtitles": "Missing subtitles",
+  "providersFailed": "No subtitle provider answered. Check the providers in Bazarr."
 }
