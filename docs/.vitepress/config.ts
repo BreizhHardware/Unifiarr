@@ -12,6 +12,7 @@ export default defineConfig({
       { text: 'Supported versions', link: '/compatibility' },
       { text: 'User guide', link: '/guide/' },
       { text: 'Settings and System', link: '/guide/settings' },
+      { text: 'TRaSH Guides profiles', link: '/guide/trash' },
       { text: 'Upgrade and backup', link: '/upgrade-and-backup' },
       { text: 'Troubleshooting', link: '/troubleshooting' },
       { text: 'Architecture', link: '/architecture' },

@@ -83,6 +83,7 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 
 	monitor := proxy.NewMonitor(cfg.Instances)
 	api := proxy.New(cfg.Instances, monitor, accounts.SignedIn, transport)
+	api.UseStore(db)
 
 	listener, err := net.Listen("tcp", cmp.Or(getenv("UNIFIARR_ADDR"), ":8080"))
 	if err != nil {
