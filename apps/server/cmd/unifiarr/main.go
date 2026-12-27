@@ -18,6 +18,7 @@ import (
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/auth"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/connections"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/demo"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/feed"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/proxy"
@@ -81,34 +82,48 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 		return err
 	}
 
-	monitor := proxy.NewMonitor(cfg.Instances)
-	api := proxy.New(cfg.Instances, monitor, accounts.SignedIn, transport)
-	api.UseStore(db)
-	api.UseMediaServers(cfg.MediaServers)
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	// Serves a set of servers, and follows their messages until the next one.
+	build := func(instances []config.Instance, media []config.MediaServer) connections.Running {
+		monitor := proxy.NewMonitor(instances)
+		api := proxy.New(instances, monitor, accounts.SignedIn, transport)
+		api.UseStore(db)
+		api.UseMediaServers(media)
+		following, stop := context.WithCancel(ctx)
+		var followers sync.WaitGroup
+		for _, instance := range instances {
+			// Bazarr has no real-time messages.
+			if instance.Type == config.Bazarr {
+				continue
+			}
+			if account != nil {
+				monitor.Simulate(instance.ID)
+				continue
+			}
+			followers.Go(func() { monitor.Follow(following, instance) })
+		}
+		return connections.Running{
+			Handler: api,
+			Feed:    api.Feed,
+			Stop: func() {
+				stop()
+				followers.Wait()
+				monitor.Close()
+			},
+		}
+	}
+	api, err := connections.New(context.WithoutCancel(ctx), db, *cfg, transport, build)
+	if err != nil {
+		return err
+	}
+	defer api.Close()
 
 	listener, err := net.Listen("tcp", cmp.Or(getenv("UNIFIARR_ADDR"), ":8080"))
 	if err != nil {
 		return err
 	}
 	slog.Info("listening", "address", listener.Addr().String())
-
-	ctx, cancel := context.WithCancel(ctx)
-	var connections sync.WaitGroup
-	for _, instance := range cfg.Instances {
-		// Bazarr has no real-time messages.
-		if instance.Type == config.Bazarr {
-			continue
-		}
-		if account != nil {
-			monitor.Simulate(instance.ID)
-			continue
-		}
-		connections.Go(func() { monitor.Follow(ctx, instance) })
-	}
-	defer func() {
-		cancel()
-		connections.Wait()
-	}()
 	return run(ctx, listener, server.New(web.FS(), accounts, api, feed.New(db, api.Feed)))
 }
 

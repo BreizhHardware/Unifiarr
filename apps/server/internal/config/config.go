@@ -255,6 +255,9 @@ func parseOIDC(raw oidcFile, getenv func(string) string) (*OIDC, error) {
 	}, errors.Join(problems...)
 }
 
+// ParseURL accepts a base URL as the configuration file does.
+func ParseURL(value string) (*url.URL, error) { return parseURL(value) }
+
 // parseURL accepts a base URL, with an optional URL base path.
 // Errors never quote the value, which could hold a password.
 func parseURL(value string) (*url.URL, error) {
