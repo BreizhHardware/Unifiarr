@@ -106,7 +106,7 @@ func allowedPath(value string) bool {
 func (a *API) relay(w http.ResponseWriter, r *http.Request) {
 	instance, found := a.find(r.PathValue("id"))
 	target := r.PathValue("path")
-	if !found || !allowedPath(target) {
+	if !found || !allowedPath(target) || !relayable(instance, r.Method, target) {
 		writeError(w, http.StatusNotFound, "not_found")
 		return
 	}

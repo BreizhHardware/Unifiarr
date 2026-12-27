@@ -6,7 +6,10 @@ import { reconnected, useEvents } from './events';
 export interface Health {
   id: string;
   name: string;
-  type: 'sonarr' | 'radarr' | 'prowlarr';
+  type: 'sonarr' | 'radarr' | 'prowlarr' | 'bazarr';
+  // The instances whose subtitles a Bazarr handles.
+  sonarr?: string;
+  radarr?: string;
   reachable: boolean;
   error?: string;
   version?: string;
@@ -40,3 +43,7 @@ export function useHealth(onSignedOut: () => void) {
 
   return { instances, failed, refresh };
 }
+
+// The applications that have a library of series or movies.
+export const holdsTitles = (instance: Health) =>
+  instance.type === 'sonarr' || instance.type === 'radarr';

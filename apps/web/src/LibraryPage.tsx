@@ -18,7 +18,7 @@ import { Icon } from './Icon';
 import styles from './LibraryPage.module.css';
 import { PageContent } from './PageContent';
 import { useApi } from './useApi';
-import type { Health } from './useHealth';
+import { holdsTitles, type Health } from './useHealth';
 
 type View = 'posters' | 'overview' | 'table';
 type Preferences = Omit<Filters, 'search'> & { view: View };
@@ -80,7 +80,7 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
     setPreferences(next);
   }
 
-  const holders = instances.filter((instance) => instance.type !== 'prowlarr');
+  const holders = instances.filter(holdsTitles);
   const { run, message } = useActions();
   const rssSync = () =>
     run(() =>

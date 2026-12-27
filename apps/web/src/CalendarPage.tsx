@@ -19,7 +19,7 @@ import { translate, type TranslationKey } from './i18n';
 import { monitoring, type Library } from './library';
 import { PageContent } from './PageContent';
 import { useApi } from './useApi';
-import type { Health } from './useHealth';
+import { holdsTitles, type Health } from './useHealth';
 
 const storageKey = 'unifiarr.calendar';
 
@@ -63,7 +63,7 @@ export function CalendarPage({ instances }: { instances: Health[] }) {
     setPreferences(next);
   }
 
-  const holders = instances.filter((instance) => instance.type !== 'prowlarr');
+  const holders = instances.filter(holdsTitles);
   const name = (id: string) => holders.find((instance) => instance.id === id)?.name ?? id;
   const entries = (data?.entries ?? [])
     .map((entry) => ({

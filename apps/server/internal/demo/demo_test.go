@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/BreizhHardware/Unifiarr/apps/server/internal/config"
 )
 
 func TestUpstream(t *testing.T) {
@@ -28,6 +30,10 @@ func TestUpstream(t *testing.T) {
 	const sonarr = "http://sonarr.demo.invalid/api/v3/"
 
 	for _, instance := range Instances() {
+		// Bazarr has no such address.
+		if instance.Type == config.Bazarr {
+			continue
+		}
 		do("GET", instance.URL.String()+"/api", "", 200, `"current"`)
 	}
 	do("GET", sonarr+"system/status", "", 200, "4.0.0-demo")

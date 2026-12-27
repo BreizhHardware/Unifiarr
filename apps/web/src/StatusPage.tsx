@@ -22,7 +22,7 @@ const tabs = [
   ['logs', 'tabLogs'],
 ] as const;
 
-const types = { sonarr: 'Sonarr', radarr: 'Radarr', prowlarr: 'Prowlarr' };
+const types = { sonarr: 'Sonarr', radarr: 'Radarr', prowlarr: 'Prowlarr', bazarr: 'Bazarr' };
 
 // Every state has a symbol and a label: colour is never the only clue.
 function state(instance: Health) {
@@ -164,7 +164,10 @@ export function StatusPage({ instances, failed, onRefresh }: Props) {
             <h2>{instance.name}</h2>
             <p>{types[instance.type]}</p>
             {state(instance)}
-            <p>{translate(instance.realtime ? 'realtimeOn' : 'realtimeOff')}</p>
+            {/* Bazarr sends no real-time messages. */}
+            {instance.type !== 'bazarr' && (
+              <p>{translate(instance.realtime ? 'realtimeOn' : 'realtimeOff')}</p>
+            )}
             <button type="button" onClick={() => setSelected(instance.id)}>
               {translate('details')}
             </button>
@@ -173,7 +176,7 @@ export function StatusPage({ instances, failed, onRefresh }: Props) {
       </ul>
       {detail && (
         <Modal title={detail.name} onClose={() => setSelected(undefined)}>
-          {detail.reachable && (
+          {detail.reachable && detail.apiVersion && (
             <p>
               {translate('versionInfo', {
                 version: detail.version ?? '',
@@ -181,7 +184,7 @@ export function StatusPage({ instances, failed, onRefresh }: Props) {
               })}
             </p>
           )}
-          {detail.reachable && <About instance={detail} />}
+          {detail.apiVersion && detail.reachable && <About instance={detail} />}
           {detail.issues.length === 0 && <p>{translate('noWarning')}</p>}
           <ul>
             {detail.issues.map((issue) => (

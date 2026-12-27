@@ -39,8 +39,11 @@ type Health struct {
 	Version    string      `json:"version,omitempty"`
 	APIVersion string      `json:"apiVersion,omitempty"`
 	// Realtime tells whether the live connection is open.
-	Realtime bool    `json:"realtime"`
-	Issues   []Issue `json:"issues"`
+	Realtime bool `json:"realtime"`
+	// The instances whose subtitles a Bazarr handles.
+	Sonarr string  `json:"sonarr,omitempty"`
+	Radarr string  `json:"radarr,omitempty"`
+	Issues []Issue `json:"issues"`
 }
 
 // apiVersion is the API to use with an instance: Sonarr v5 has its own.
@@ -94,6 +97,11 @@ func (a *API) check(ctx context.Context, instance config.Instance) Health {
 	health := Health{
 		ID: instance.ID, Name: instance.Name, Type: instance.Type,
 		Realtime: a.monitor.connected(instance.ID), Issues: []Issue{},
+		Sonarr: instance.Sonarr, Radarr: instance.Radarr,
+	}
+	if instance.Type == config.Bazarr {
+		a.checkBazarr(ctx, instance, &health)
+		return health
 	}
 	var info struct {
 		Current string `json:"current"`

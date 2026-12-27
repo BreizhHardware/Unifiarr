@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -26,9 +27,13 @@ const (
 	Sonarr   Type = "sonarr"
 	Radarr   Type = "radarr"
 	Prowlarr Type = "prowlarr"
+	Bazarr   Type = "bazarr"
 )
 
-// Instance is one Sonarr, Radarr or Prowlarr server.
+// HoldsTitles tells whether the application has a library of series or movies.
+func (t Type) HoldsTitles() bool { return t == Sonarr || t == Radarr }
+
+// Instance is one Sonarr, Radarr, Prowlarr or Bazarr server.
 type Instance struct {
 	// ID is stable: it identifies the instance in routes and in the database.
 	ID     string
@@ -36,6 +41,9 @@ type Instance struct {
 	Type   Type
 	URL    *url.URL
 	APIKey Secret
+	// The instances whose subtitles a Bazarr handles.
+	Sonarr string
+	Radarr string
 }
 
 // OIDC is the optional single sign-on provider.
@@ -65,6 +73,8 @@ type file struct {
 		URL        string `yaml:"url"`
 		APIKeyEnv  string `yaml:"apiKeyEnv"`
 		APIKeyFile string `yaml:"apiKeyFile"`
+		Sonarr     string `yaml:"sonarr"`
+		Radarr     string `yaml:"radarr"`
 	} `yaml:"instances"`
 	OIDC *oidcFile `yaml:"oidc"`
 }
@@ -132,8 +142,15 @@ func parse(content []byte, getenv func(string) string) (*Config, error) {
 		}
 		switch entry.Type {
 		case Sonarr, Radarr, Prowlarr:
+			if entry.Sonarr != "" || entry.Radarr != "" {
+				fail("sonarr and radarr are settings of bazarr")
+			}
+		case Bazarr:
+			if entry.Sonarr == "" && entry.Radarr == "" {
+				fail("set sonarr, radarr or both to the id of the instance bazarr handles")
+			}
 		default:
-			fail("type must be sonarr, radarr or prowlarr")
+			fail("type must be sonarr, radarr, prowlarr or bazarr")
 		}
 
 		address, err := parseURL(entry.URL)
@@ -147,7 +164,20 @@ func parse(content []byte, getenv func(string) string) (*Config, error) {
 
 		cfg.Instances = append(cfg.Instances, Instance{
 			ID: entry.ID, Name: name, Type: entry.Type, URL: address, APIKey: key,
+			Sonarr: entry.Sonarr, Radarr: entry.Radarr,
 		})
+	}
+	for _, instance := range cfg.Instances {
+		for _, handled := range []struct {
+			id   string
+			kind Type
+		}{{instance.Sonarr, Sonarr}, {instance.Radarr, Radarr}} {
+			if handled.id != "" && !slices.ContainsFunc(cfg.Instances, func(other Instance) bool {
+				return other.ID == handled.id && other.Type == handled.kind
+			}) {
+				problems = append(problems, fmt.Errorf("instance %q: %q is no %s instance", instance.ID, handled.id, handled.kind))
+			}
+		}
 	}
 	if raw.OIDC != nil {
 		oidc, err := parseOIDC(*raw.OIDC, getenv)

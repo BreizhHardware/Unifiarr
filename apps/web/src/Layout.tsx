@@ -167,7 +167,14 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               path="/series/:instanceId/:id"
               element={
                 <DetailsRoute instances={instances}>
-                  {(base, instance, id) => <SeriesPage base={base} instance={instance} id={id} />}
+                  {(base, instance, id) => (
+                    <SeriesPage
+                      base={base}
+                      instance={instance}
+                      id={id}
+                      bazarr={instances?.find((other) => other.sonarr === instance.id)?.id}
+                    />
+                  )}
                 </DetailsRoute>
               }
             />
@@ -175,7 +182,14 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
               path="/movie/:instanceId/:id"
               element={
                 <DetailsRoute instances={instances}>
-                  {(base, instance, id) => <MoviePage base={base} instance={instance} id={id} />}
+                  {(base, instance, id) => (
+                    <MoviePage
+                      base={base}
+                      instance={instance}
+                      id={id}
+                      bazarr={instances?.find((other) => other.radarr === instance.id)?.id}
+                    />
+                  )}
                 </DetailsRoute>
               }
             />

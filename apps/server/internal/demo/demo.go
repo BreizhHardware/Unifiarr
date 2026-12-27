@@ -49,6 +49,8 @@ type server struct {
 type Upstream struct {
 	mu      sync.Mutex
 	servers map[string]*server
+	// The subtitles Bazarr keeps track of.
+	subtitles map[string]*video
 }
 
 // Instances are the declarations of the demo instances. Their host names do not exist.
@@ -59,11 +61,14 @@ func Instances() []config.Instance {
 			URL: &url.URL{Scheme: "http", Host: id + ".demo.invalid"},
 		}
 	}
+	bazarr := declare("bazarr", "Bazarr", config.Bazarr)
+	bazarr.Sonarr, bazarr.Radarr = "sonarr", "radarr"
 	return []config.Instance{
 		declare("sonarr", "Sonarr", config.Sonarr),
 		declare("radarr", "Radarr", config.Radarr),
 		declare("radarr-4k", "Radarr 4K", config.Radarr),
 		declare("prowlarr", "Prowlarr", config.Prowlarr),
+		bazarr,
 	}
 }
 
@@ -103,7 +108,7 @@ func New() *Upstream {
 	}
 	series := titles("The Lighthouse Ledger", "Orbit of Sparrows", "Copper Valley", "Night Shift at Pier Nine")
 	list, files := episodes(series, time.Now())
-	upstream := &Upstream{servers: map[string]*server{
+	upstream := &Upstream{subtitles: map[string]*video{}, servers: map[string]*server{
 		"sonarr.demo.invalid": {
 			kind: config.Sonarr, version: "4.0.0-demo",
 			collections: map[string][]item{
@@ -159,6 +164,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	defer u.mu.Unlock()
 	if r.URL.Host == guidesHost {
 		_, _ = w.Write(guidesArchive())
+		return
+	}
+	if r.URL.Host == bazarrHost {
+		u.bazarr(w, r)
 		return
 	}
 	app, found := u.servers[r.URL.Host]

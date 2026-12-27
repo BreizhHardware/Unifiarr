@@ -9,6 +9,7 @@ import { InteractiveSearch } from './InteractiveSearch';
 import { ManageFiles } from './ManageFiles';
 import { RenameFiles } from './RenameFiles';
 import { TitleHistory } from './TitleHistory';
+import { SeriesSubtitles } from './Subtitles';
 import { translate } from './i18n';
 import { formatSize, monitoring } from './library';
 import { useApi } from './useApi';
@@ -58,9 +59,11 @@ interface Props {
   base: string;
   instance: Health;
   id: string;
+  // The Bazarr that handles the subtitles of the instance.
+  bazarr?: string;
 }
 
-export function SeriesPage({ base, instance, id }: Props) {
+export function SeriesPage({ base, instance, id, bazarr }: Props) {
   const series = useApi<Series>(`${base}/series/${id}`, ['series']);
   const episodes = useApi<Episode[]>(`${base}/episode?seriesId=${id}`, ['episode', 'episodefile']);
   const files = useApi<EpisodeFile[]>(`${base}/episodefile?seriesId=${id}`, ['episodefile']);
@@ -157,6 +160,7 @@ export function SeriesPage({ base, instance, id }: Props) {
           <DeleteTitle base={base} route="series" id={id} title={summary.title} />
         </>
       )}
+      {bazarr && <SeriesSubtitles bazarr={bazarr} id={id} />}
       {seasons.map((number, index) => {
         const list = episodes
           .data!.filter((episode) => episode.seasonNumber === number)
