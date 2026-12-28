@@ -218,6 +218,64 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
   );
 }
 
+// Where the upcoming deletions are announced. The address is never sent back.
+function Notification() {
+  const state = useApi<{ configured: boolean }>('cleanup/notification');
+  const { run, message } = useActions();
+  const [done, setDone] = useState<TranslationKey>();
+  const id = useId();
+  const save = (url: string, answer: TranslationKey) => {
+    setDone(undefined);
+    void run(async () => {
+      await request('cleanup/notification', { url }, 'PUT');
+      await state.reload();
+      setDone(answer);
+    });
+  };
+  const test = () => {
+    setDone(undefined);
+    void run(async () => {
+      await request('cleanup/notification/test', {});
+      setDone('cleanupWebhookSent');
+    });
+  };
+  const configured = state.data?.configured;
+  return (
+    <form
+      data-guard
+      className={layout.card}
+      aria-label={translate('cleanupNotifications')}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        save(String(new FormData(form).get('webhook')).trim(), 'cleanupWebhookSaved');
+        form.reset();
+      }}
+    >
+      <h2>{translate('cleanupNotifications')}</h2>
+      <Row name="cleanupWebhook" id={id} help="cleanupWebhookHelp">
+        <input id={id} name="webhook" type="password" autoComplete="off" required />
+        {configured && <p>✓ {translate('cleanupWebhookSet')}</p>}
+      </Row>
+      <div className={layout.footer}>
+        <button type="submit">{translate('save')}</button>
+        {configured && (
+          <>
+            <button type="button" onClick={test}>
+              {translate('cleanupWebhookTest')}
+            </button>
+            <button type="button" onClick={() => save('', 'cleanupWebhookRemoved')}>
+              {translate('cleanupWebhookRemove')}
+            </button>
+          </>
+        )}
+        {done && <span aria-live="polite">{translate(done)}</span>}
+        {message}
+      </div>
+    </form>
+  );
+}
+
 // What the automatic mode lists, and what it was told to keep.
 function Waiting({ instances }: { instances: Health[] }) {
   const list = useApi<Pending[]>('cleanup/pending');
@@ -489,7 +547,10 @@ export function CleanupPage({ instances }: { instances: Health[] | undefined }) 
           {settings.data.mediaServers === 0 && <p>{translate('cleanupNoMediaServer')}</p>}
           <RulesForm rules={settings.data.rules} instances={holders} onSaved={settings.reload} />
           {settings.data.rules.enabled && settings.data.rules.automatic && (
-            <Waiting instances={holders} />
+            <>
+              <Notification />
+              <Waiting instances={holders} />
+            </>
           )}
           {settings.data.rules.enabled && (
             <DryRun instances={holders} max={settings.data.rules.maxPerRun} />
