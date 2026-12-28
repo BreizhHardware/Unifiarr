@@ -1,6 +1,7 @@
 package proxy
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -8,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/cleanup"
 	"github.com/BreizhHardware/Unifiarr/apps/server/internal/demo"
@@ -126,4 +128,115 @@ func TestCleanup(t *testing.T) {
 	} {
 		send(request[0], request[1], `{}`, http.StatusInternalServerError, "internal")
 	}
+}
+
+func TestAutomaticCleanup(t *testing.T) {
+	db, err := store.OpenMemory(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	faults := &faulty{next: demo.New(), fail: map[string]int{}}
+	api := New(demo.Instances(), NewMonitor(demo.Instances()), nil, faults)
+	api.UseStore(db)
+	api.UseMediaServers(demo.MediaServers())
+	send := func(method, path, body string, status int, want string) string {
+		t.Helper()
+		recorder := httptest.NewRecorder()
+		api.ServeHTTP(recorder, httptest.NewRequest(method, "/api/cleanup/"+path, strings.NewReader(body)))
+		if recorder.Code != status || !strings.Contains(recorder.Body.String(), want) {
+			t.Errorf("%s %s = %d %s", method, path, recorder.Code, recorder.Body)
+		}
+		return recorder.Body.String()
+	}
+	rules := func(extra string) {
+		t.Helper()
+		send("PUT", "rules", `{"enabled":true,"instances":["radarr","sonarr"]`+extra+`}`, 200, "")
+	}
+	waiting := func() []pending {
+		t.Helper()
+		var found []pending
+		if err := json.Unmarshal([]byte(send("GET", "pending", "", 200, "[")), &found); err != nil {
+			t.Fatal(err)
+		}
+		return found
+	}
+	age := func() {
+		t.Helper()
+		if _, err := db.Exec("UPDATE cleanup_pending SET listed = '2000-01-01T00:00:00Z'"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Not automatic: a pass lists nothing.
+	rules("")
+	send("POST", "run", "", 204, "")
+	if len(waiting()) != 0 {
+		t.Error("something waits without the automatic mode")
+	}
+	send("PUT", "rules", `{"graceDays":0}`, 400, "invalid_request")
+
+	rules(`,"automatic":true,"maxPerRun":1`)
+	send("POST", "run", "", 204, "")
+	first := waiting()
+	if len(first) < 2 {
+		t.Fatalf("waiting = %v", first)
+	}
+	// Still within the grace period.
+	send("POST", "run", "", 204, "")
+	send("GET", "log", "", 200, "[]")
+
+	// One is kept, then everything else is overdue: one goes per pass.
+	kept, err := json.Marshal(map[string]any{
+		"instanceId": first[0].Instance, "id": first[0].ID, "season": first[0].Season, "kept": true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	send("PUT", "pending", string(kept), 204, "")
+	send("PUT", "pending", `{"instanceId":"radarr","id":999}`, 404, "not_found")
+	send("PUT", "pending", `nonsense`, 400, "invalid_request")
+	age()
+	// What is downloading stays listed.
+	send("POST", "run", "", 204, "")
+	send("GET", "log", "", 200, "[]")
+	for _, instance := range []string{"radarr", "sonarr"} {
+		for id := 1; id <= 3; id++ {
+			recorder := httptest.NewRecorder()
+			api.ServeHTTP(recorder, httptest.NewRequest("DELETE",
+				"/api/instances/"+instance+"/api/v3/queue/"+strconv.Itoa(id), nil))
+		}
+	}
+	// Nothing changes when a library cannot be read.
+	faults.fail["GET /movie"] = 500
+	send("POST", "run", "", 502, "")
+	delete(faults.fail, "GET /movie")
+	send("GET", "log", "", 200, "[]")
+	send("POST", "run", "", 204, "")
+	send("GET", "log", "", 200, `"outcome":"deleted"`)
+	if strings.Count(send("GET", "log", "", 200, ""), `"outcome"`) != 1 {
+		t.Error("more than the cap was deleted")
+	}
+
+	// The scheduler makes passes until stopped.
+	rules(`,"automatic":true`)
+	ctx, stop := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() { api.Schedule(ctx, time.Millisecond, time.Hour); close(done) }()
+	for range 500 {
+		if strings.Count(send("GET", "log", "", 200, ""), `"outcome"`) == len(first)-1 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	stop()
+	<-done
+
+	// Turned off, only what is kept remains.
+	rules("")
+	if left := waiting(); len(left) != 1 || !left[0].Kept {
+		t.Errorf("waiting = %v", left)
+	}
+	_ = db.Close()
+	send("GET", "pending", "", 500, "internal")
+	send("PUT", "pending", string(kept), 500, "internal")
+	send("POST", "run", "", 500, "internal")
 }

@@ -23,6 +23,8 @@ interface Rules {
   excludedCollections: string[];
   after: 'unmonitor' | 'exclude' | 'keep';
   maxPerRun: number;
+  automatic: boolean;
+  graceDays: number;
 }
 
 interface Candidate {
@@ -40,6 +42,16 @@ interface Deletion extends Omit<Candidate, 'id' | 'year'> {
   id: number;
   at: string;
   outcome: string;
+}
+
+interface Pending {
+  instanceId: string;
+  id: number;
+  season?: number;
+  title: string;
+  size: number;
+  due: string;
+  kept: boolean;
 }
 
 interface Result {
@@ -94,7 +106,12 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
       excludedCollections: names(data.get('excludedCollections')),
       after: data.get('after') as Rules['after'],
       maxPerRun: Number(data.get('maxPerRun')),
+      automatic: data.has('automatic'),
+      graceDays: Number(data.get('graceDays')),
     };
+    const starting = next.enabled && next.automatic && !(rules.enabled && rules.automatic);
+    const question = translate('cleanupAutomaticConfirm', { days: String(next.graceDays) });
+    if (starting && !window.confirm(question)) return;
     void run(async () => {
       await request('cleanup/rules', next, 'PUT');
       await props.onSaved();
@@ -102,7 +119,7 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
   };
 
   const number = (
-    name: 'watchedDays' | 'unwatchedDays' | 'maxPerRun',
+    name: 'watchedDays' | 'unwatchedDays' | 'maxPerRun' | 'graceDays',
     label: TranslationKey,
     help: TranslationKey,
     min: number,
@@ -119,7 +136,7 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
     </Row>
   );
   const check = (
-    name: 'enabled' | 'protectFavourites',
+    name: 'enabled' | 'protectFavourites' | 'automatic',
     title: TranslationKey,
     label: TranslationKey,
     help: TranslationKey,
@@ -188,11 +205,89 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
         {list('excludedTags', 'cleanupExcludedTags')}
         {list('excludedCollections', 'cleanupExcludedCollections')}
       </section>
+      <section className={layout.card}>
+        <h2>{translate('cleanupAutomatic')}</h2>
+        {check('automatic', 'cleanupAutomatic', 'cleanupAutomaticOn', 'cleanupAutomaticHelp')}
+        {number('graceDays', 'cleanupGraceDays', 'cleanupGraceDaysHelp', 1)}
+      </section>
       <div className={layout.footer}>
         <button type="submit">{translate('save')}</button>
         {message}
       </div>
     </form>
+  );
+}
+
+// What the automatic mode lists, and what it was told to keep.
+function Waiting({ instances }: { instances: Health[] }) {
+  const list = useApi<Pending[]>('cleanup/pending');
+  const { run, message } = useActions();
+  const name = (id: string) => instances.find((instance) => instance.id === id)?.name ?? id;
+  const keep = (found: Pending) =>
+    void run(async () => {
+      const { instanceId, id, season, kept } = found;
+      await request('cleanup/pending', { instanceId, id, season, kept: !kept }, 'PUT');
+      await list.reload();
+    });
+  const check = () =>
+    void run(async () => {
+      await request('cleanup/run', {});
+      await list.reload();
+    });
+  return (
+    <section className={layout.card} aria-label={translate('cleanupWaiting')}>
+      <h2>{translate('cleanupWaiting')}</h2>
+      <p>{translate('cleanupWaitingHelp')}</p>
+      <button type="button" onClick={check}>
+        {translate('cleanupCheckNow')}
+      </button>
+      {message}
+      {list.data?.length === 0 && <p>{translate('cleanupNothingWaiting')}</p>}
+      {list.data && list.data.length > 0 && (
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>{translate('columnTitle')}</th>
+                <th>{translate('columnInstances')}</th>
+                <th>{translate('sortSize')}</th>
+                <th>{translate('cleanupDue')}</th>
+                <th>{translate('columnActions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.data.map((found) => {
+                const label =
+                  found.season === undefined
+                    ? found.title
+                    : `${found.title} · ${translate('season', { number: String(found.season) })}`;
+                return (
+                  <tr key={keyOf(found)}>
+                    <td>{label}</td>
+                    <td>{name(found.instanceId)}</td>
+                    <td>{formatSize(found.size)}</td>
+                    <td>
+                      {found.kept
+                        ? `♥ ${translate('cleanupKeptByYou')}`
+                        : new Date(found.due).toLocaleDateString()}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        aria-label={`${translate(found.kept ? 'cleanupAllow' : 'cleanupKeepTitle')} · ${label}`}
+                        onClick={() => keep(found)}
+                      >
+                        {translate(found.kept ? 'cleanupAllow' : 'cleanupKeepTitle')}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -393,6 +488,9 @@ export function CleanupPage({ instances }: { instances: Health[] | undefined }) 
         <div className={layout.column}>
           {settings.data.mediaServers === 0 && <p>{translate('cleanupNoMediaServer')}</p>}
           <RulesForm rules={settings.data.rules} instances={holders} onSaved={settings.reload} />
+          {settings.data.rules.enabled && settings.data.rules.automatic && (
+            <Waiting instances={holders} />
+          )}
           {settings.data.rules.enabled && (
             <DryRun instances={holders} max={settings.data.rules.maxPerRun} />
           )}

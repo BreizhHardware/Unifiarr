@@ -44,6 +44,9 @@ type Rules struct {
 	After               string   `json:"after"`
 	// The most deletions in one go.
 	MaxPerRun int `json:"maxPerRun"`
+	// Delete without being asked, once a title has waited the grace period.
+	Automatic bool `json:"automatic"`
+	GraceDays int  `json:"graceDays"`
 }
 
 // Defaults are the rules before the user chooses any.
@@ -51,12 +54,13 @@ func Defaults() Rules {
 	return Rules{
 		Instances: []string{}, WatchedDays: 90, SeriesScope: BySeason, ProtectFavourites: true,
 		ExcludedTags: []string{}, ExcludedCollections: []string{}, After: Unmonitor, MaxPerRun: 10,
+		GraceDays: 7,
 	}
 }
 
 // Valid tells whether the rules make sense.
 func (r Rules) Valid() bool {
-	return r.WatchedDays > 0 && r.UnwatchedDays >= 0 && r.MaxPerRun > 0 &&
+	return r.WatchedDays > 0 && r.UnwatchedDays >= 0 && r.MaxPerRun > 0 && r.GraceDays > 0 &&
 		(r.SeriesScope == BySeason || r.SeriesScope == BySeries) &&
 		(r.After == Unmonitor || r.After == Exclude || r.After == KeepMonitored)
 }
