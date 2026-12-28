@@ -927,5 +927,6 @@
   "showOverview": "Show overviews",
   "healthHasIssues": "The system has warnings",
   "shortcuts": "Keyboard shortcuts",
-  "confirmLeave": "Leave without saving your changes?"
+  "confirmLeave": "Leave without saving your changes?",
+  "languageAuto": "System language"
 }

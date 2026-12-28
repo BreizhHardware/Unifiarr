@@ -1,5 +1,5 @@
 // The settings of the instances, one section at a time.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useParams } from 'react-router';
 
 import { BazarrSettings } from './BazarrSettings';
@@ -117,9 +117,15 @@ export function SettingsPage({ instances, onServersChange }: Props) {
       title,
     ]),
   ];
+  // On a phone the tabs are scrolled: the open one is brought into sight.
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const open = tabs.current?.querySelector('[aria-current="page"]');
+    open?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [name]);
   return (
     <PageContent title={translate(title)}>
-      <nav className={styles.tabs} aria-label={translate('navSettings')}>
+      <nav ref={tabs} className={styles.tabs} aria-label={translate('navSettings')}>
         {links.map(([path, label]) => (
           <NavLink key={path} to={path ? `/settings/${path}` : '/settings'} end>
             {translate(label)}

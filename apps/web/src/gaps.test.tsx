@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { App } from './App';
+import { savedLanguage } from './i18n';
 import { answer, stubBrowser } from './test/fakes';
 
 const copy = { apiVersion: 'v3', added: '', sizeOnDisk: 1, fileCount: 0, expectedCount: 1 };
@@ -230,5 +231,19 @@ describe('screens', () => {
     expect(titles()).toEqual(['Beta', 'Gamma']);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Show overviews' }));
     expect(screen.queryByText('About Beta')).toBeNull();
+  });
+});
+
+describe('language', () => {
+  it('is chosen apart from the one of the system', async () => {
+    open('/library');
+    const choice = await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Language' });
+    expect(choice.value).toBe('auto');
+    fireEvent.change(choice, { target: { value: 'fr' } });
+    screen.getByRole('link', { name: 'Bibliothèque' });
+    expect(savedLanguage()).toBe('fr');
+    fireEvent.change(choice, { target: { value: 'auto' } });
+    screen.getByRole('link', { name: 'Library' });
+    expect(savedLanguage()).toBe('auto');
   });
 });

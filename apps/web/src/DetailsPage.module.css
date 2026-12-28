@@ -183,3 +183,12 @@ ul.actions,
 .section > h2 + * {
   margin-top: 12px;
 }
+
+/* On a phone the tabs keep one line, which is scrolled. */
+@media (max-width: 768px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

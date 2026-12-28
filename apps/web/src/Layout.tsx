@@ -12,7 +12,7 @@ import { DiscoverPage } from './DiscoverPage';
 import { HeaderSearch } from './HeaderSearch';
 import { Icon } from './Icon';
 import { ImportPage } from './ImportPage';
-import { translate, type TranslationKey } from './i18n';
+import { chooseLanguage, languages, savedLanguage, translate, type TranslationKey } from './i18n';
 import { IndexersPage } from './IndexersPage';
 import { LibraryPage } from './LibraryPage';
 import { Logo } from './Logo';
@@ -45,6 +45,7 @@ interface Props {
 export function Layout({ user, onSignOut, onSignedOut }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState(savedTheme);
+  const [language, setLanguage] = useState(savedLanguage);
   const { instances, failed, refresh } = useHealth(onSignedOut);
   const queue = useQueueStatus(instances);
   const unreachable = instances?.filter((instance) => !instance.reachable) ?? [];
@@ -56,6 +57,12 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
   function changeTheme(value: Theme) {
     applyTheme(value);
     setTheme(value);
+  }
+
+  // Rendering the layout again translates everything under it.
+  function changeLanguage(value: string) {
+    chooseLanguage(value);
+    setLanguage(value);
   }
 
   return (
@@ -78,6 +85,18 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
         <span role="status" className={styles.user}>
           {translate('signedInAs', { name: user })}
         </span>
+        <select
+          aria-label={translate('language')}
+          value={language}
+          onChange={(event) => changeLanguage(event.target.value)}
+        >
+          <option value="auto">{translate('languageAuto')}</option>
+          {languages.map((code) => (
+            <option key={code} value={code}>
+              {new Intl.DisplayNames([code], { type: 'language' }).of(code)}
+            </option>
+          ))}
+        </select>
         <select
           aria-label={translate('theme')}
           value={theme}
