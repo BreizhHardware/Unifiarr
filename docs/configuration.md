@@ -154,7 +154,7 @@ At least one of `allowedUsers` and `allowedGroups` is required. Do not list user
 With `UNIFIARR_DEMO=true`, Unifiarr serves fictional Sonarr, Radarr and Prowlarr instances built into the program:
 
 ```bash
-docker run --rm -p 8080:8080 -e UNIFIARR_DEMO=true ghcr.io/breizhhardware/unifiarr:develop
+docker run --rm -p 8080:8080 -e UNIFIARR_DEMO=true ghcr.io/breizhhardware/unifiarr:latest
 ```
 
 Sign in as `demo` with the password `demo-password`. No instance is contacted, nothing leaves the server, and changes are kept in memory until it stops. It cannot be combined with `UNIFIARR_CONFIG`, and no database is read or written.

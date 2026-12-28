@@ -28,7 +28,7 @@ The screenshots show the built-in demonstration, with fictional titles.
 No instance needed: the demonstration serves fictional data.
 
 ```bash
-docker run --rm -p 8080:8080 -e UNIFIARR_DEMO=true ghcr.io/breizhhardware/unifiarr:develop
+docker run --rm -p 8080:8080 -e UNIFIARR_DEMO=true ghcr.io/breizhhardware/unifiarr:latest
 ```
 
 Open <http://localhost:8080> and sign in as `demo` with the password `demo-password`.
