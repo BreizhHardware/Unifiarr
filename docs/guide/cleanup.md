@@ -1,8 +1,10 @@
 # Media cleanup
 
-The cleanup finds what nobody watches any more. **It is off by default, and nothing is deleted before you choose it and confirm.**
+The cleanup finds what nobody watches any more. **It is off by default. Unless you turn the automatic mode on, nothing is deleted before you choose it and confirm.**
 
 It needs a [media server](../configuration.md#media-servers). Jellyfin is supported.
+
+![The cleanup](/screenshots/cleanup.png)
 
 ## Rules
 
@@ -28,3 +30,13 @@ Run the dry run, tick titles, and confirm. **Deleting is irreversible unless Son
 - Before the files go, the title or season is unmonitored, so that nothing downloads it again. You can instead keep it monitored, or remove the title and keep import lists from adding it back.
 - At most 10 titles at a time by default.
 - Every deletion is logged, including the failed ones.
+
+## Automatic mode
+
+Off by default, and turned on apart from the cleanup, with a confirmation.
+
+- Shortly after starting, then every six hours, what the rules choose is listed. **Check now** does it at once.
+- A title is deleted only once it has waited the **grace period** (7 days by default) and the rules still choose it.
+- **Keep** takes a title out of reach of the automatic mode until you allow it again. Watching, hearting or excluding it also takes it off the list.
+- The same safeguards apply as for a manual deletion, including the cap per run and the log. When an instance or the media server cannot be read whole, nothing changes.
+- Turning the automatic mode off empties the list, except for what you keep.

@@ -1,5 +1,7 @@
 # Settings and System
 
+![The servers](/screenshots/servers.png)
+
 Both areas work one instance at a time: pick the instance, then the screen. Options
 that differ between applications are never merged, and each application only shows
 what it has. What Unifiarr saves is what the application keeps: its own checks

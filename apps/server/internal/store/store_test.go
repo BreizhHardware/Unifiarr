@@ -72,7 +72,9 @@ func TestFailedMigrationLeavesNoTrace(t *testing.T) {
 		"migrations/0004_done.sql":   {Data: []byte("SELECT 1;")},
 		"migrations/0005_done.sql":   {Data: []byte("SELECT 1;")},
 		"migrations/0006_done.sql":   {Data: []byte("SELECT 1;")},
-		"migrations/0007_broken.sql": {Data: []byte("CREATE TABLE half (x); NOT SQL;")},
+		"migrations/0007_done.sql":   {Data: []byte("SELECT 1;")},
+		"migrations/0008_done.sql":   {Data: []byte("SELECT 1;")},
+		"migrations/0009_broken.sql": {Data: []byte("CREATE TABLE half (x); NOT SQL;")},
 	}
 	if err := migrate(ctx, db, broken); err == nil {
 		t.Fatal("expected an error")
@@ -84,7 +86,7 @@ func TestFailedMigrationLeavesNoTrace(t *testing.T) {
 	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_master WHERE name = 'half'").Scan(&tables); err != nil {
 		t.Fatal(err)
 	}
-	if version != 6 || tables != 0 {
+	if version != 8 || tables != 0 {
 		t.Errorf("version %d, tables %d", version, tables)
 	}
 }

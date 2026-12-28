@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 
 import { command, useActions } from './actions';
 import { request } from './api';
+import type { SavedFilter } from './customFilters';
+import { FilterEditor } from './FilterEditor';
 import { translate, type TranslationKey } from './i18n';
 import {
   files,
@@ -23,7 +25,12 @@ import { holdsTitles, type Health } from './useHealth';
 
 type View = 'posters' | 'overview' | 'table';
 type Column = 'type' | 'year' | 'instance' | 'monitoring' | 'files' | 'size';
-type Preferences = Omit<Filters, 'search'> & { view: View; hidden: Column[] };
+type Preferences = Omit<Filters, 'search' | 'conditions'> & {
+  view: View;
+  hidden: Column[];
+  // The saved filter in use.
+  custom?: number;
+};
 
 const storageKey = 'unifiarr.library';
 const defaults: Preferences = {
@@ -81,6 +88,8 @@ const labelled = (options: [string, TranslationKey][]): [string, string][] =>
 export function LibraryPage({ instances }: { instances: Health[] }) {
   const { data, failed, reload } = useApi<Library>('unified/library', changes);
   const [search, setSearch] = useState('');
+  const saved = useApi<SavedFilter[]>('filters');
+  const [editing, setEditing] = useState(false);
   const [preferences, setPreferences] = useState<Preferences>(() => ({
     ...defaults,
     ...(JSON.parse(window.localStorage.getItem(storageKey) ?? '{}') as Partial<Preferences>),
@@ -124,7 +133,9 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
   );
   const shown = (column: Column) => !preferences.hidden.includes(column);
   const name = (id: string) => holders.find((instance) => instance.id === id)?.name ?? id;
-  const titles = filter(data?.titles ?? [], { ...preferences, search });
+  const filters = saved.data ?? [];
+  const conditions = filters.find((entry) => entry.id === preferences.custom)?.conditions;
+  const titles = filter(data?.titles ?? [], { ...preferences, search, conditions });
   // The first title of each letter, to jump to it.
   const letters = new Map<string, string>();
   if (preferences.sort === 'title') {
@@ -224,6 +235,19 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
             ])}
             onChange={(state) => change({ state: state as Preferences['state'] })}
           />
+          <Select
+            label="customFilter"
+            value={String(preferences.custom ?? '')}
+            options={[
+              ['', translate('filterAll')],
+              ...filters.map((entry): [string, string] => [String(entry.id), entry.label]),
+            ]}
+            onChange={(id) => change({ custom: id ? Number(id) : undefined })}
+          />
+          <button type="button" onClick={() => setEditing(true)}>
+            <Icon name="edit" />
+            {translate('customFilters')}
+          </button>
           <Link to="/library/edit">
             <Icon name="edit" />
             {translate('bulkEdit')}
@@ -235,6 +259,21 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
         </>
       }
     >
+      {editing && (
+        <FilterEditor
+          titles={data?.titles ?? []}
+          filters={filters}
+          onSaved={async (entry) => {
+            await saved.reload();
+            change({ custom: entry.id });
+          }}
+          onDeleted={async (id) => {
+            await saved.reload();
+            if (preferences.custom === id) change({ custom: undefined });
+          }}
+          onClose={() => setEditing(false)}
+        />
+      )}
       {message}
       {failed && <p role="alert">✗ {translate('errorUnexpected')}</p>}
       {!data && !failed && <p>{translate('loading')}</p>}

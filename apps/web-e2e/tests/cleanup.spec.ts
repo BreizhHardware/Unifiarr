@@ -98,3 +98,38 @@ test('a chosen candidate is deleted once confirmed, and logged', async ({ page }
   await expect(page.getByText('1 of 1 deleted.')).toBeVisible();
   await expect(page.getByRole('cell', { name: '✓ Deleted' })).toBeVisible();
 });
+
+test('the automatic mode lists what waits, and keeps what is asked', async ({ page }) => {
+  await page.request.put(`${url}/api/cleanup/rules`, {
+    data: { enabled: true, instances: ['radarr', 'sonarr'] },
+  });
+  await page.goto(`${url}/cleanup`);
+  page.on('dialog', (confirm) => void confirm.accept());
+  await page.getByLabel('Delete without asking').check();
+  await page.getByRole('button', { name: 'Save' }).click();
+  const waiting = page.getByRole('region', { name: 'Waiting to be deleted' });
+  await waiting.getByRole('button', { name: 'Check now' }).click();
+  await waiting
+    .getByRole('button', { name: /^Keep ·/ })
+    .first()
+    .click();
+  await expect(waiting.getByText('Kept by you')).toBeVisible();
+  await waiting.getByRole('button', { name: /^Allow again ·/ }).click();
+  await expect(waiting.getByText('Kept by you')).toHaveCount(0);
+
+  // Refusals, and a pass once turned off.
+  const pending = `${url}/api/cleanup/pending`;
+  const unknown = await page.request.put(pending, { data: { instanceId: 'radarr', id: 999 } });
+  expect(unknown.status()).toBe(404);
+  expect((await page.request.put(pending, { data: 'nonsense' })).status()).toBe(400);
+  await page.request.put(`${url}/api/cleanup/rules`, { data: { enabled: false } });
+  expect((await page.request.post(`${url}/api/cleanup/run`, { data: {} })).status()).toBe(204);
+
+  const api = `${url}/api`;
+  expect((await page.request.get(`${api}/cleanup/preview`)).status()).toBe(409);
+  expect((await page.request.post(`${api}/cleanup/delete`, { data: {} })).status()).toBe(400);
+  expect(
+    (await page.request.put(`${api}/cleanup/rules`, { data: { graceDays: 0 } })).status(),
+  ).toBe(400);
+  expect((await page.request.put(`${api}/favourites/book/1`)).status()).toBe(404);
+});

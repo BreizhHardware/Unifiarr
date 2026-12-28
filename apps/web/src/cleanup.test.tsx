@@ -33,6 +33,8 @@ const rules = {
   excludedCollections: [],
   after: 'unmonitor',
   maxPerRun: 2,
+  automatic: false,
+  graceDays: 7,
 };
 
 function serve(routes: Record<string, unknown>) {
@@ -222,5 +224,54 @@ describe('cleanup', () => {
     render(<Favourite type="series" externalId={8} />);
     fireEvent.click(await screen.findByRole('button', { name: /Add to favourites/ }));
     await waitFor(() => expect(added[0]?.[0]).toBe('PUT /api/favourites/series/8'));
+  });
+});
+
+describe('automatic cleanup', () => {
+  const automatic = { ...rules, automatic: true, graceDays: 7 };
+  const waiting = [
+    { instanceId: 'r', id: 1, title: 'Old', size: 1, due: '2027-01-01T00:00:00Z', kept: false },
+    {
+      instanceId: 'x',
+      id: 2,
+      season: 1,
+      title: 'Mine',
+      size: 1,
+      due: '2027-01-01T00:00:00Z',
+      kept: true,
+    },
+  ];
+
+  it('asks before it is turned on', async () => {
+    const sent = serve({ 'cleanup/rules': { rules: { ...rules, graceDays: 7 }, mediaServers: 1 } });
+    const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    vi.stubGlobal('confirm', confirm);
+    page();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Delete without asking' }));
+    click('Save');
+    expect(sent).toEqual([]);
+    click('Save');
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(confirm.mock.calls[0]![0]).toContain('7 days');
+  });
+
+  it('lists what waits, to keep it or check again', async () => {
+    const sent = serve({
+      'cleanup/rules': { rules: automatic, mediaServers: 1 },
+      'cleanup/pending': waiting,
+    });
+    page();
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep · Old' }));
+    click('Allow again · Mine · Season 1');
+    click('Check now');
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent[0]).toEqual(['PUT /api/cleanup/pending', { instanceId: 'r', id: 1, kept: true }]);
+    expect(sent[2]![0]).toBe('POST /api/cleanup/run');
+  });
+
+  it('says when nothing waits', async () => {
+    serve({ 'cleanup/rules': { rules: automatic, mediaServers: 1 }, 'cleanup/pending': [] });
+    page();
+    await screen.findByText('Nothing is waiting.');
   });
 });

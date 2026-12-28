@@ -104,6 +104,7 @@ func start(ctx context.Context, getenv func(string) string, args ...string) erro
 			}
 			followers.Go(func() { monitor.Follow(following, instance) })
 		}
+		followers.Go(func() { api.Schedule(following, time.Minute, 6*time.Hour) })
 		return connections.Running{
 			Handler: api,
 			Feed:    api.Feed,

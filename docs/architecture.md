@@ -1,9 +1,11 @@
 # Architecture
 
 ```
-Browser ── Unifiarr (Go) ──┬── Sonarr   /api/v3 + SignalR
-                           ├── Radarr   /api/v3 + SignalR
-                           └── Prowlarr /api/v1 + SignalR
+Browser ── Unifiarr (Go) ──┬── Sonarr   /api/v3 or /api/v5 + SignalR
+MCP client ──┘             ├── Radarr   /api/v3 + SignalR
+                           ├── Prowlarr /api/v1 + SignalR
+                           ├── Bazarr   (optional)
+                           └── Jellyfin (optional, watch history)
 ```
 
 The Go server proxies and aggregates the upstream APIs and serves the React frontend, embedded in a single binary. API keys stay on the server.

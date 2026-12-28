@@ -1,3 +1,4 @@
+import { passes, type Condition } from './customFilters';
 import { translate } from './i18n';
 
 export interface Copy {
@@ -9,6 +10,8 @@ export interface Copy {
   sizeOnDisk: number;
   fileCount: number;
   expectedCount: number;
+  tagNames: string[];
+  profile?: string;
 }
 
 export interface Title {
@@ -18,6 +21,8 @@ export interface Title {
   sortTitle: string;
   year: number;
   overview: string;
+  status: string;
+  genres: string[];
   poster?: string;
   copies: Copy[];
 }
@@ -56,6 +61,8 @@ export interface Filters {
   instance: string;
   state: State;
   sort: Sort;
+  // The conditions of the saved filter in use.
+  conditions?: Condition[];
 }
 
 const matches: Record<State, (copy: Copy) => boolean> = {
@@ -88,7 +95,8 @@ export function filter(titles: Title[], filters: Filters): Title[] {
       copies: title.copies.filter(
         (copy) =>
           (filters.instance === 'all' || copy.instanceId === filters.instance) &&
-          matches[filters.state](copy),
+          matches[filters.state](copy) &&
+          passes(title, copy, filters.conditions ?? []),
       ),
     }))
     .filter((title) => title.copies.length > 0)

@@ -30,6 +30,9 @@ type Copy struct {
 	// FileCount of the ExpectedCount files are there: episodes, or the movie.
 	FileCount     int `json:"fileCount"`
 	ExpectedCount int `json:"expectedCount"`
+	// The names behind the tags and the profile, which the filters compare.
+	TagNames []string `json:"tagNames"`
+	Profile  string   `json:"profile,omitempty"`
 }
 
 // Title is a series or a movie, with every instance that holds it.
@@ -165,10 +168,16 @@ func (a *API) library(w http.ResponseWriter, r *http.Request) {
 	found := make([][]resource, len(a.instances))
 	failures := make([]error, len(a.instances))
 	versions := make([]string, len(a.instances))
+	named := make([]names, len(a.instances))
 	var requests sync.WaitGroup
 	for index, instance := range a.instances {
 		if instance.Type.HoldsTitles() {
-			requests.Go(func() { found[index], versions[index], failures[index] = a.resources(r.Context(), instance) })
+			requests.Go(func() {
+				found[index], versions[index], failures[index] = a.resources(r.Context(), instance)
+				if failures[index] == nil {
+					named[index] = a.names(r.Context(), instance, versions[index])
+				}
+			})
 		}
 	}
 	requests.Wait()
@@ -192,6 +201,12 @@ func (a *API) library(w http.ResponseWriter, r *http.Request) {
 			}
 			held := value.copy(instance)
 			held.APIVersion = versions[index]
+			held.TagNames, held.Profile = []string{}, named[index].profiles[held.QualityProfileID]
+			for _, tag := range held.Tags {
+				if label, ok := named[index].tags[tag]; ok {
+					held.TagNames = append(held.TagNames, label)
+				}
+			}
 			existing.Copies = append(existing.Copies, held)
 		}
 	}
@@ -203,4 +218,34 @@ func (a *API) library(w http.ResponseWriter, r *http.Request) {
 		)
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"titles": titles, "unavailable": unavailable})
+}
+
+// names are what the identifiers of an instance stand for.
+type names struct{ tags, profiles map[int]string }
+
+// names reads the tags and quality profiles of an instance. Without them the
+// library is still shown, its filters only know less.
+func (a *API) names(ctx context.Context, instance config.Instance, version string) names {
+	ctx, cancel := context.WithTimeout(ctx, libraryTimeout)
+	defer cancel()
+	found := names{tags: map[int]string{}, profiles: map[int]string{}}
+	var tags []struct {
+		ID    int    `json:"id"`
+		Label string `json:"label"`
+	}
+	if a.get(ctx, instance, &tags, "api", version, "tag") == nil {
+		for _, tag := range tags {
+			found.tags[tag.ID] = tag.Label
+		}
+	}
+	var profiles []struct {
+		ID   int    `json:"id"`
+		Name string `json:"name"`
+	}
+	if a.get(ctx, instance, &profiles, "api", version, "qualityprofile") == nil {
+		for _, profile := range profiles {
+			found.profiles[profile.ID] = profile.Name
+		}
+	}
+	return found
 }

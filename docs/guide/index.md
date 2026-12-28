@@ -2,6 +2,8 @@
 
 The features are documented here as they land.
 
+![The library](/screenshots/library.png)
+
 ## Keyboard
 
 Press `?` to list the shortcuts and `/` to search.
@@ -14,11 +16,11 @@ On a new installation with no server yet, Unifiarr opens an assistant: it connec
 
 After signing in, **System status** shows every configured instance: whether it answers, its own health warnings, and whether live updates are connected. An instance that does not answer is named in a banner on every page; the others keep working. **Details** gives its version and API version.
 
-[Settings and System](settings.md), [TRaSH Guides profiles](trash.md), [Subtitles](subtitles.md) and [Media cleanup](cleanup.md) have their own pages. The other sections of the sidebar arrive in later versions.
+[Settings and System](settings.md), [TRaSH Guides profiles](trash.md), [Subtitles](subtitles.md) and [Media cleanup](cleanup.md) have their own pages.
 
 ## Appearance and language
 
-The theme follows your system, or can be set to light or dark in the header. The interface uses your browser language when a translation exists, and English otherwise. Translations are made on Crowdin.
+The theme follows your system, or can be set to light or dark in the header. The interface uses your browser language when a translation exists, and English otherwise; the header lets you choose another one, kept in the browser. Translations are made on Crowdin.
 
 ## Library
 
@@ -26,9 +28,17 @@ The home page lists the series and movies of every Sonarr and Radarr instance. A
 
 Search by title; sort by title, year, date added or size; filter by type, instance or state. Choose posters, overview or table. The view and filters are remembered in the browser. Sorted by title, the letters above the list jump to their first title.
 
+### Custom filters
+
+**Custom filters** saves sets of conditions on the title, year, status, genre, tag, quality profile, size, date added, monitoring or missing files, then **Filter** applies one. Every condition of a filter must hold. Conditions on tags, profile, size, date and state are judged instance by instance. The filters are Unifiarr's own, kept in its database: those saved in Sonarr or Radarr are not read.
+
+![Building a custom filter](/screenshots/filters.png)
+
 ## Series
 
 Selecting a series opens its page on that instance: summary, path, and its seasons, latest first, with the air date, monitoring and file of every episode.
+
+![A series](/screenshots/series.png)
 
 ## Movies
 
@@ -36,11 +46,13 @@ Selecting a movie opens its page on that instance: summary, path, files, extra f
 
 ## Calendar
 
-Episodes and movie releases (cinema, digital, physical) of every instance, as agenda, day, week, month or forecast. The same episode or release on two instances is shown once, with a line and a link for each. Unmonitored ones are hidden unless asked for. The iCal feed is not available yet.
+Episodes and movie releases (cinema, digital, physical) of every instance, as agenda, day, week, month or forecast. The same episode or release on two instances is shown once, with a line and a link for each. Unmonitored ones are hidden unless asked for. The [iCal feed](#ical-feed) subscribes another calendar to them.
+
+![The calendar](/screenshots/calendar.png)
 
 ## Collections
 
-The movie collections of each Radarr, with the movies already in the library and those missing. Changing them comes in a later version.
+The movie collections of each Radarr, with the movies already in the library and those missing. They are [edited](#editing) from there.
 
 ## Monitoring and searches
 
@@ -49,6 +61,8 @@ From the page of a title, change its monitoring (or that of a season or episode)
 ## Adding titles
 
 **Add** searches series and movies through every instance at once. On a result, choose the instance, then the quality profile, root folder and what to monitor. A movie missing from a collection links to this search.
+
+![Adding a title](/screenshots/add.png)
 
 Root folders are listed, added and removed under **Settings**. Removing one deletes nothing from the disk.
 

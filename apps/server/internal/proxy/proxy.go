@@ -71,6 +71,7 @@ func New(instances []config.Instance, monitor *Monitor, signedIn func(*http.Requ
 	mux.HandleFunc("GET /api/unified/search", a.search)
 	a.trashRoutes(mux)
 	a.cleanupRoutes(mux)
+	a.filterRoutes(mux)
 	a.bazarrSettingsRoutes(mux)
 	mux.HandleFunc("GET /api/events", a.events(signedIn))
 	a.handler = mux

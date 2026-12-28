@@ -92,9 +92,15 @@ func titles(names ...string) []item {
 	list := []item{}
 	for index, name := range names {
 		id := index + 1
+		genres := [][]string{{"Drama", "Science Fiction"}, {"Mystery"}, {"Adventure", "Drama"}, {"Thriller"}}
+		tagged := []int{}
+		if index == 0 {
+			tagged = []int{1}
+		}
 		list = append(list, item{
 			"id": id, "title": name, "sortTitle": strings.ToLower(strings.TrimPrefix(name, "The ")),
-			"year": 2018 + index, "monitored": index%3 != 2, "status": "released",
+			"year": 2018 + index, "genres": genres[index%len(genres)],
+			"qualityProfileId": 1 + index%2, "tags": tagged, "monitored": index%3 != 2, "status": "released",
 			"tvdbId": external(name), "tmdbId": external(name), "added": "2026-01-01T00:00:00Z",
 			"hasFile": index%2 == 0, "sizeOnDisk": (index%2 ^ 1) * 2_000_000_000,
 			"statistics": item{"episodeCount": 10, "episodeFileCount": index * 3, "sizeOnDisk": index * 900_000_000},

@@ -24,6 +24,9 @@ func (a *API) cleanupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/cleanup/preview", a.cleanupPreview)
 	mux.HandleFunc("POST /api/cleanup/delete", a.cleanupDelete)
 	mux.HandleFunc("GET /api/cleanup/log", a.cleanupLog)
+	mux.HandleFunc("GET /api/cleanup/pending", a.cleanupPending)
+	mux.HandleFunc("PUT /api/cleanup/pending", a.keepPending)
+	mux.HandleFunc("POST /api/cleanup/run", a.cleanupRun)
 	mux.HandleFunc("GET /api/favourites", a.listFavourites)
 	mux.HandleFunc("PUT /api/favourites/{kind}/{id}", a.heart)
 	mux.HandleFunc("DELETE /api/favourites/{kind}/{id}", a.heart)
@@ -73,6 +76,10 @@ func (a *API) saveCleanupRules(w http.ResponseWriter, r *http.Request) {
 		_, err = a.guides.db.ExecContext(r.Context(),
 			"INSERT INTO cleanup_rules (id, rules) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET rules = excluded.rules",
 			string(held))
+	}
+	// Turned off, nothing waits any more.
+	if err == nil && (!rules.Enabled || !rules.Automatic) {
+		err = a.forget(r.Context())
 	}
 	if err != nil {
 		internalError(w, err)
