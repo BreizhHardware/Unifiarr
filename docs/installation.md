@@ -2,10 +2,6 @@
 
 Images are published to `ghcr.io/breizhhardware/unifiarr` for `linux/amd64` and `linux/arm64`. You need Docker with Compose, and the API key of each application (**Settings → General** in Sonarr, Radarr and Prowlarr).
 
-::: info
-Until the first release, only the [development builds](#development-builds) exist: use the `develop` tag instead of `latest`.
-:::
-
 ## With Docker Compose
 
 Put the three files below in one directory.
