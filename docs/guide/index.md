@@ -2,6 +2,10 @@
 
 The features are documented here as they land.
 
+## First start
+
+On a new installation with no server yet, Unifiarr opens an assistant: it connects your Sonarr, Radarr, Prowlarr, Bazarr and Jellyfin, then points to what comes next. It can be skipped, and everything it does is also under **Settings → Servers**.
+
 ## Instance status
 
 After signing in, **System status** shows every configured instance: whether it answers, its own health warnings, and whether live updates are connected. An instance that does not answer is named in a banner on every page; the others keep working. **Details** gives its version and API version.

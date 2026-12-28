@@ -40,14 +40,17 @@ const problem = (cause: unknown): TranslationKey => {
 
 interface EditorProps {
   connection?: Connection;
+  // What a new server is at first.
+  type?: Connection['type'];
   connections: Connection[];
   onClose: () => void;
   onSaved: () => void;
 }
 
-function Editor({ connection, connections, onClose, onSaved }: EditorProps) {
+export function Editor(props: EditorProps) {
+  const { connection, connections, onClose, onSaved } = props;
   const id = useId();
-  const [type, setType] = useState(connection?.type ?? 'sonarr');
+  const [type, setType] = useState(connection?.type ?? props.type ?? 'sonarr');
   const [error, setError] = useState<TranslationKey>();
   const [tried, setTried] = useState<Tried>();
   const [busy, setBusy] = useState(false);

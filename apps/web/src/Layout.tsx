@@ -18,6 +18,7 @@ import { LibraryPage } from './LibraryPage';
 import { Logo } from './Logo';
 import styles from './Layout.module.css';
 import { MoviePage } from './MoviePage';
+import { Onboarding, onboardingDone } from './Onboarding';
 import { SettingsPage } from './SettingsPage';
 import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
@@ -155,7 +156,18 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
             </p>
           )}
           <Routes>
-            <Route path="/library" element={<LibraryPage instances={instances ?? []} />} />
+            <Route
+              path="/library"
+              element={
+                // A new installation has nothing to show yet.
+                instances?.length === 0 && !onboardingDone() ? (
+                  <Navigate to="/welcome" replace />
+                ) : (
+                  <LibraryPage instances={instances ?? []} />
+                )
+              }
+            />
+            <Route path="/welcome" element={<Onboarding onChange={() => void refresh()} />} />
             <Route path="/add" element={<AddPage instances={instances ?? []} />} />
             <Route
               path="/import/:instanceId/:folderId"
