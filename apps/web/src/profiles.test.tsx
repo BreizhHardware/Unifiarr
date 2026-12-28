@@ -465,9 +465,11 @@ describe('the rest of the settings', () => {
       [instance('s', 'sonarr'), instance('p', 'prowlarr', 'v1')],
     );
     open('/settings/interface');
-    await screen.findByRole('option', { name: 'English' });
+    // The header has its own "English": wait for the one of the instance.
+    const instanceChoice = await screen.findByRole('combobox', { name: 'Instance' });
+    await within(screen.getByRole('main')).findByRole('option', { name: 'English' });
     expect(screen.queryByRole('option', { name: 'Any' })).toBeNull();
-    change(screen.getByRole('combobox', { name: 'Instance' }), 'p');
+    change(instanceChoice, 'p');
     await screen.findByRole('option', { name: 'French' });
   });
 

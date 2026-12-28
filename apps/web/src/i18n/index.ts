@@ -15,6 +15,24 @@ export function setLanguage(preferred: readonly string[]) {
   document.documentElement.lang = language;
 }
 
+// The languages that have something translated.
+export const languages = Object.entries(files)
+  .filter(([, strings]) => Object.keys(strings).length > 0)
+  .map(([path]) => path.slice(2, -'.json'.length));
+
+const storageKey = 'unifiarr.language';
+
+// "auto" follows the browser.
+export function savedLanguage(): string {
+  const value = window.localStorage.getItem(storageKey);
+  return languages.find((language) => language === value) ?? 'auto';
+}
+
+export function chooseLanguage(language: string) {
+  window.localStorage.setItem(storageKey, language);
+  setLanguage(language === 'auto' ? navigator.languages : [language]);
+}
+
 // Replaces {name} placeholders with the given values.
 // Tells whether a name built at run time has a string.
 export const isKey = (name: string): name is TranslationKey => name in en;

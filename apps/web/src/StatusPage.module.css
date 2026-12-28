@@ -32,6 +32,7 @@
 }
 
 .modal {
+  box-sizing: border-box;
   width: min(480px, 90vw);
   border: 1px solid var(--hairline);
   border-radius: 12px;

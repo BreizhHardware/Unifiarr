@@ -193,3 +193,10 @@ table td {
 tbody tr:hover {
   background: light-dark(oklch(0% 0 0 / 0.04), oklch(100% 0 0 / 0.04));
 }
+
+/* A long choice never pushes the page wider than the screen. */
+select,
+input,
+textarea {
+  max-width: 100%;
+}
