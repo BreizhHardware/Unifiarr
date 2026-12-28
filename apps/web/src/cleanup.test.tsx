@@ -275,3 +275,43 @@ describe('automatic cleanup', () => {
     await screen.findByText('Nothing is waiting.');
   });
 });
+
+describe('cleanup notifications', () => {
+  const automatic = { ...rules, automatic: true };
+  const open = async (configured: boolean) => {
+    const sent = serve({
+      'cleanup/rules': { rules: automatic, mediaServers: 1 },
+      'cleanup/pending': [],
+      'cleanup/notification': { configured },
+    });
+    page();
+    await screen.findByRole('form', { name: 'Notifications' });
+    return sent;
+  };
+
+  it('saves a webhook', async () => {
+    const sent = await open(false);
+    expect(screen.queryByRole('button', { name: 'Send a test' })).toBeNull();
+    const input = screen.getByLabelText('Discord webhook') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'https://discord.com/api/webhooks/1/a' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'Notifications' }));
+    await screen.findByText('Webhook saved.');
+    expect(input.value).toBe('');
+    expect(sent).toEqual([
+      ['PUT /api/cleanup/notification', { url: 'https://discord.com/api/webhooks/1/a' }],
+    ]);
+  });
+
+  it('tests and removes the one that is set', async () => {
+    const sent = await open(true);
+    await screen.findByText(/A webhook is set/);
+    click('Send a test');
+    await screen.findByText('Test sent.');
+    click('Remove the webhook');
+    await screen.findByText('Webhook removed.');
+    expect(sent.map(([request]) => request)).toEqual([
+      'POST /api/cleanup/notification/test',
+      'PUT /api/cleanup/notification',
+    ]);
+  });
+});

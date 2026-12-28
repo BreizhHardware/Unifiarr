@@ -35,13 +35,16 @@ Images are the only answers a browser may keep (privately, for a year when their
 
 ## Library filters and automatic cleanup
 
-| Route                             | Description                                     |
-| --------------------------------- | ----------------------------------------------- |
-| `GET`, `POST /api/filters`        | Lists and creates custom filters of the library |
-| `PUT`, `DELETE /api/filters/{id}` | Changes or deletes one                          |
-| `GET /api/cleanup/pending`        | What the automatic cleanup lists or keeps       |
-| `PUT /api/cleanup/pending`        | Keeps a listed title, or allows it again        |
-| `POST /api/cleanup/run`           | Makes an automatic pass now                     |
+| Route                                 | Description                                     |
+| ------------------------------------- | ----------------------------------------------- |
+| `GET`, `POST /api/filters`            | Lists and creates custom filters of the library |
+| `PUT`, `DELETE /api/filters/{id}`     | Changes or deletes one                          |
+| `GET /api/cleanup/pending`            | What the automatic cleanup lists or keeps       |
+| `PUT /api/cleanup/pending`            | Keeps a listed title, or allows it again        |
+| `POST /api/cleanup/run`               | Makes an automatic pass now                     |
+| `GET /api/cleanup/notification`       | Tells whether a Discord webhook is set          |
+| `PUT /api/cleanup/notification`       | Sets the webhook, or removes it when empty      |
+| `POST /api/cleanup/notification/test` | Sends a test message                            |
 
 ## Library
 

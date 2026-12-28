@@ -21,7 +21,9 @@ func (a *API) Schedule(ctx context.Context, first, every time.Duration) {
 			return
 		case <-timer.C:
 			// A stop must not interrupt a deletion halfway.
-			a.pass(context.WithoutCancel(ctx), discard{})
+			if a.pass(context.WithoutCancel(ctx), discard{}) {
+				a.announce(ctx)
+			}
 			timer.Reset(every)
 		}
 	}
@@ -46,6 +48,7 @@ type pending struct {
 	Listed   time.Time `json:"listed"`
 	Due      time.Time `json:"due"`
 	Kept     bool      `json:"kept"`
+	notified bool
 }
 
 type pendingKey struct {
@@ -63,7 +66,7 @@ func seasonColumn(season *int) int {
 
 func (a *API) pendings(ctx context.Context, grace int) ([]pending, error) {
 	rows, err := a.guides.db.QueryContext(ctx,
-		"SELECT instance, media, season, title, size, listed, kept FROM cleanup_pending ORDER BY listed, title, season")
+		"SELECT instance, media, season, title, size, listed, kept, notified FROM cleanup_pending ORDER BY listed, title, season")
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +76,7 @@ func (a *API) pendings(ctx context.Context, grace int) ([]pending, error) {
 		var entry pending
 		var season int
 		var listed string
-		if err := rows.Scan(&entry.Instance, &entry.ID, &season, &entry.Title, &entry.Size, &listed, &entry.Kept); err != nil {
+		if err := rows.Scan(&entry.Instance, &entry.ID, &season, &entry.Title, &entry.Size, &listed, &entry.Kept, &entry.notified); err != nil {
 			return nil, err
 		}
 		if season >= 0 {
@@ -181,7 +184,9 @@ func (a *API) settle(ctx context.Context, rules cleanup.Rules, candidates []clea
 
 // cleanupRun makes a pass now.
 func (a *API) cleanupRun(w http.ResponseWriter, r *http.Request) {
-	if a.pass(context.WithoutCancel(r.Context()), w) {
+	ctx := context.WithoutCancel(r.Context())
+	if a.pass(ctx, w) {
+		a.announce(ctx)
 		w.WriteHeader(http.StatusNoContent)
 	}
 }
@@ -211,7 +216,7 @@ func (a *API) keepPending(w http.ResponseWriter, r *http.Request) {
 	}
 	var changed sql.Result
 	changed, err := a.guides.db.ExecContext(r.Context(),
-		"UPDATE cleanup_pending SET kept = ?, listed = ? WHERE instance = ? AND media = ? AND season = ?",
+		"UPDATE cleanup_pending SET kept = ?, listed = ?, notified = 0 WHERE instance = ? AND media = ? AND season = ?",
 		input.Kept, time.Now().UTC().Format(time.RFC3339), input.Instance, input.ID, seasonColumn(input.Season))
 	if err != nil {
 		internalError(w, err)
