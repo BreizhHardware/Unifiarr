@@ -91,3 +91,16 @@
   border-color: var(--primaryHoverBackground);
   background: var(--primaryHoverBackground);
 }
+
+/* The violet arc of the setup assistant, behind the card. */
+.main::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    color-mix(in oklch, var(--accent) 28%, transparent),
+    transparent
+  );
+}
