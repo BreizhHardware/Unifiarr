@@ -119,3 +119,58 @@ test('episode details and collection options', async ({ page }) => {
   await radarr.getByLabel('State').selectOption('all');
   await radarr.getByRole('checkbox', { name: 'Show overviews' }).uncheck();
 });
+
+test('filters are built, applied, changed and deleted', async ({ page }) => {
+  const manage = page.getByRole('button', { name: 'Custom filters' });
+  const add = page.getByRole('button', { name: 'Add a condition' });
+  const save = page.getByRole('button', { name: 'Save' });
+  await manage.click();
+  await page.getByRole('button', { name: 'New filter' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'New filter' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Everything');
+
+  // One condition of every operator, each true of some title.
+  const conditions: [string, string, string][] = [
+    ['title', 'contains', 'a'],
+    ['title', 'notContains', 'zzz'],
+    ['title', 'notEqual', 'zzz'],
+    ['year', 'greaterThan', '1900'],
+    ['year', 'greaterThanOrEqual', '1900'],
+    ['year', 'lessThan', '3000'],
+    ['year', 'lessThanOrEqual', '3000'],
+    ['year', 'notEqual', '1'],
+    ['added', 'notInLast', '0'],
+    ['added', 'inLast', '100000'],
+    ['size', 'greaterThanOrEqual', '0'],
+    ['genre', 'notEqual', 'none'],
+    ['tag', 'equal', 'none'],
+    ['profile', 'equal', 'none'],
+    ['status', 'equal', 'released'],
+    ['missing', 'equal', 'false'],
+    ['monitored', 'equal', 'true'],
+  ];
+  for (const [index, [field, operator, value]] of conditions.entries()) {
+    if (index > 0) await add.click();
+    await page.getByLabel('Field').nth(index).selectOption(field);
+    await page.getByLabel('Operator').nth(index).selectOption(operator);
+    const input = page.getByLabel('Value').nth(index);
+    if ((await input.evaluate((element) => element.tagName)) === 'INPUT') await input.fill(value);
+    else if (value !== 'none') await input.selectOption(value);
+  }
+  await add.click();
+  await page.getByRole('button', { name: 'Remove' }).last().click();
+  await save.click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('listitem', { name: 'Paper Comet' })).toBeVisible();
+  await expect(page.getByRole('listitem', { name: 'Glass Harbour' })).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Filter' }).selectOption({ label: 'All' });
+  await page.getByRole('combobox', { name: 'Filter' }).selectOption({ label: 'Everything' });
+
+  await manage.click();
+  await page.getByRole('button', { name: 'Edit · Everything' }).click();
+  await save.click();
+  page.on('dialog', (confirm) => void confirm.accept());
+  await page.getByRole('button', { name: 'Delete · Everything' }).click();
+  await expect(page.getByText('No filter is saved.')).toBeVisible();
+});

@@ -6,7 +6,7 @@ Endpoints are relative to `/api/v3` (Sonarr, Radarr) or `/api/v1` (Prowlarr). Ap
 
 Tick a line only once it is implemented **and tested**.
 
-Three lines stay open. Saved custom filters are not built. Unifiarr has its own translations, so it does not read `/localization`. Backups can be listed and deleted but not downloaded: they hold the keys and passwords of the instance.
+Two lines stay open. Unifiarr has its own translations, so it does not read `/localization`. Backups can be listed and deleted but not downloaded: they hold the keys and passwords of the instance.
 
 ## Shell (all screens)
 
@@ -16,7 +16,7 @@ Three lines stay open. Saved custom filters are not built. Unifiarr has its own 
 | [x]  | SRP  | Global search box (library titles; indexer names in Prowlarr) | client side                                             |
 | [x]  | SRP  | Restart and shutdown                                          | POST /system/restart, POST /system/shutdown             |
 | [x]  | SRP  | Keyboard shortcuts help, pending changes prompt               | client side                                             |
-| [ ]  | SRP  | Saved custom filters: list, add, edit, delete                 | GET, POST /customFilter, PUT, DELETE /customFilter/{id} |
+| [x]  | SRP  | Saved custom filters: list, add, edit, delete                 | Unifiarr's own, /api/filters, across instances          |
 | [x]  | SRP  | Background commands: list, start, cancel                      | GET, POST /command, DELETE /command/{id}                |
 | [ ]  | SRP  | UI translations                                               | GET /localization                                       |
 | [x]  | SRP  | Real-time updates                                             | SignalR /signalr/messages                               |
