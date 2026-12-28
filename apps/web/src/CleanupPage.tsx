@@ -138,7 +138,7 @@ function RulesForm(props: { rules: Rules; instances: Health[]; onSaved: () => Pr
   );
 
   return (
-    <form aria-label={translate('cleanupRules')} onSubmit={save}>
+    <form data-guard aria-label={translate('cleanupRules')} onSubmit={save}>
       <section className={layout.card}>
         <h2>{translate('cleanupGeneral')}</h2>
         {check('enabled', 'navCleanup', 'cleanupEnabled', 'cleanupEnabledHelp')}

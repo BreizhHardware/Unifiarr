@@ -123,7 +123,7 @@ func New() *Upstream {
 				"series":      series,
 				"episode":     list,
 				"episodefile": files,
-				"command":     {},
+				"command":     {{"id": 1, "name": "RssSync", "commandName": "RSS Sync", "status": "queued"}},
 				"tag":         tags(),
 
 				"qualityprofile": profiles(),

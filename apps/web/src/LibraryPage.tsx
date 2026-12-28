@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { command, useActions } from './actions';
+import { request } from './api';
 import { translate, type TranslationKey } from './i18n';
 import {
   files,
@@ -21,7 +22,8 @@ import { useApi } from './useApi';
 import { holdsTitles, type Health } from './useHealth';
 
 type View = 'posters' | 'overview' | 'table';
-type Preferences = Omit<Filters, 'search'> & { view: View };
+type Column = 'type' | 'year' | 'instance' | 'monitoring' | 'files' | 'size';
+type Preferences = Omit<Filters, 'search'> & { view: View; hidden: Column[] };
 
 const storageKey = 'unifiarr.library';
 const defaults: Preferences = {
@@ -30,7 +32,17 @@ const defaults: Preferences = {
   type: 'all',
   instance: 'all',
   state: 'all',
+  hidden: [],
 };
+
+const columns: [Column, TranslationKey][] = [
+  ['type', 'filterType'],
+  ['year', 'sortYear'],
+  ['instance', 'columnInstances'],
+  ['monitoring', 'columnMonitoring'],
+  ['files', 'columnFiles'],
+  ['size', 'sortSize'],
+];
 
 const views: [View, TranslationKey][] = [
   ['posters', 'viewPosters'],
@@ -67,7 +79,7 @@ const labelled = (options: [string, TranslationKey][]): [string, string][] =>
   options.map(([value, key]) => [value, translate(key)]);
 
 export function LibraryPage({ instances }: { instances: Health[] }) {
-  const { data, failed } = useApi<Library>('unified/library', changes);
+  const { data, failed, reload } = useApi<Library>('unified/library', changes);
   const [search, setSearch] = useState('');
   const [preferences, setPreferences] = useState<Preferences>(() => ({
     ...defaults,
@@ -86,6 +98,31 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
     run(() =>
       Promise.all(holders.map((instance) => command(`instances/${instance.id}/api/v3`, 'RssSync'))),
     );
+  const toggleMonitored = (title: Title, copy: Copy) =>
+    run(async () => {
+      const [route, ids] =
+        title.type === 'series' ? ['series', 'seriesIds'] : ['movie', 'movieIds'];
+      await request(
+        `instances/${copy.instanceId}/api/${copy.apiVersion}/${route}/editor`,
+        { [ids!]: [copy.id], monitored: !copy.monitored },
+        'PUT',
+      );
+      await reload();
+    });
+  // The state in words, and the button that changes it.
+  const monitor = (title: Title, copy: Copy) => (
+    <button
+      type="button"
+      aria-label={translate(copy.monitored ? 'unmonitorTitle' : 'monitorTitle', {
+        title: title.title,
+        name: name(copy.instanceId),
+      })}
+      onClick={() => void toggleMonitored(title, copy)}
+    >
+      {monitoring(copy.monitored)}
+    </button>
+  );
+  const shown = (column: Column) => !preferences.hidden.includes(column);
   const name = (id: string) => holders.find((instance) => instance.id === id)?.name ?? id;
   const titles = filter(data?.titles ?? [], { ...preferences, search });
   // The first title of each letter, to jump to it.
@@ -115,7 +152,7 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
       {title.copies.map((copy) => (
         <li key={copy.instanceId}>
           {holders.length > 1 && <strong>{link(title, copy, name(copy.instanceId))}: </strong>}
-          {monitoring(copy.monitored)}, {files(title.type, copy)}
+          {monitor(title, copy)} {files(title.type, copy)}
         </li>
       ))}
     </ul>
@@ -229,33 +266,58 @@ export function LibraryPage({ instances }: { instances: Health[] }) {
           ))}
         </nav>
       )}
+      {preferences.view === 'table' && (
+        <details>
+          <summary>{translate('columns')}</summary>
+          {columns.map(([column, label]) => (
+            <label key={column}>
+              <input
+                type="checkbox"
+                checked={shown(column)}
+                onChange={() =>
+                  change({
+                    hidden: shown(column)
+                      ? [...preferences.hidden, column]
+                      : preferences.hidden.filter((other) => other !== column),
+                  })
+                }
+              />{' '}
+              {translate(label)}{' '}
+            </label>
+          ))}
+        </details>
+      )}
       {preferences.view === 'table' ? (
         <div className={styles.scroll}>
           <table className={styles.table}>
             <thead>
               <tr>
                 <th>{translate('columnTitle')}</th>
-                <th>{translate('filterType')}</th>
-                <th>{translate('sortYear')}</th>
-                <th>{translate('columnInstances')}</th>
-                <th>{translate('columnMonitoring')}</th>
-                <th>{translate('columnFiles')}</th>
-                <th>{translate('sortSize')}</th>
+                {columns.map(
+                  ([column, label]) => shown(column) && <th key={column}>{translate(label)}</th>,
+                )}
               </tr>
             </thead>
             <tbody>
               {titles.flatMap((title) =>
-                title.copies.map((copy, index) => (
-                  <tr key={title.key + copy.instanceId} id={index === 0 ? title.key : undefined}>
-                    <td>{link(title, copy, title.title)}</td>
-                    <td>{translate(title.type === 'series' ? 'typeSeries' : 'typeMovie')}</td>
-                    <td>{title.year}</td>
-                    <td>{name(copy.instanceId)}</td>
-                    <td>{monitoring(copy.monitored)}</td>
-                    <td>{files(title.type, copy)}</td>
-                    <td>{formatSize(copy.sizeOnDisk)}</td>
-                  </tr>
-                )),
+                title.copies.map((copy, index) => {
+                  const cells: Record<Column, ReactNode> = {
+                    type: translate(title.type === 'series' ? 'typeSeries' : 'typeMovie'),
+                    year: title.year,
+                    instance: name(copy.instanceId),
+                    monitoring: monitor(title, copy),
+                    files: files(title.type, copy),
+                    size: formatSize(copy.sizeOnDisk),
+                  };
+                  return (
+                    <tr key={title.key + copy.instanceId} id={index === 0 ? title.key : undefined}>
+                      <td>{link(title, copy, title.title)}</td>
+                      {columns.map(
+                        ([column]) => shown(column) && <td key={column}>{cells[column]}</td>,
+                      )}
+                    </tr>
+                  );
+                }),
               )}
             </tbody>
           </table>

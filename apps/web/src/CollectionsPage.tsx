@@ -114,6 +114,22 @@ function BulkEdit({
   );
 }
 
+const missing = (collection: Collection) =>
+  collection.movies.filter((movie) => !movie.isExisting).length;
+
+const filters = {
+  all: () => true,
+  monitored: (collection: Collection) => collection.monitored,
+  unmonitored: (collection: Collection) => !collection.monitored,
+  missing: (collection: Collection) => missing(collection) > 0,
+};
+
+const orders = {
+  title: (a: Collection, b: Collection) => a.title.localeCompare(b.title),
+  missing: (a: Collection, b: Collection) =>
+    missing(b) - missing(a) || a.title.localeCompare(b.title),
+};
+
 // The collections of one Radarr, each opening on its movies.
 function Collections({ instance }: { instance: Health }) {
   const base = `instances/${instance.id}/api/v3`;
@@ -123,6 +139,9 @@ function Collections({ instance }: { instance: Health }) {
   ]);
   const [selected, setSelected] = useState<number[]>([]);
   const { run, message } = useActions();
+  const [order, setOrder] = useState<keyof typeof orders>('title');
+  const [kept, setKept] = useState<keyof typeof filters>('all');
+  const [overview, setOverview] = useState(true);
 
   return (
     <section aria-label={instance.name}>
@@ -136,11 +155,44 @@ function Collections({ instance }: { instance: Health }) {
             {translate('refreshCollections')}
           </button>
           {message}
+          <div className={styles.actions}>
+            <label>
+              {translate('sortBy')}{' '}
+              <select
+                value={order}
+                onChange={(event) => setOrder(event.target.value as keyof typeof orders)}
+              >
+                <option value="title">{translate('sortTitle')}</option>
+                <option value="missing">{translate('stateMissing')}</option>
+              </select>
+            </label>
+            <label>
+              {translate('filterState')}{' '}
+              <select
+                value={kept}
+                onChange={(event) => setKept(event.target.value as keyof typeof filters)}
+              >
+                <option value="all">{translate('filterAll')}</option>
+                <option value="monitored">{translate('stateMonitored')}</option>
+                <option value="unmonitored">{translate('stateUnmonitored')}</option>
+                <option value="missing">{translate('stateMissing')}</option>
+              </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={overview}
+                onChange={(event) => setOverview(event.target.checked)}
+              />{' '}
+              {translate('showOverview')}
+            </label>
+          </div>
           <BulkEdit base={base} ids={selected} onSaved={reload} />
         </>
       )}
       {data
-        ?.toSorted((a, b) => a.title.localeCompare(b.title))
+        ?.filter(filters[kept])
+        .toSorted(orders[order])
         .map((collection) => (
           <details key={collection.id} className={styles.section}>
             <summary>
@@ -167,7 +219,7 @@ function Collections({ instance }: { instance: Health }) {
               />
               {translate('select', { name: collection.title })}
             </label>
-            <p>{collection.overview}</p>
+            {overview && <p>{collection.overview}</p>}
             <ul>
               {collection.movies
                 .toSorted((a, b) => a.year - b.year)

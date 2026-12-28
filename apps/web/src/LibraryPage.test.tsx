@@ -88,14 +88,12 @@ describe('library', () => {
     await screen.findByRole('listitem', { name: 'Alpha' });
     expect(window.location.pathname).toBe('/library');
     expect(shown()).toEqual(['9 Lives', 'Alpha', 'Beta', 'Bravo']);
-    expect(item('Alpha').getByRole('listitem').textContent).toBe(
-      'TV: ● Monitored, 3 of 8 episodes',
-    );
+    expect(item('Alpha').getByRole('listitem').textContent).toBe('TV: ● Monitored 3 of 8 episodes');
     expect(
       item('Beta')
         .getAllByRole('listitem')
         .map((copies) => copies.textContent),
-    ).toEqual(['HD: ● Monitored, ✓ Downloaded', 'UHD: ○ Not monitored, ✗ Missing files']);
+    ).toEqual(['HD: ● Monitored ✓ Downloaded', 'UHD: ○ Not monitored ✗ Missing files']);
     // An instance that left the configuration keeps its identifier.
     expect(item('Bravo').getByRole('listitem').textContent).toContain('gone: ');
     expect(screen.queryByRole('option', { name: 'Find' })).toBeNull();

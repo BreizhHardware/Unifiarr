@@ -19,6 +19,7 @@ import { Logo } from './Logo';
 import styles from './Layout.module.css';
 import { MoviePage } from './MoviePage';
 import { Onboarding, onboardingDone } from './Onboarding';
+import { useShortcuts, useUnsavedGuard } from './keyboard';
 import { SettingsPage } from './SettingsPage';
 import { SeriesPage } from './SeriesPage';
 import { StatusPage } from './StatusPage';
@@ -48,6 +49,10 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
   const queue = useQueueStatus(instances);
   const unreachable = instances?.filter((instance) => !instance.reachable) ?? [];
 
+  const issues = instances?.flatMap((instance) => instance.issues) ?? [];
+  const shortcuts = useShortcuts();
+  useUnsavedGuard();
+
   function changeTheme(value: Theme) {
     applyTheme(value);
     setTheme(value);
@@ -69,7 +74,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           <Logo size={24} />
           <span>{translate('appName')}</span>
         </span>
-        <HeaderSearch />
+        <HeaderSearch instances={instances ?? []} />
         <span role="status" className={styles.user}>
           {translate('signedInAs', { name: user })}
         </span>
@@ -88,6 +93,7 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           {translate('signOut')}
         </button>
       </header>
+      {shortcuts}
       <div className={styles.body}>
         <nav className={styles.sidebar} data-open={menuOpen} onClick={() => setMenuOpen(false)}>
           <NavLink to="/library">
@@ -145,6 +151,12 @@ export function Layout({ user, onSignOut, onSignedOut }: Props) {
           <NavLink to="/system/status">
             <Icon name="system" />
             {translate('navSystem')}
+            {issues.length > 0 && (
+              <span role="img" aria-label={translate('healthHasIssues')}>
+                {issues.some((issue) => issue.type === 'error') ? '✗' : '⚠'}
+                {issues.length}
+              </span>
+            )}
           </NavLink>
         </nav>
         <main className={styles.content}>

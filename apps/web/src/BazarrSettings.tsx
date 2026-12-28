@@ -157,7 +157,7 @@ function ProfileEditor({ settings, profile, save, onClose }: ProfileProps) {
 
   return (
     <Modal title={profile?.name ?? translate('bazarrAddProfile')} onClose={onClose}>
-      <form onSubmit={(event) => void submit(event)}>
+      <form data-guard onSubmit={(event) => void submit(event)}>
         <p>
           <label>
             {translate('columnName')}{' '}
@@ -351,7 +351,7 @@ function ProviderDialog({ settings, provider, save, onClose }: ProviderProps) {
   return (
     <Modal title={label(provider)} onClose={onClose} wide>
       {provider.description && <p className={styles.help}>{provider.description}</p>}
-      <form onSubmit={(event) => void submit(event)}>
+      <form data-guard onSubmit={(event) => void submit(event)}>
         {provider.inputs.map((input) => (
           <div key={input.key} className={styles.row}>
             <label className={styles.name} htmlFor={id + input.key}>

@@ -54,7 +54,7 @@ export function QualityDefinitions({ base, v5 }: { base: string; v5: boolean }) 
       {definitions.failed && <p role="alert">✗ {translate('errorUnexpected')}</p>}
       {!definitions.data && !definitions.failed && <p>{translate('loading')}</p>}
       {definitions.data && (
-        <form key={JSON.stringify(definitions.data)} onSubmit={save}>
+        <form data-guard key={JSON.stringify(definitions.data)} onSubmit={save}>
           <ul className={styles.list}>
             {definitions.data.map((definition) => (
               <li key={definition.id}>

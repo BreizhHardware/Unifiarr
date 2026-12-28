@@ -2,6 +2,10 @@
 
 The features are documented here as they land.
 
+## Keyboard
+
+Press `?` to list the shortcuts and `/` to search.
+
 ## First start
 
 On a new installation with no server yet, Unifiarr opens an assistant: it connects your Sonarr, Radarr, Prowlarr, Bazarr and Jellyfin, then points to what comes next. It can be skipped, and everything it does is also under **Settings → Servers**.

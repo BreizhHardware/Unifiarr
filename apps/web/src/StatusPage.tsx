@@ -118,6 +118,28 @@ function About({ instance }: { instance: Health }) {
   );
 }
 
+// Restarts or stops the application itself.
+function Power({ instance }: { instance: Health }) {
+  const base = `instances/${instance.id}/api/${instance.apiVersion}`;
+  const { run, message } = useActions();
+  const ask = (path: string, question: TranslationKey) => {
+    if (window.confirm(translate(question, { name: instance.name }))) {
+      void run(() => request(`${base}/system/${path}`, {}));
+    }
+  };
+  return (
+    <p>
+      <button type="button" onClick={() => ask('restart', 'confirmRestart')}>
+        {translate('restart')}
+      </button>{' '}
+      <button type="button" onClick={() => ask('shutdown', 'confirmShutdown')}>
+        {translate('shutdown')}
+      </button>
+      {message}
+    </p>
+  );
+}
+
 interface Props {
   instances: Health[] | undefined;
   failed: boolean;
@@ -192,6 +214,9 @@ export function StatusPage({ instances, failed, onRefresh }: Props) {
             ))}
           </ul>
           <TestAll instance={detail} />
+          {detail.reachable && detail.apiVersion && detail.type !== 'bazarr' && (
+            <Power instance={detail} />
+          )}
         </Modal>
       )}
     </PageContent>

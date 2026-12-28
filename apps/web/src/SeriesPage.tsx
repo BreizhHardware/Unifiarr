@@ -5,6 +5,8 @@ import { DetailsPage } from './DetailsPage';
 import styles from './DetailsPage.module.css';
 import { EditForm, type Editable } from './EditForm';
 import type { Image } from './details';
+import { Modal } from './Modal';
+import { useState } from 'react';
 import { InteractiveSearch } from './InteractiveSearch';
 import { ManageFiles } from './ManageFiles';
 import { RenameFiles } from './RenameFiles';
@@ -33,6 +35,7 @@ interface Episode {
   seasonNumber: number;
   episodeNumber: number;
   title: string;
+  overview?: string;
   airDateUtc?: string;
   monitored: boolean;
   hasFile: boolean;
@@ -77,6 +80,7 @@ export function SeriesPage({ base, instance, id, bazarr }: Props) {
   const summary = series.data;
   const { run, message } = useActions();
   const seriesId = Number(id);
+  const [opened, setOpened] = useState<Episode>();
 
   const monitorSeries = () =>
     run(async () => {
@@ -157,6 +161,22 @@ export function SeriesPage({ base, instance, id, bazarr }: Props) {
       }
     >
       {message}
+      {opened && (
+        <Modal title={opened.title} onClose={() => setOpened(undefined)}>
+          <p>
+            {[
+              translate('season', { number: String(opened.seasonNumber) }),
+              `#${opened.episodeNumber}`,
+              opened.airDateUtc && new Date(opened.airDateUtc).toLocaleString(),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <p>{opened.overview || translate('noOverview')}</p>
+          <p>{state(opened, byId.get(opened.episodeFileId))}</p>
+          <p>{byId.get(opened.episodeFileId)?.relativePath}</p>
+        </Modal>
+      )}
       {summary && (
         <>
           <EditForm base={base} route="series" id={id} current={summary} onSaved={series.reload} />
@@ -234,7 +254,11 @@ export function SeriesPage({ base, instance, id, bazarr }: Props) {
                   {list.map((episode) => (
                     <tr key={episode.id}>
                       <td>{episode.episodeNumber}</td>
-                      <td title={byId.get(episode.episodeFileId)?.relativePath}>{episode.title}</td>
+                      <td>
+                        <button type="button" onClick={() => setOpened(episode)}>
+                          {episode.title}
+                        </button>
+                      </td>
                       <td>
                         {episode.airDateUtc && new Date(episode.airDateUtc).toLocaleDateString()}
                       </td>

@@ -127,6 +127,7 @@ export function OptionsForm({ base, path, title, warning }: Props) {
       {options.data && (
         // Remounted after saving, to show what the application kept.
         <form
+          data-guard
           key={JSON.stringify([options.data, languages])}
           onSubmit={(event) => void save(event)}
         >
