@@ -1,0 +1,20 @@
+{
+  "name": "docs",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": { "command": "vitepress dev", "cwd": "docs" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/.vitepress/dist"],
+      "options": { "command": "vitepress build", "cwd": "docs" }
+    },
+    "format-check": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vp fmt --check docs" }
+    }
+  }
+}

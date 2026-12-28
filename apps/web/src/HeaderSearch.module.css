@@ -1,0 +1,68 @@
+.search {
+  position: relative;
+  display: flex;
+  flex: 0 1 26rem;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.search input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: oklch(100% 0 0 / 0.18);
+  color: var(--headerColor);
+  font-size: 14px;
+}
+
+.search input::placeholder {
+  color: oklch(100% 0 0 / 0.85);
+}
+
+.search input:focus {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.search input:focus::placeholder {
+  color: var(--inkMuted);
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 26px;
+  z-index: 10;
+  padding: 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--paperCard);
+  box-shadow: 0 12px 32px -12px oklch(0% 0 0 / 0.4);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.suggestions p {
+  margin: 6px 8px 2px;
+  color: var(--inkMuted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.suggestions a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.suggestions a:hover,
+.suggestions a:focus-visible {
+  background: var(--paperWarm);
+}

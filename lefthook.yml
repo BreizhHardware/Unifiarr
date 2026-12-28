@@ -1,0 +1,32 @@
+# Fast local checks. CI runs them all again, since hooks can be skipped.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: '*.{ts,tsx,js,mjs,json,css,md,yml,yaml,html}'
+      exclude: 'pnpm-lock.yaml'
+      run: pnpm exec vp fmt {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{ts,tsx,js,mjs}'
+      run: pnpm exec vp lint {staged_files}
+    - name: gofmt
+      glob: '*.go'
+      run: gofmt -w {staged_files}
+      stage_fixed: true
+    - name: golangci-lint
+      root: apps/server/
+      glob: '*.go'
+      run: golangci-lint run ./...
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: typecheck and unit tests
+      run: pnpm exec nx affected -t typecheck test

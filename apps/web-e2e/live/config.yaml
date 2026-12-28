@@ -1,0 +1,31 @@
+# The disposable instances of .devcontainer, published on the loopback.
+instances:
+  - {
+      id: sonarr-v4,
+      name: Sonarr v4,
+      type: sonarr,
+      url: http://localhost:8989,
+      apiKeyEnv: SEED_API_KEY,
+    }
+  - {
+      id: sonarr-v5,
+      name: Sonarr v5,
+      type: sonarr,
+      url: http://localhost:8990,
+      apiKeyEnv: SEED_API_KEY,
+    }
+  - { id: radarr, name: Radarr, type: radarr, url: http://localhost:7878, apiKeyEnv: SEED_API_KEY }
+  - {
+      id: radarr-4k,
+      name: Radarr 4K,
+      type: radarr,
+      url: http://localhost:7879,
+      apiKeyEnv: SEED_API_KEY,
+    }
+  - {
+      id: prowlarr,
+      name: Prowlarr,
+      type: prowlarr,
+      url: http://localhost:9696,
+      apiKeyEnv: SEED_API_KEY,
+    }

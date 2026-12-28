@@ -1,0 +1,29 @@
+name: Test instances
+
+on:
+  pull_request:
+    paths:
+      - .devcontainer/**
+      - .github/workflows/devcontainer.yml
+      - apps/server/**
+      - apps/web/**
+      - apps/web-e2e/**
+
+permissions:
+  contents: read
+
+env:
+  NX_DAEMON: 'false'
+
+jobs:
+  seed:
+    name: Start and seed
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm --filter @unifiarr/web-e2e exec playwright install --with-deps chromium
+      - name: Integration and end-to-end tests against the pinned versions
+        run: .devcontainer/test-instances.sh

@@ -1,0 +1,18 @@
+# Copy to config.yaml. API keys never go in this file: name the environment
+# variable (apiKeyEnv) or the file (apiKeyFile) that holds each one.
+instances:
+  - id: sonarr # stable: do not change it once set
+    name: Sonarr
+    type: sonarr # sonarr, radarr or prowlarr
+    url: http://sonarr:8989 # include the URL base, if you set one
+    apiKeyEnv: SONARR_API_KEY
+  - id: radarr-4k
+    name: Radarr 4K
+    type: radarr
+    url: http://radarr-4k:7878
+    apiKeyFile: /run/secrets/radarr_4k_api_key
+  - id: prowlarr
+    name: Prowlarr
+    type: prowlarr
+    url: http://prowlarr:9696
+    apiKeyEnv: PROWLARR_API_KEY

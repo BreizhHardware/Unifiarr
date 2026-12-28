@@ -1,0 +1,801 @@
+[
+  {
+    "key": "addic7ed",
+    "description": "Requires Anti-Captcha Provider or cookies",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      },
+      {
+        "type": "text",
+        "key": "cookies",
+        "name": "Cookies, e.g., PHPSESSID=abc; wikisubtitlesuser=xyz; wikisubtitlespass=efg"
+      },
+      {
+        "type": "text",
+        "key": "user_agent",
+        "name": "User-Agent, e.g., Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:95.0) Gecko/20100101 Firefox/95.0"
+      },
+      {
+        "type": "switch",
+        "key": "vip",
+        "name": "VIP"
+      }
+    ]
+  },
+  {
+    "key": "altyazidb",
+    "name": "AltyaziDB",
+    "description": "Turkish Subtitles Provider",
+    "inputs": [
+      {
+        "type": "password",
+        "key": "api_key",
+        "name": "API Key"
+      }
+    ]
+  },
+  {
+    "key": "animekalesi",
+    "name": "AnimeKalesi",
+    "description": "Turkish Anime Series Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "animetosho",
+    "name": "Anime Tosho",
+    "description": "Anime Tosho is a free, completely automated service which mirrors most torrents posted on TokyoTosho's anime category, Nyaa.si's English translated anime category and AniDex's anime category.",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "search_threshold",
+        "name": "Search Threshold. Increase if you often cannot find subtitles for your Anime. Note that increasing the value will decrease the performance of the search for each Episode.",
+        "defaultValue": 6
+      }
+    ]
+  },
+  {
+    "key": "animetosho_net",
+    "name": "AnimeTosho.net",
+    "description": "AnimeTosho.net is a free, completely automated service which mirrors most torrents posted on TokyoTosho's anime category, Nyaa.si's English translated anime category and AniDex's anime category.",
+    "inputs": []
+  },
+  {
+    "key": "tsukihime",
+    "name": "TsukiHime",
+    "description": "Anime subtitle tracks extracted from the releases indexed by TsukiHime.",
+    "inputs": []
+  },
+  {
+    "key": "animesubinfo",
+    "name": "AnimeSub.info",
+    "description": "Polish Anime Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "avistaz",
+    "name": "AvistaZ",
+    "description": "avistaz.to - AvistaZ is an Asian torrent tracker for HD movies, TV shows and music",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "cookies",
+        "name": "Cookies, you must copy the whole value from your browser"
+      },
+      {
+        "type": "text",
+        "key": "user_agent",
+        "name": "User-Agent, e.g., Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:95.0) Gecko/20100101 Firefox/95.0"
+      }
+    ]
+  },
+  {
+    "key": "bayflix",
+    "name": "Bayflix",
+    "description": "Bulgarian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "assrt",
+    "description": "Chinese Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "token"
+      }
+    ]
+  },
+  {
+    "key": "betaseries",
+    "name": "BetaSeries",
+    "description": "French / English Provider for TV Shows Only",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "token",
+        "name": "API KEY"
+      }
+    ]
+  },
+  {
+    "key": "bsplayer",
+    "name": "BSplayer",
+    "description": "Provider removed from Bazarr because it was causing too many issues.\nIt will always return no subtitles.",
+    "inputs": []
+  },
+  {
+    "key": "cinemaz",
+    "name": "CinemaZ",
+    "description": "cinemaz.to - CinemaZ is a private torrent tracker which is dedicated to little-known\nand cult films that you will not find on other popular torrent resources.",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "cookies",
+        "name": "Cookies, you must copy the whole value from your browser"
+      },
+      {
+        "type": "text",
+        "key": "user_agent",
+        "name": "User-Agent, e.g., Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:95.0) Gecko/20100101 Firefox/95.0"
+      }
+    ]
+  },
+  {
+    "key": "embeddedsubtitles",
+    "name": "Embedded Subtitles",
+    "description": "This provider extracts embedded subtitles from your media files. You must disable 'Treat Embedded Subtitles as Downloaded' in Settings -> Subtitles for this provider to work.",
+    "inputs": [
+      {
+        "type": "chips",
+        "key": "included_codecs",
+        "name": "Allowed codecs (subrip, ass, webvtt, mov_text). Leave empty to allow all.",
+        "defaultValue": []
+      },
+      {
+        "type": "text",
+        "key": "timeout",
+        "name": "Extraction timeout in seconds",
+        "defaultValue": 600
+      },
+      {
+        "type": "switch",
+        "key": "hi_fallback",
+        "name": "Use HI subtitles as a fallback (don't enable this if you have a HI language profile)"
+      },
+      {
+        "type": "switch",
+        "key": "unknown_as_fallback",
+        "name": "Use subtitles with unknown info/language as fallback language"
+      },
+      {
+        "type": "text",
+        "key": "fallback_lang",
+        "name": "Fallback language",
+        "defaultValue": "en"
+      },
+      {
+        "type": "switch",
+        "key": "use_mediainfo",
+        "name": "Use mediainfo for language detection (detects region variants such as pt-BR that ffprobe may miss; requires the mediainfo binary)"
+      },
+      {
+        "type": "switch",
+        "key": "prefer_embedded",
+        "name": "Prefer embedded subtitles (search embedded tracks first and skip other providers for any language they satisfy)"
+      }
+    ]
+  },
+  {
+    "key": "subvault",
+    "name": "Subvault (Addic7ed proxy)",
+    "description": "Proxy for Addic7ed website. No need for login or cookies.",
+    "inputs": []
+  },
+  {
+    "key": "greeksubs",
+    "name": "GreekSubs",
+    "description": "Greek Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "greeksubtitles",
+    "name": "GreekSubtitles",
+    "description": "Greek Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "hdbits",
+    "name": "HDBits.org",
+    "description": "Private Tracker Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "passkey",
+        "name": "Your profile's passkey"
+      }
+    ]
+  },
+  {
+    "key": "jimaku",
+    "name": "Jimaku.cc",
+    "description": "Japanese Subtitles Provider",
+    "inputs": [
+      {
+        "type": "password",
+        "key": "api_key",
+        "name": "API key"
+      },
+      {
+        "type": "switch",
+        "key": "enable_name_search_fallback",
+        "name": "Search by name if no AniList ID was determined (Less accurate, required for live action)"
+      },
+      {
+        "type": "switch",
+        "key": "enable_archives_download",
+        "name": "Also consider archives alongside uncompressed subtitles"
+      },
+      {
+        "type": "switch",
+        "key": "enable_ai_subs",
+        "name": "Download AI generated subtitles"
+      }
+    ]
+  },
+  {
+    "key": "hosszupuska",
+    "description": "Hungarian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "karagarga",
+    "name": "Karagarga.in",
+    "description": "Movie Subtitles Provider (Private Tracker)",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      },
+      {
+        "type": "text",
+        "key": "f_username",
+        "name": "Forum username"
+      },
+      {
+        "type": "password",
+        "key": "f_password",
+        "name": "Forum password"
+      }
+    ]
+  },
+  {
+    "key": "ktuvit",
+    "name": "Ktuvit",
+    "description": "Hebrew Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "email"
+      },
+      {
+        "type": "text",
+        "key": "hashed_password",
+        "name": "Hashed Password"
+      }
+    ]
+  },
+  {
+    "key": "pipocas",
+    "name": "Pipocas.tv",
+    "description": "Portuguese / Brazilian / English / Spanish Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username",
+        "name": "Username"
+      },
+      {
+        "type": "password",
+        "key": "password",
+        "name": "Password"
+      }
+    ]
+  },
+  {
+    "key": "legendasdivx",
+    "name": "LegendasDivx",
+    "description": "Brazilian / Portuguese Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      },
+      {
+        "type": "switch",
+        "key": "skip_wrong_fps",
+        "name": "Skip Wrong FPS"
+      }
+    ]
+  },
+  {
+    "key": "legendasnet",
+    "name": "Legendas.net",
+    "description": "Brazilian Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      }
+    ]
+  },
+  {
+    "key": "napiprojekt",
+    "description": "Polish Subtitles Provider",
+    "inputs": [
+      {
+        "type": "switch",
+        "key": "hash_only",
+        "name": "Hash-only search"
+      },
+      {
+        "type": "switch",
+        "key": "only_authors",
+        "name": "Skip subtitles without authors or possibly AI generated"
+      },
+      {
+        "type": "switch",
+        "key": "only_real_names",
+        "name": "Download subtitles with real name authors only"
+      }
+    ]
+  },
+  {
+    "key": "napisy24",
+    "description": "Polish Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      }
+    ]
+  },
+  {
+    "key": "nekur",
+    "description": "Latvian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "opensubtitlescom",
+    "name": "OpenSubtitles.com",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      },
+      {
+        "type": "switch",
+        "key": "use_hash",
+        "name": "Use Hash"
+      },
+      {
+        "type": "switch",
+        "key": "include_ai_translated",
+        "name": "Include subtitles generated by opensubtitles.com's AI translation service in search results"
+      },
+      {
+        "type": "switch",
+        "key": "include_machine_translated",
+        "name": "Include subtitles machine translated by users in search results"
+      }
+    ]
+  },
+  {
+    "key": "prijevodionline",
+    "name": "Prijevodi Online",
+    "inputs": [
+      {
+        "type": "password",
+        "key": "api_key",
+        "name": "API key"
+      },
+      {
+        "type": "switch",
+        "key": "allow_paid_translations",
+        "name": "Allow paid translations (downloading one spends tokens from your account)"
+      }
+    ]
+  },
+  {
+    "key": "regielive",
+    "name": "RegieLive",
+    "description": "Romanian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "soustitreseu",
+    "name": "Sous-Titres.eu",
+    "description": "Mostly French Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subclub",
+    "name": "SubClub.eu",
+    "description": "Estonian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subdl",
+    "name": "SubDL",
+    "inputs": [
+      {
+        "type": "password",
+        "key": "api_key",
+        "name": "API key"
+      },
+      {
+        "type": "switch",
+        "key": "ai_translate",
+        "name": "AI-translate missing languages (requires SubDL Plus or Pro; also includes AI-translated subtitles in results)",
+        "defaultValue": false
+      },
+      {
+        "type": "switch",
+        "key": "include_ai_translated",
+        "name": "Include AI-translated subtitles in search results",
+        "defaultValue": false
+      }
+    ]
+  },
+  {
+    "key": "subf2m",
+    "name": "subf2m.co",
+    "inputs": [
+      {
+        "type": "switch",
+        "key": "verify_ssl",
+        "name": "Verify SSL",
+        "defaultValue": true
+      },
+      {
+        "type": "text",
+        "key": "user_agent",
+        "name": "User-agent header"
+      }
+    ]
+  },
+  {
+    "key": "subhd",
+    "name": "SubHD",
+    "description": "Chinese Subtitles Provider (subhd.tv)",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "base_url",
+        "name": "Base URL",
+        "defaultValue": "https://subhd.tv"
+      }
+    ]
+  },
+  {
+    "key": "subsource",
+    "name": "subsource.net",
+    "inputs": [
+      {
+        "type": "password",
+        "key": "apikey",
+        "name": "API key"
+      }
+    ]
+  },
+  {
+    "key": "subsarr",
+    "name": "Subsarr",
+    "description": "Self-hosted Subscene subtitle provider. (requires slimcdk/subsarr https://github.com/slimcdk/subsarr)",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "base_url",
+        "name": "Base URL"
+      }
+    ]
+  },
+  {
+    "key": "subsdump",
+    "name": "SubsDump",
+    "description": "Connect Bazarr to a self-hosted SubsDump instance for fast subtitle search and downloads from your local Subscene archive.",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "base_url",
+        "name": "Base URL"
+      },
+      {
+        "type": "password",
+        "key": "api_key",
+        "name": "API Key (optional)"
+      }
+    ]
+  },
+  {
+    "key": "subssabbz",
+    "name": "Subs.sab.bz",
+    "description": "Bulgarian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subscenter",
+    "description": "Hebrew Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subsro",
+    "name": "Subs.ro",
+    "description": "Romanian Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "api_key",
+        "name": "API Key"
+      }
+    ]
+  },
+  {
+    "key": "subsunacs",
+    "name": "Subsunacs.net",
+    "description": "Bulgarian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subsynchro",
+    "description": "French Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subtis",
+    "name": "Subtis",
+    "description": "Spanish Subtitles Provider for Movies",
+    "inputs": []
+  },
+  {
+    "key": "subtitrarinoi",
+    "name": "Subtitrari-noi.ro",
+    "description": "Romanian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subtitriid",
+    "name": "subtitri.id.lv",
+    "description": "Latvian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subtitulamostv",
+    "name": "Subtitulamos.tv",
+    "description": "Spanish Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "subx",
+    "name": "SubX",
+    "description": "SubX API is a search and download API for Subdivx, a LatAm Spanish / Spanish Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "api_key",
+        "name": "API Key"
+      }
+    ]
+  },
+  {
+    "key": "subtitlecat",
+    "name": "Subtitle Cat",
+    "description": "Multi-language Subtitles Provider",
+    "inputs": [
+      {
+        "type": "switch",
+        "key": "include_machine_translated",
+        "name": "Include subtitles machine translated by SubtitleCat in search results"
+      }
+    ]
+  },
+  {
+    "key": "supersubtitles",
+    "inputs": []
+  },
+  {
+    "key": "titlovi",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      }
+    ]
+  },
+  {
+    "key": "titrari",
+    "name": "Titrari.ro",
+    "description": "Mostly Romanian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "titulky",
+    "name": "Titulky.com",
+    "description": "CZ/SK Subtitles Provider. Available only with VIP.",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      },
+      {
+        "type": "switch",
+        "key": "approved_only",
+        "name": "Skip unapproved subtitles"
+      },
+      {
+        "type": "switch",
+        "key": "skip_wrong_fps",
+        "name": "Skip subtitles with mismatched fps to video's"
+      }
+    ]
+  },
+  {
+    "key": "turkcealtyaziorg",
+    "name": "Turkcealtyazi.org",
+    "description": "Turkish Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "cookies",
+        "name": "Cookies, e.g., PHPSESSID=abc; wikisubtitlesuser=xyz; wikisubtitlespass=efg"
+      },
+      {
+        "type": "text",
+        "key": "user_agent",
+        "name": "User-Agent, e.g., Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:95.0) Gecko/20100101 Firefox/95.0"
+      }
+    ]
+  },
+  {
+    "key": "tvsubtitles",
+    "name": "TVSubtitles",
+    "inputs": []
+  },
+  {
+    "key": "whisperai",
+    "name": "Whisper",
+    "description": "AI Generated Subtitles powered by Whisper",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "endpoint",
+        "name": "Whisper ASR Docker Endpoint",
+        "defaultValue": "http://127.0.0.1:9000"
+      },
+      {
+        "type": "text",
+        "key": "response",
+        "name": "Connection/response timeout in seconds",
+        "defaultValue": 5
+      },
+      {
+        "type": "text",
+        "key": "timeout",
+        "name": "Transcription/translation timeout in seconds",
+        "defaultValue": 3600
+      },
+      {
+        "type": "select",
+        "key": "loglevel",
+        "name": "Logging level",
+        "options": [
+          {
+            "label": "DEBUG",
+            "value": "DEBUG"
+          },
+          {
+            "label": "INFO",
+            "value": "INFO"
+          },
+          {
+            "label": "WARNING",
+            "value": "WARNING"
+          },
+          {
+            "label": "ERROR",
+            "value": "ERROR"
+          },
+          {
+            "label": "CRITICAL",
+            "value": "CRITICAL"
+          }
+        ]
+      },
+      {
+        "type": "switch",
+        "key": "pass_video_name",
+        "name": "Pass video filename to Whisper (for logging)",
+        "defaultValue": false
+      }
+    ]
+  },
+  {
+    "key": "wizdom",
+    "description": "Wizdom.xyz Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "xsubs",
+    "name": "XSubs",
+    "description": "Greek Subtitles Provider",
+    "inputs": [
+      {
+        "type": "text",
+        "key": "username"
+      },
+      {
+        "type": "password",
+        "key": "password"
+      }
+    ]
+  },
+  {
+    "key": "yavkanet",
+    "name": "Yavka.net",
+    "description": "Bulgarian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "yifysubtitles",
+    "name": "YIFY Subtitles",
+    "inputs": []
+  },
+  {
+    "key": "vladoonmooo",
+    "name": "Vladoon Mooo",
+    "description": "Bulgarian Subtitles Provider",
+    "inputs": []
+  },
+  {
+    "key": "zimuku",
+    "name": "Zimuku",
+    "description": "Chinese Subtitles Provider.\nRequires Anti-Captcha Provider to solve numeric captchas for each search and download.",
+    "inputs": []
+  }
+]

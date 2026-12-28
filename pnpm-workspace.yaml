@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - libs/*
+  - docs
+
+# Supply chain: ignore versions younger than 3 days (minutes).
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+
+# Install scripts stay disabled unless listed as true.
+allowBuilds:
+  nx: false
+  esbuild: false
+  lefthook: false
+
+overrides:
+  # VitePress 1 needs classic Vite; the rest of the workspace uses Vite+.
+  vitepress>vite: ^6.4.4
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  # Security fixes that the dependents do not require yet.
+  glob@>=13.0.5 <=14.0.5: ^14.0.6
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=11.0.6 <=11.0.9: ^11.0.10

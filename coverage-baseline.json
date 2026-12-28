@@ -1,0 +1,6 @@
+{
+  "web unit": 100,
+  "web e2e": 100,
+  "server unit": 80,
+  "server e2e": 80
+}

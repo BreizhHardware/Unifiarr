@@ -1,0 +1,194 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.summary > div {
+  flex: 1 1 16rem;
+}
+
+.poster {
+  width: 10rem;
+  height: auto;
+  align-self: flex-start;
+  border-radius: 8px;
+}
+
+.path {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.section {
+  margin-bottom: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.section > summary ~ * {
+  margin-top: 12px;
+}
+
+.section summary,
+.section h2 {
+  margin: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.scroll {
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.table td {
+  vertical-align: top;
+}
+
+/* Rows of controls: the same spacing, height and alignment on every page. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Those that choose or fill something are framed, as one bar. */
+.actions:has(select, input:not([type='checkbox'])):not(:has(> label:only-child)) {
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--paperCard);
+}
+
+.actions label,
+.fields label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--inkMuted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.actions label:has(> input[type='checkbox']),
+.fields label:has(> input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--controlHeight);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.actions summary {
+  min-height: var(--controlHeight);
+  line-height: var(--controlHeight);
+  cursor: pointer;
+}
+
+.actions > label {
+  margin: 0;
+}
+
+.actions > p,
+.actions > span {
+  margin: 0;
+  align-self: center;
+}
+
+/* In a table, the controls of a row stay compact. */
+td .actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+}
+
+ul.actions,
+.list {
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  margin-bottom: 6px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.tabs a {
+  padding: 0 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--inkMuted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--ink);
+}
+
+/* Marked by its weight and its underline, not by colour alone. */
+.tabs a:global(.active) {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  margin-bottom: 12px;
+}
+
+.history {
+  list-style: none;
+  padding: 0;
+}
+
+.history li {
+  border-bottom: 1px solid var(--hairline);
+  padding: 8px 0;
+}
+
+/* A video with its subtitles: each language keeps its own button. */
+.subtitled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.language {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* What follows the title of a section does not stick to it. */
+.section > h2 + * {
+  margin-top: 12px;
+}
+
+/* On a phone the tabs keep one line, which is scrolled. */
+@media (max-width: 768px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

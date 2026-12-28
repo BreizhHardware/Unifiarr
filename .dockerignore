@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/dist-e2e
+**/coverage
+.git
+.nx
+.env
+.env.*
+PROJECT.md
+data
+config.yaml

@@ -1,0 +1,20 @@
+# Disposable OpenID provider for the single sign-on integration test.
+# Every value here is a test fixture: never use it outside this stack.
+issuer: http://localhost:5556/dex
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+oauth2:
+  skipApprovalScreen: true
+staticClients:
+  - id: unifiarr
+    name: Unifiarr
+    secret: disposable-client-secret
+    redirectURIs: ['http://localhost:8080/api/auth/oidc/callback']
+enablePasswordDB: true
+staticPasswords:
+  - email: alice@example.test
+    username: alice
+    userID: alice
+    hash: '$2y$10$7QonJ36skTWpr12b8BTSP.PnDx.FhkwgRSUYl9F1OTMZlDhgHOn3q'

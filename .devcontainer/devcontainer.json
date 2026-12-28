@@ -1,0 +1,10 @@
+{
+  "name": "Unifiarr",
+  "dockerComposeFile": "compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/unifiarr",
+  "initializeCommand": ".devcontainer/init-env.sh",
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "24" } },
+  "forwardPorts": [8080, 5173],
+  "postCreateCommand": ".devcontainer/post-create.sh"
+}

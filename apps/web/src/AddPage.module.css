@@ -1,0 +1,59 @@
+/* The large search of the add page, as in Sonarr. */
+.searchBar {
+  display: flex;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto 24px;
+}
+
+.searchBar input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.searchBar button {
+  min-height: 46px;
+  padding: 0 24px;
+}
+
+.results {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+
+.result img {
+  align-self: start;
+  width: 90px;
+  border-radius: 6px;
+}
+
+.result h2 {
+  margin-top: 0;
+}
+
+.overview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.instances {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

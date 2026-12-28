@@ -1,0 +1,8 @@
+*                                   @BreizhHardware
+
+# Sensitive areas, listed explicitly so they stay covered.
+/.github/                           @BreizhHardware
+/Dockerfile                         @BreizhHardware
+/apps/server/internal/auth/         @BreizhHardware
+/apps/server/internal/proxy/        @BreizhHardware
+/apps/server/internal/cleanup/      @BreizhHardware
