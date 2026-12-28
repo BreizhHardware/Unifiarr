@@ -915,5 +915,17 @@
   "welcomeLibrary": "Every series and film, together.",
   "welcomeCleanup": "Free space from what has been watched. Off until you turn it on.",
   "welcomeMcp": "Let an assistant manage your library. Off until you turn it on.",
-  "welcomeSkip": "Skip the assistant"
+  "welcomeSkip": "Skip the assistant",
+  "monitorTitle": "Monitor {title} on {name}",
+  "unmonitorTitle": "Stop monitoring {title} on {name}",
+  "restart": "Restart",
+  "shutdown": "Shut down",
+  "confirmRestart": "Restart {name}?",
+  "confirmShutdown": "Shut down {name}? It will have to be started again outside Unifiarr.",
+  "cancelName": "Cancel {name}",
+  "noOverview": "No overview.",
+  "showOverview": "Show overviews",
+  "healthHasIssues": "The system has warnings",
+  "shortcuts": "Keyboard shortcuts",
+  "confirmLeave": "Leave without saving your changes?"
 }

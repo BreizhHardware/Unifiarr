@@ -15,6 +15,8 @@ func (app *server) system(w http.ResponseWriter, r *http.Request, route string) 
 			"id": 1, "name": "Refresh monitored downloads", "taskName": "RefreshMonitoredDownloads",
 			"interval": 1, "lastExecution": "2030-01-01T10:00:00Z", "nextExecution": "2030-01-01T10:01:00Z",
 		}})
+	case route == "system/restart", route == "system/shutdown":
+		answer(w, http.StatusOK, item{})
 	case route == "system/backup":
 		answer(w, http.StatusOK, []item{{
 			"id": 1, "name": "demo_backup.zip", "type": "scheduled", "size": 1_500_000,

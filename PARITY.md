@@ -6,18 +6,20 @@ Endpoints are relative to `/api/v3` (Sonarr, Radarr) or `/api/v1` (Prowlarr). Ap
 
 Tick a line only once it is implemented **and tested**.
 
+Three lines stay open. Saved custom filters are not built. Unifiarr has its own translations, so it does not read `/localization`. Backups can be listed and deleted but not downloaded: they hold the keys and passwords of the instance.
+
 ## Shell (all screens)
 
 | Done | Apps | Screen or action                                              | Endpoint                                                |
 | ---- | ---- | ------------------------------------------------------------- | ------------------------------------------------------- |
-| [ ]  | SRP  | Sidebar, header, health and queue badges                      | GET /system/status, GET /health, GET /queue/status (SR) |
-| [ ]  | SRP  | Global search box (library titles; indexer names in Prowlarr) | client side                                             |
-| [ ]  | SRP  | Restart and shutdown                                          | POST /system/restart, POST /system/shutdown             |
-| [ ]  | SRP  | Keyboard shortcuts help, pending changes prompt               | client side                                             |
+| [x]  | SRP  | Sidebar, header, health and queue badges                      | GET /system/status, GET /health, GET /queue/status (SR) |
+| [x]  | SRP  | Global search box (library titles; indexer names in Prowlarr) | client side                                             |
+| [x]  | SRP  | Restart and shutdown                                          | POST /system/restart, POST /system/shutdown             |
+| [x]  | SRP  | Keyboard shortcuts help, pending changes prompt               | client side                                             |
 | [ ]  | SRP  | Saved custom filters: list, add, edit, delete                 | GET, POST /customFilter, PUT, DELETE /customFilter/{id} |
-| [ ]  | SRP  | Background commands: list, start, cancel                      | GET, POST /command, DELETE /command/{id}                |
+| [x]  | SRP  | Background commands: list, start, cancel                      | GET, POST /command, DELETE /command/{id}                |
 | [ ]  | SRP  | UI translations                                               | GET /localization                                       |
-| [ ]  | SRP  | Real-time updates                                             | SignalR /signalr/messages                               |
+| [x]  | SRP  | Real-time updates                                             | SignalR /signalr/messages                               |
 
 ## Library (`/`)
 
@@ -25,10 +27,10 @@ Tick a line only once it is implemented **and tested**.
 | ---- | ---- | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | [x]  | S    | List series                                                                              | GET /series                                         |
 | [x]  | R    | List movies                                                                              | GET /movie                                          |
-| [ ]  | SR   | Poster, overview and table views; display and column options                             | client side                                         |
-| [ ]  | SR   | Sort, filter, jump bar                                                                   | client side                                         |
-| [ ]  | S    | Toggle series monitoring                                                                 | PUT /series/{id}                                    |
-| [ ]  | R    | Toggle movie monitoring                                                                  | PUT /movie/{id}                                     |
+| [x]  | SR   | Poster, overview and table views; display and column options                             | client side                                         |
+| [x]  | SR   | Sort, filter, jump bar                                                                   | client side                                         |
+| [x]  | S    | Toggle series monitoring                                                                 | PUT /series/{id}                                    |
+| [x]  | R    | Toggle movie monitoring                                                                  | PUT /movie/{id}                                     |
 | [x]  | SR   | Bulk edit: monitoring, quality profile, root folder (with or without moving files), tags | PUT /series/editor (S), PUT /movie/editor (R)       |
 | [x]  | SR   | Bulk delete, optionally with files and import exclusion                                  | DELETE /series/editor (S), DELETE /movie/editor (R) |
 | [x]  | S    | Bulk season monitoring                                                                   | POST /seasonPass                                    |
@@ -51,7 +53,7 @@ Tick a line only once it is implemented **and tested**.
 | [x]  | S    | History of series, season, episode; mark as failed                          | GET /history/series, GET /history, POST /history/failed/{id}              |
 | [x]  | S    | Edit series, move folder                                                    | PUT /series/{id}, GET /series/{id}/folder                                 |
 | [x]  | S    | Delete series                                                               | DELETE /series/{id}                                                       |
-| [ ]  | S    | Expand or collapse seasons, episode details modal                           | client side                                                               |
+| [x]  | S    | Expand or collapse seasons, episode details modal                           | client side                                                               |
 
 ## Movie details (`/movie/:titleSlug`)
 
@@ -84,7 +86,7 @@ Tick a line only once it is implemented **and tested**.
 
 | Done | Apps | Screen or action                               | Endpoint                              |
 | ---- | ---- | ---------------------------------------------- | ------------------------------------- |
-| [ ]  | R    | List collections; views, sort, filter, options | GET /collection                       |
+| [x]  | R    | List collections; views, sort, filter, options | GET /collection                       |
 | [x]  | R    | Toggle monitoring, edit one or several         | PUT /collection/{id}, PUT /collection |
 | [x]  | R    | Add a missing movie                            | POST /movie                           |
 | [x]  | R    | Refresh collections                            | POST /command `RefreshCollections`    |

@@ -100,12 +100,29 @@ function Tasks({ base }: Tab) {
       </Table>
       <h2>{translate('taskQueue')}</h2>
       <Waiting {...queue} />
-      <Table columns={['columnName', 'columnStatus', 'columnDate']}>
+      <Table columns={['columnName', 'columnStatus', 'columnDate', 'columnActions']}>
         {queue.data?.map((entry) => (
           <tr key={entry.id}>
             <td>{entry.commandName ?? entry.name}</td>
             <td>{entry.status}</td>
             <td>{date(entry.queued)}</td>
+            <td>
+              {/* Only what has not started yet can be cancelled. */}
+              {entry.status === 'queued' && (
+                <button
+                  type="button"
+                  aria-label={translate('cancelName', { name: entry.commandName ?? entry.name })}
+                  onClick={() =>
+                    void run(async () => {
+                      await request(`${base}/command/${entry.id}`, undefined, 'DELETE');
+                      await queue.reload();
+                    })
+                  }
+                >
+                  {translate('cancel')}
+                </button>
+              )}
+            </td>
           </tr>
         ))}
       </Table>
