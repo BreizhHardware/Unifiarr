@@ -1,5 +1,33 @@
 # Upgrade and backup
 
-Unifiarr keeps its own settings in `unifiarr.db`, in the data directory. Sonarr, Radarr and Prowlarr remain the source of truth for the libraries.
+Unifiarr keeps in `unifiarr.db`, in the data directory: the accounts, the servers added from the interface **with their API keys, unencrypted**, the custom filters, the cleanup rules, log and kept titles, the favourites and the applied TRaSH profiles. Sonarr, Radarr and Prowlarr remain the source of truth for the libraries.
 
-To back up, stop Unifiarr and copy the whole data directory together with `config.yaml`. The database is upgraded automatically at startup. Once upgraded, an older version of Unifiarr refuses to open it: keep the backup to roll back.
+## Backup
+
+Stop Unifiarr, copy the whole data directory together with `config.yaml`, and start it again. Protect the copy: it holds keys.
+
+```bash
+docker compose stop unifiarr
+```
+
+```bash
+docker compose cp unifiarr:/data ./backup
+```
+
+```bash
+docker compose start unifiarr
+```
+
+## Upgrade
+
+Back up, then:
+
+```bash
+docker compose pull
+```
+
+```bash
+docker compose up -d
+```
+
+The database is upgraded at startup. Once upgraded, an older version of Unifiarr refuses to open it: restore the backup to roll back.

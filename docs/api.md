@@ -33,6 +33,16 @@ Every route but the health check and the sign-in ones needs a session cookie. Re
 
 Images are the only answers a browser may keep (privately, for a year when their address carries a version).
 
+## Library filters and automatic cleanup
+
+| Route                             | Description                                     |
+| --------------------------------- | ----------------------------------------------- |
+| `GET`, `POST /api/filters`        | Lists and creates custom filters of the library |
+| `PUT`, `DELETE /api/filters/{id}` | Changes or deletes one                          |
+| `GET /api/cleanup/pending`        | What the automatic cleanup lists or keeps       |
+| `PUT /api/cleanup/pending`        | Keeps a listed title, or allows it again        |
+| `POST /api/cleanup/run`           | Makes an automatic pass now                     |
+
 ## Library
 
 `{titles, unavailable}`. A title is `{key, type, title, sortTitle, year, status, overview, genres, poster, copies}`, `type` being `series` or `movie`. The same series (TVDB identifier) or movie (TMDB identifier) on several instances is one title with several copies. A copy is `{instanceId, apiVersion, id, titleSlug, monitored, qualityProfileId, tags, added, sizeOnDisk, fileCount, expectedCount}`; `(instanceId, id)` identifies it. Instances that do not answer are listed in `unavailable` as `{instanceId, error}`, and the titles of the others are still returned.

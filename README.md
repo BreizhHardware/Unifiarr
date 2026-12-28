@@ -2,24 +2,44 @@
 
 One self-hosted web interface for your Sonarr, Radarr and Prowlarr instances, in the style of Sonarr v5. The three applications stay the engine and the source of truth.
 
-## Project status
+![The library, with movies and series of several instances](docs/public/screenshots/library.png)
 
-Early development (phase 0, foundations). **Not usable yet.**
+## What it does
 
-| Phase | Content                                              | Status      |
-| ----- | ---------------------------------------------------- | ----------- |
-| 0     | Inventory and foundations                            | In progress |
-| 1–6   | Core, library, actions, activity, indexers, settings | Planned     |
-| 7–8   | TRaSH Guides profiles, media cleanup                 | Planned     |
-| 9     | 1.0                                                  | Planned     |
+- **One library** for every Sonarr and Radarr instance, with custom filters, and one calendar, search and queue.
+- **Manage** titles, files, downloads, settings and system pages, and Prowlarr indexers.
+- **TRaSH Guides** quality profiles, applied from the interface.
+- **Subtitles** through Bazarr, and a **media cleanup** based on what Jellyfin saw played. Off by default.
+- An optional **MCP server** for AI assistants, off and read only by default.
+- Local accounts and OpenID Connect. API keys stay on the server.
 
-Screenshots will come with the first screens.
+| Series                                                                        | Calendar                                              |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------- |
+| ![A series with its seasons and episodes](docs/public/screenshots/series.png) | ![The calendar](docs/public/screenshots/calendar.png) |
 
-See the [supported versions](docs/compatibility.md) of Sonarr, Radarr and Prowlarr.
+| Custom filters                                                   | Media cleanup                                             |
+| ---------------------------------------------------------------- | --------------------------------------------------------- |
+| ![Building a custom filter](docs/public/screenshots/filters.png) | ![The media cleanup](docs/public/screenshots/cleanup.png) |
 
-## Quick start (development)
+The screenshots show the built-in demonstration, with fictional titles.
 
-Requires Go 1.27, Node 24 and pnpm.
+## Try it
+
+No instance needed: the demonstration serves fictional data.
+
+```bash
+docker run --rm -p 8080:8080 -e UNIFIARR_DEMO=true ghcr.io/breizhhardware/unifiarr:develop
+```
+
+Open <http://localhost:8080> and sign in as `demo` with the password `demo-password`.
+
+## Install
+
+See the [installation guide](docs/installation.md), the [configuration](docs/configuration.md), the [user guide](docs/guide/index.md) and the [supported versions](docs/compatibility.md).
+
+## Development
+
+Requires Go 1.27, Node 24 and pnpm. See [development](docs/development.md).
 
 ```bash
 pnpm install
@@ -32,8 +52,6 @@ pnpm exec nx run server:build
 ```bash
 ./apps/server/dist/unifiarr
 ```
-
-Then open <http://localhost:8080>.
 
 ## Verifying images
 
