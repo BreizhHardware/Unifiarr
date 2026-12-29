@@ -14,7 +14,7 @@
 
 ## Servers from the interface
 
-**Settings → Servers** adds, tries, changes and removes Sonarr, Radarr, Prowlarr, Bazarr and Jellyfin servers, without a restart.
+**Settings → Servers** adds, tries, changes and removes Sonarr, Radarr, Prowlarr, Bazarr, Jellyfin and Seerr servers, without a restart.
 
 - Their API keys are stored in the database of the data directory, unencrypted, as Sonarr and Radarr store theirs: protect that directory and its backups. Keys are never sent back to the browser, and must be entered again when an address changes.
 - Servers declared in the configuration file are listed but only change there. They win over a server of the same identifier.
@@ -94,6 +94,8 @@ mediaServers:
 ```
 
 `id`, `url`, `apiKeyEnv` and `apiKeyFile` work as for instances. `type` is `jellyfin`. The key is one created in the Jellyfin dashboard, under API keys.
+
+The same list takes a Seerr, with `type: seerr` and the API key of its general settings. The cleanup then removes the requests of what it deletes: a request goes once no instance holds a file of the title, or of the seasons it asked for. Pending requests are left alone.
 
 ## Signing in
 

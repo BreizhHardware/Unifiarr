@@ -9,7 +9,7 @@ Every change is tested against disposable instances of these versions, pinned in
 | Radarr      | 7.1.2.11103    | `/api/v3`       |
 | Prowlarr    | 3.2.1.5871     | `/api/v1`       |
 
-Bazarr and Jellyfin are optional. Their versions below were tried by hand, and are not part of the automatic tests.
+Bazarr, Jellyfin and Seerr are optional. Seerr is supported from its API description, and was not tried against a running server. Their versions below were tried by hand, and are not part of the automatic tests.
 
 | Application | Tried version | Used for                       |
 | ----------- | ------------- | ------------------------------ |

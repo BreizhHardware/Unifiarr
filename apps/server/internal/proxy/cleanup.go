@@ -60,7 +60,10 @@ func (a *API) cleanupRules(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"rules": rules, "mediaServers": len(a.mediaServers)})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"rules": rules, "mediaServers": len(a.mediaServers),
+		"requestServers": len(a.requestServers),
+	})
 }
 
 func (a *API) saveCleanupRules(w http.ResponseWriter, r *http.Request) {

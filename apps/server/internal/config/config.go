@@ -46,9 +46,15 @@ type Instance struct {
 	Radarr string
 }
 
-// MediaServer is where the watch history comes from, for the cleanup.
+// Seerr is the kind of the server that holds the requests of the users.
+const Seerr = "seerr"
+
+// MediaServer is what the cleanup talks to beside the instances: where the watch
+// history comes from, or Seerr.
 type MediaServer struct {
-	ID     string
+	ID string
+	// Seerr, or empty for Jellyfin.
+	Kind   string
 	URL    *url.URL
 	APIKey Secret
 }
@@ -201,8 +207,13 @@ func parse(content []byte, getenv func(string) string) (*Config, error) {
 		if !idPattern.MatchString(entry.ID) {
 			fail("id must be 1 to 40 lowercase letters, digits or dashes")
 		}
-		if entry.Type != "jellyfin" {
-			fail("type must be jellyfin")
+		kind := ""
+		switch entry.Type {
+		case "jellyfin":
+		case Seerr:
+			kind = Seerr
+		default:
+			fail("type must be jellyfin or seerr")
 		}
 		address, err := parseURL(entry.URL)
 		if err != nil {
@@ -212,7 +223,7 @@ func parse(content []byte, getenv func(string) string) (*Config, error) {
 		if err != nil {
 			fail("API key: %w", err)
 		}
-		cfg.MediaServers = append(cfg.MediaServers, MediaServer{ID: entry.ID, URL: address, APIKey: key})
+		cfg.MediaServers = append(cfg.MediaServers, MediaServer{ID: entry.ID, Kind: kind, URL: address, APIKey: key})
 	}
 	if raw.OIDC != nil {
 		oidc, err := parseOIDC(*raw.OIDC, getenv)

@@ -30,6 +30,7 @@ Run the dry run, tick titles, and confirm. **Deleting is irreversible unless Son
 - Before the files go, the title or season is unmonitored, so that nothing downloads it again. You can instead keep it monitored, or remove the title and keep import lists from adding it back.
 - At most 10 titles at a time by default.
 - Every deletion is logged, including the failed ones.
+- With a [Seerr](../configuration.md#media-servers), the requests of what was deleted are removed too, so that they do not linger. A request stays while any instance holds a file of the title or of a season it asked for, and pending requests always stay. A request that cannot be removed is reported in the server logs and not tried again.
 
 ## Automatic mode
 
