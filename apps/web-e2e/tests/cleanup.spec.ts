@@ -133,3 +133,21 @@ test('the automatic mode lists what waits, and keeps what is asked', async ({ pa
   ).toBe(400);
   expect((await page.request.put(`${api}/favourites/book/1`)).status()).toBe(404);
 });
+
+test('a deletion also concerns the requests of Seerr', async ({ page }) => {
+  await page.request.put(`${url}/api/cleanup/rules`, {
+    data: { enabled: true, instances: ['radarr'], unwatchedDays: 100 },
+  });
+  await page.goto(`${url}/cleanup`);
+  await page.getByRole('button', { name: 'Run the dry run' }).click();
+  await page.getByRole('checkbox', { name: /Select Seven Winters of Salt/ }).check();
+  await page.request.delete(`${url}/api/instances/radarr/api/v3/queue/3`);
+  let asked = '';
+  page.on('dialog', (confirm) => {
+    asked = confirm.message();
+    void confirm.accept();
+  });
+  await page.getByRole('button', { name: 'Delete selected (1)' }).click();
+  await expect(page.getByText('1 of 1 deleted.')).toBeVisible();
+  expect(asked).toContain('Seerr');
+});

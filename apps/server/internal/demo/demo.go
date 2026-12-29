@@ -53,11 +53,14 @@ type Upstream struct {
 	subtitles map[string]*video
 }
 
-// MediaServers are the demo Jellyfin.
+// MediaServers are the demo Jellyfin and Seerr.
 func MediaServers() []config.MediaServer {
 	return []config.MediaServer{{
 		ID: "jellyfin", APIKey: "demo-key-not-a-secret",
 		URL: &url.URL{Scheme: "http", Host: jellyfinHost},
+	}, {
+		ID: "seerr", Kind: config.Seerr, APIKey: "demo-key-not-a-secret",
+		URL: &url.URL{Scheme: "http", Host: seerrHost},
 	}}
 }
 
@@ -178,6 +181,10 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	defer u.mu.Unlock()
 	if r.URL.Host == guidesHost {
 		_, _ = w.Write(guidesArchive())
+		return
+	}
+	if r.URL.Host == seerrHost {
+		seerr(w, r)
 		return
 	}
 	if r.URL.Host == jellyfinHost {
