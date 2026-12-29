@@ -20,6 +20,7 @@ const servers: [Connection['type'], string, TranslationKey][] = [
   ['prowlarr', 'Prowlarr', 'welcomeProwlarr'],
   ['bazarr', 'Bazarr', 'welcomeBazarr'],
   ['jellyfin', 'Jellyfin', 'welcomeJellyfin'],
+  ['seerr', 'Seerr', 'welcomeSeerr'],
 ];
 
 const next: [string, IconName, TranslationKey, TranslationKey][] = [
