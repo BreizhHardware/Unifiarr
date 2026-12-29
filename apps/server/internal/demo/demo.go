@@ -26,6 +26,8 @@ const (
 	Password = "demo-password"
 )
 
+const discordHost = "discord.com"
+
 // maxBody bounds what a write may keep in memory.
 const maxBody = 64 << 10
 
@@ -178,6 +180,11 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	defer u.mu.Unlock()
 	if r.URL.Host == guidesHost {
 		_, _ = w.Write(guidesArchive())
+		return
+	}
+	// The messages of the demonstration go nowhere.
+	if r.URL.Host == discordHost {
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if r.URL.Host == jellyfinHost {
