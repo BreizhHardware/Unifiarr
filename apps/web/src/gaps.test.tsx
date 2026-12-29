@@ -163,8 +163,11 @@ describe('shell', () => {
     expect(unload()).toBe(false);
     // Outside a guarded form, nothing is at stake.
     fireEvent.input(document.body);
-    fireEvent.input(field);
-    expect(unload()).toBe(true);
+    // The screen shows before the guard listens: type until it has heard.
+    await waitFor(() => {
+      fireEvent.input(field);
+      expect(unload()).toBe(true);
+    });
     leave();
     expect(window.location.pathname).toBe('/collections');
     fireEvent.click(document.body);

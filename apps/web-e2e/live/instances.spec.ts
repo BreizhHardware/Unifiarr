@@ -208,7 +208,8 @@ test('a folder of a root folder is imported', async () => {
     await expect(page.getByRole('button', { name: 'Import selected' })).toBeVisible();
     // A second run finds it imported already.
     if (!(await nothing.count())) continue;
-    await expect(box).toBeEnabled();
+    // The folder is searched for on a metadata service, which can be slow.
+    await expect(box).toBeEnabled({ timeout: 30_000 });
     await box.check();
     await page.getByRole('button', { name: 'Import selected' }).click();
     await expect(page.getByText('✓ Request sent.')).toBeVisible();
