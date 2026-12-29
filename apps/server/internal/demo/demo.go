@@ -26,6 +26,8 @@ const (
 	Password = "demo-password"
 )
 
+const discordHost = "discord.com"
+
 // maxBody bounds what a write may keep in memory.
 const maxBody = 64 << 10
 
@@ -53,11 +55,14 @@ type Upstream struct {
 	subtitles map[string]*video
 }
 
-// MediaServers are the demo Jellyfin.
+// MediaServers are the demo Jellyfin and Seerr.
 func MediaServers() []config.MediaServer {
 	return []config.MediaServer{{
 		ID: "jellyfin", APIKey: "demo-key-not-a-secret",
 		URL: &url.URL{Scheme: "http", Host: jellyfinHost},
+	}, {
+		ID: "seerr", Kind: config.Seerr, APIKey: "demo-key-not-a-secret",
+		URL: &url.URL{Scheme: "http", Host: seerrHost},
 	}}
 }
 
@@ -178,6 +183,15 @@ func (u *Upstream) serve(w http.ResponseWriter, r *http.Request) {
 	defer u.mu.Unlock()
 	if r.URL.Host == guidesHost {
 		_, _ = w.Write(guidesArchive())
+		return
+	}
+	if r.URL.Host == seerrHost {
+		seerr(w, r)
+		return
+	}
+	// The messages of the demonstration go nowhere.
+	if r.URL.Host == discordHost {
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if r.URL.Host == jellyfinHost {

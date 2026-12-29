@@ -357,7 +357,15 @@ const reason = ({ watched, since }: { watched: boolean; since: string }) =>
 const keyOf = (found: { instanceId: string; id: number; season?: number }) =>
   `${found.instanceId} ${found.id} ${found.season ?? ''}`;
 
-function DryRun({ instances, max }: { instances: Health[]; max: number }) {
+function DryRun({
+  instances,
+  max,
+  requests,
+}: {
+  instances: Health[];
+  max: number;
+  requests: boolean;
+}) {
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState<TranslationKey>();
   const [running, setRunning] = useState(false);
@@ -382,7 +390,8 @@ function DryRun({ instances, max }: { instances: Health[]; max: number }) {
   async function remove() {
     const items = result!.candidates.filter((found) => chosen.includes(keyOf(found)));
     const size = formatSize(items.reduce((sum, found) => sum + found.size, 0));
-    const question = translate('cleanupConfirm', { count: String(items.length), size });
+    const asked = translate('cleanupConfirm', { count: String(items.length), size });
+    const question = requests ? `${asked} ${translate('cleanupConfirmRequests')}` : asked;
     if (!window.confirm(question)) return;
     setRunning(true);
     setError(undefined);
@@ -536,7 +545,9 @@ function DryRun({ instances, max }: { instances: Health[]; max: number }) {
 }
 
 export function CleanupPage({ instances }: { instances: Health[] | undefined }) {
-  const settings = useApi<{ rules: Rules; mediaServers: number }>('cleanup/rules');
+  const settings = useApi<{ rules: Rules; mediaServers: number; requestServers: number }>(
+    'cleanup/rules',
+  );
   const holders = instances?.filter(holdsTitles) ?? [];
   return (
     <PageContent title={translate('navCleanup')}>
@@ -553,7 +564,11 @@ export function CleanupPage({ instances }: { instances: Health[] | undefined }) 
             </>
           )}
           {settings.data.rules.enabled && (
-            <DryRun instances={holders} max={settings.data.rules.maxPerRun} />
+            <DryRun
+              instances={holders}
+              max={settings.data.rules.maxPerRun}
+              requests={settings.data.requestServers > 0}
+            />
           )}
         </div>
       )}

@@ -14,6 +14,7 @@ const kinds = {
   prowlarr: 'Prowlarr',
   bazarr: 'Bazarr',
   jellyfin: 'Jellyfin',
+  seerr: 'Seerr',
 };
 
 export interface Connection {

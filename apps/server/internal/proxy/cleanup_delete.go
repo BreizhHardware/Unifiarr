@@ -124,6 +124,9 @@ func (a *API) deleteLogged(ctx context.Context, rules cleanup.Rules, c cleanup.C
 		slog.Warn("a deletion failed", "instance", instance.ID, "title", c.Title, "error", a.masker.text(err.Error()))
 		done = failed
 	}
+	if done == deleted {
+		a.withdraw(ctx, c)
+	}
 	_, err = a.guides.db.ExecContext(ctx, "UPDATE cleanup_log SET outcome = ? WHERE id = ?", done, id)
 	return done, err
 }

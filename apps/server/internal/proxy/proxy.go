@@ -35,12 +35,21 @@ type API struct {
 	releases  *releases
 	guides    guides
 	// Where the watch history comes from.
-	mediaServers []config.MediaServer
+	mediaServers   []config.MediaServer
+	requestServers []config.MediaServer
 }
 
-// UseMediaServers gives the cleanup the servers whose history it reads.
+// UseMediaServers gives the cleanup the servers whose history it reads, and the
+// Seerr whose requests it removes.
 func (a *API) UseMediaServers(servers []config.MediaServer) {
-	a.mediaServers = servers
+	a.mediaServers, a.requestServers = nil, nil
+	for _, server := range servers {
+		if server.Kind == config.Seerr {
+			a.requestServers = append(a.requestServers, server)
+		} else {
+			a.mediaServers = append(a.mediaServers, server)
+		}
+	}
 	for _, server := range servers {
 		a.masker.keys = append(a.masker.keys, server.APIKey.Reveal())
 	}
