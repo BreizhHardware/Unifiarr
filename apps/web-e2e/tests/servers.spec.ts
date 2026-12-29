@@ -84,3 +84,16 @@ test('what is wrong with a server is told', async ({ page }) => {
   // A closed dialog has no role: wait for it to leave the page.
   await expect(page.locator('dialog')).toHaveCount(0);
 });
+
+test('a Seerr is tried and added', async ({ page }) => {
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Add a server' }).click();
+  await dialog.getByLabel('Type').selectOption('seerr');
+  await dialog.getByLabel('Name').fill('Requests');
+  await dialog.getByLabel('Address').fill('http://seerr.demo.invalid');
+  await dialog.getByLabel('API key').fill('any-key');
+  await dialog.getByRole('button', { name: 'Test' }).click();
+  await expect(dialog.getByRole('status')).toContainText('✓');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('row', { name: /Requests/ })).toBeVisible();
+});

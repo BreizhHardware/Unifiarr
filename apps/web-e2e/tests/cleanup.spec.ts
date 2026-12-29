@@ -133,3 +133,48 @@ test('the automatic mode lists what waits, and keeps what is asked', async ({ pa
   ).toBe(400);
   expect((await page.request.put(`${api}/favourites/book/1`)).status()).toBe(404);
 });
+
+test('a deletion also concerns the requests of Seerr', async ({ page }) => {
+  await page.request.put(`${url}/api/cleanup/rules`, {
+    data: { enabled: true, instances: ['radarr'], unwatchedDays: 100 },
+  });
+  await page.goto(`${url}/cleanup`);
+  await page.getByRole('button', { name: 'Run the dry run' }).click();
+  await page.getByRole('checkbox', { name: /Select Seven Winters of Salt/ }).check();
+  await page.request.delete(`${url}/api/instances/radarr/api/v3/queue/3`);
+  let asked = '';
+  page.on('dialog', (confirm) => {
+    asked = confirm.message();
+    void confirm.accept();
+  });
+  await page.getByRole('button', { name: 'Delete selected (1)' }).click();
+  await expect(page.getByText('1 of 1 deleted.')).toBeVisible();
+  expect(asked).toContain('Seerr');
+});
+
+test('upcoming deletions are announced on a webhook', async ({ page }) => {
+  const api = `${url}/api/cleanup`;
+  expect((await page.request.post(`${api}/notification/test`, { data: {} })).status()).toBe(409);
+  await page.request.put(`${api}/rules`, {
+    data: { enabled: true, automatic: true, instances: ['radarr', 'sonarr'], unwatchedDays: 100 },
+  });
+  await page.goto(`${url}/cleanup`);
+  const form = page.getByRole('form', { name: 'Notifications' });
+  const address = form.getByLabel('Discord webhook');
+  await address.fill('https://example.invalid/hook');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form.getByText('✓', { exact: false })).toHaveCount(0);
+
+  await address.fill('https://discord.com/api/webhooks/1/not-a-real-token');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form.getByText('Webhook saved.')).toBeVisible();
+  await form.getByRole('button', { name: 'Send a test' }).click();
+  await expect(form.getByText('Test sent.')).toBeVisible();
+
+  const checked = page.waitForResponse('**/api/cleanup/run');
+  await page.getByRole('button', { name: 'Check now' }).click();
+  expect((await checked).status()).toBe(204);
+
+  await form.getByRole('button', { name: 'Remove the webhook' }).click();
+  await expect(form.getByText('Webhook removed.')).toBeVisible();
+});

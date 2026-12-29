@@ -49,6 +49,13 @@
   vertical-align: top;
 }
 
+/* The actions stay in sight when a wide table scrolls sideways. */
+.pinned tr > :last-child {
+  position: sticky;
+  right: 0;
+  background: var(--paper);
+}
+
 /* Rows of controls: the same spacing, height and alignment on every page. */
 .actions {
   display: flex;

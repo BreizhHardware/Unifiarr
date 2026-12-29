@@ -1,6 +1,6 @@
 # Upgrade and backup
 
-Unifiarr keeps in `unifiarr.db`, in the data directory: the accounts, the servers added from the interface **with their API keys, unencrypted**, the custom filters, the cleanup rules, log and kept titles, the favourites and the applied TRaSH profiles. Sonarr, Radarr and Prowlarr remain the source of truth for the libraries.
+Unifiarr keeps in `unifiarr.db`, in the data directory: the accounts, the servers added from the interface **with their API keys, unencrypted**, the custom filters, the cleanup rules, log and kept titles, the Discord webhook (unencrypted), the favourites and the applied TRaSH profiles. Sonarr, Radarr and Prowlarr remain the source of truth for the libraries.
 
 ## Backup
 

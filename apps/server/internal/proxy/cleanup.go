@@ -27,6 +27,9 @@ func (a *API) cleanupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/cleanup/pending", a.cleanupPending)
 	mux.HandleFunc("PUT /api/cleanup/pending", a.keepPending)
 	mux.HandleFunc("POST /api/cleanup/run", a.cleanupRun)
+	mux.HandleFunc("GET /api/cleanup/notification", a.notification)
+	mux.HandleFunc("PUT /api/cleanup/notification", a.saveNotification)
+	mux.HandleFunc("POST /api/cleanup/notification/test", a.testNotification)
 	mux.HandleFunc("GET /api/favourites", a.listFavourites)
 	mux.HandleFunc("PUT /api/favourites/{kind}/{id}", a.heart)
 	mux.HandleFunc("DELETE /api/favourites/{kind}/{id}", a.heart)
@@ -57,7 +60,10 @@ func (a *API) cleanupRules(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"rules": rules, "mediaServers": len(a.mediaServers)})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"rules": rules, "mediaServers": len(a.mediaServers),
+		"requestServers": len(a.requestServers),
+	})
 }
 
 func (a *API) saveCleanupRules(w http.ResponseWriter, r *http.Request) {

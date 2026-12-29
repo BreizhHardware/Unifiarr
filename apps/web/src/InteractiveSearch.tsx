@@ -138,7 +138,7 @@ function Releases(props: Props) {
   ] as const;
   return (
     <div className={styles.scroll}>
-      <table className={styles.table}>
+      <table className={`${styles.table} ${styles.pinned}`}>
         <thead>
           <tr>
             {columns.map((column) => (

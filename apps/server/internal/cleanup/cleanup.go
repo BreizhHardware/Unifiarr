@@ -152,6 +152,8 @@ type Candidate struct {
 	Watched bool      `json:"watched"`
 	Since   time.Time `json:"since"`
 	Series  bool      `json:"series"`
+	// Identifiers shared with Seerr.
+	TMDB, TVDB int `json:"-"`
 	// The files judged, the only ones a deletion removes.
 	Files []int `json:"-"`
 }
@@ -208,6 +210,7 @@ func excluded(rules Rules, media Media) bool {
 func judge(rules Rules, media Media, watch Watch, now time.Time, unmatched *int) []Candidate {
 	candidate := Candidate{
 		Instance: media.Instance, ID: media.ID, Title: media.Title, Year: media.Year, Series: media.Series,
+		TMDB: media.TMDB, TVDB: media.TVDB,
 	}
 	// Old tells whether a date is older than a number of days.
 	old := func(date time.Time, days int) bool {

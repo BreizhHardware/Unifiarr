@@ -3,6 +3,7 @@
 package connections
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -101,7 +102,9 @@ func (s *Service) servers(ctx context.Context) ([]server, error) {
 		})
 	}
 	for _, m := range s.file.MediaServers {
-		found = append(found, server{ID: m.ID, Kind: jellyfin, Name: m.ID, URL: m.URL.String(), File: true, key: m.APIKey})
+		found = append(found, server{
+			ID: m.ID, Kind: cmp.Or(m.Kind, jellyfin), Name: m.ID, URL: m.URL.String(), File: true, key: m.APIKey,
+		})
 	}
 	rows, err := s.db.QueryContext(ctx,
 		"SELECT id, kind, name, url, api_key, sonarr, radarr FROM connections ORDER BY rowid")
@@ -138,8 +141,12 @@ func (s *Service) apply(ctx context.Context) error {
 			slog.Warn("a connection is ignored", "id", c.ID, "error", err)
 			continue
 		}
-		if c.Kind == jellyfin {
-			media = append(media, config.MediaServer{ID: c.ID, URL: address, APIKey: c.key})
+		if c.Kind == jellyfin || c.Kind == config.Seerr {
+			server := config.MediaServer{ID: c.ID, URL: address, APIKey: c.key}
+			if c.Kind == config.Seerr {
+				server.Kind = config.Seerr
+			}
+			media = append(media, server)
 			continue
 		}
 		instances = append(instances, config.Instance{
@@ -182,7 +189,7 @@ func (s *Service) read(r *http.Request, id string, found []server) (server, stri
 	if index := slices.IndexFunc(found, func(other server) bool { return other.ID == id }); index >= 0 {
 		current = &found[index]
 	}
-	if !slices.Contains([]string{"sonarr", "radarr", "prowlarr", "bazarr", jellyfin}, c.Kind) || c.Name == "" {
+	if !slices.Contains([]string{"sonarr", "radarr", "prowlarr", "bazarr", jellyfin, config.Seerr}, c.Kind) || c.Name == "" {
 		return c, "invalid_request"
 	}
 	address, err := config.ParseURL(strings.TrimSpace(in.URL))
@@ -336,9 +343,12 @@ func (s *Service) test(w http.ResponseWriter, r *http.Request) {
 	}
 	address, _ := config.ParseURL(c.URL)
 	var health proxy.Health
-	if c.Kind == jellyfin {
+	switch c.Kind {
+	case config.Seerr:
+		health = proxy.ProbeSeerr(r.Context(), s.transport, config.MediaServer{URL: address, APIKey: c.key})
+	case jellyfin:
 		health = proxy.ProbeMediaServer(r.Context(), s.transport, config.MediaServer{URL: address, APIKey: c.key})
-	} else {
+	default:
 		health = proxy.Probe(r.Context(), s.transport, config.Instance{
 			ID: "test", Type: config.Type(c.Kind), URL: address, APIKey: c.key,
 		})
