@@ -64,10 +64,8 @@ jobs:
   sonar:
     name: SonarQube Cloud
     needs: coverage
-    # Forks have no access to the token; lint and coverage gates above still apply to them.
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    # Only develop is analysed; lint and coverage gates above apply to pull requests.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
